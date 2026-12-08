@@ -2,24 +2,28 @@ import { useRouter } from 'expo-router';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { DevTierSwitcher } from '@/components/dev-tier-switcher';
 import { GameCard } from '@/components/game-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
-
-import { MOCK_LAUNCHER_GAMES } from './mock-games';
+import { canPlayGame } from '@/games/access';
+import { GAME_CATALOG } from '@/games/catalog';
+import { useUserTier } from '@/hooks/use-user-tier';
 
 const NUM_COLUMNS = 2;
 
 // 런처(백팩) 화면: 게임 카드 목록과 잠금 표시
 export function LauncherScreen() {
   const router = useRouter();
+  // 불러오는 중에는 무료로 보고 잠금을 표시한다
+  const userTier = useUserTier() ?? 'free';
 
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
         <FlatList
-          data={MOCK_LAUNCHER_GAMES}
+          data={GAME_CATALOG}
           keyExtractor={(game) => game.id}
           numColumns={NUM_COLUMNS}
           columnWrapperStyle={styles.row}
@@ -30,19 +34,16 @@ export function LauncherScreen() {
               <ThemedText type="small" themeColor="textSecondary">
                 하고 싶은 게임을 골라보세요
               </ThemedText>
+              <DevTierSwitcher currentTier={userTier} />
             </View>
           }
           renderItem={({ item }) => (
             <GameCard
               game={item}
-              locked={item.locked}
-              requiredTier={item.requiredTier}
-              // 잠긴 게임은 아직 아무 동작 없음 (4번 잠금 로직 작업에서 처리)
-              onPress={
-                item.locked
-                  ? undefined
-                  : () => router.push({ pathname: '/game/[id]', params: { id: item.id } })
-              }
+              locked={!canPlayGame(userTier, item)}
+              requiredTier={item.minTier}
+              // 잠긴 게임도 게임 화면으로 보내고, 게임 화면에서 잠금 안내를 보여준다
+              onPress={() => router.push({ pathname: '/game/[id]', params: { id: item.id } })}
             />
           )}
         />

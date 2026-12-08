@@ -17,3 +17,8 @@
 - 한 일: `src/games/tic-tac-toe`(규칙 logic.ts, AI ai.ts, 화면)과 공통 게임 화면 `/game/[id]` 추가. AI 대전/2인 대전 둘 다 지원, 런처의 열린 카드를 누르면 이동. 게임 목록은 `src/games/catalog.ts`로 분리.
 - 막힌 점: 컴포넌트를 변수로 꺼내 그리면 React Compiler 린트(static-components)에 걸려서 registry를 "그리는 함수" 방식으로 바꿈.
 - 다음: AI는 이기기>막기>가운데>모서리 순의 보통 난이도(완벽하지 않음). 잠긴 카드는 아직 눌러도 반응 없음(4번에서 처리). 테스트 도구(Jest)는 아직 없음.
+
+## 2026-12-08 · 4번 잠금 로직
+- 한 일: 게임별 최소 등급(minTier)과 `canPlayGame`(src/games/access.ts)으로 잠금 계산. 런처 표시와 게임 화면 진입 둘 다 같은 함수로 확인(주소로 직접 들어와도 잠김). 등급은 `src/api/subscription.ts`의 목업 값.
+- 막힌 점: 없음. 무료 사용자의 "1스테이지 맛보기"는 스테이지가 있는 게임이 아직 없어 미구현.
+- 다음: 런처의 개발용 등급 버튼(`__DEV__`에서만 보임)으로 등급 전환 확인. RevenueCat 연동 시 `src/api/subscription.ts`의 조회/구독 함수만 교체.

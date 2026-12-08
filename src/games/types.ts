@@ -14,4 +14,6 @@ export type GameInfo = {
   description: string;
   // 카드에 표시할 아이콘 (이미지가 준비되기 전까지 이모지 사용)
   emoji: string;
+  // 이 게임을 열 수 있는 최소 구독 등급
+  minTier: Tier;
 };
