@@ -6,18 +6,21 @@ import { DevTierSwitcher } from '@/components/dev-tier-switcher';
 import { GameCard } from '@/components/game-card';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { TrialBadge } from '@/components/trial-badge';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { canPlayGame } from '@/games/access';
 import { GAME_CATALOG } from '@/games/catalog';
+import { useTrialStatus } from '@/hooks/use-trial-status';
 import { useUserTier } from '@/hooks/use-user-tier';
 
 const NUM_COLUMNS = 2;
 
-// 런처(백팩) 화면: 게임 카드 목록과 잠금 표시
+// 런처(백팩) 화면: 체험 남은 일수, 게임 카드 목록과 잠금 표시
 export function LauncherScreen() {
   const router = useRouter();
   // 불러오는 중에는 무료로 보고 잠금을 표시한다
   const userTier = useUserTier() ?? 'free';
+  const trialStatus = useTrialStatus();
 
   return (
     <ThemedView style={styles.container}>
@@ -30,6 +33,7 @@ export function LauncherScreen() {
           contentContainerStyle={styles.list}
           ListHeaderComponent={
             <View style={styles.header}>
+              <TrialBadge status={trialStatus} />
               <ThemedText type="subtitle">게임 백팩</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
                 하고 싶은 게임을 골라보세요

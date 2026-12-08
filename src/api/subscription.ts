@@ -28,3 +28,14 @@ export function setMockUserTier(tier: Tier): void {
   mockUserTier = tier;
   listeners.forEach((listener) => listener(tier));
 }
+
+// 개발용 목업: 체험 시작 시각 (고정 날짜, 기기 시간대 기준).
+// 2026-12-04 15:30 시작 → 2026-12-11 15:30 종료. 12/8에는 D-3, 12/9에는 D-2로 보인다.
+// 체험을 시작하지 않은 상태를 보려면 null로 바꾼다.
+const MOCK_TRIAL_STARTED_AT: Date | null = new Date(2026, 11, 4, 15, 30);
+
+// 무료 체험 시작 시각을 가져온다. 체험을 시작하지 않았으면 null.
+// 2단계에서 서버(Supabase)나 스토어 구독 정보 조회로 교체한다.
+export async function fetchTrialStartDate(): Promise<Date | null> {
+  return MOCK_TRIAL_STARTED_AT;
+}
