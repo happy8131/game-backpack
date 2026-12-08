@@ -33,7 +33,9 @@ export default function AppTabs() {
   );
 }
 
-export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps) {
+// 템플릿 원본은 TabTrigger의 ref 타입이 Pressable ref와 맞지 않아 타입 오류가 난다.
+// 탭 버튼은 ref가 없어도 동작하므로 Pressable에 넘기지 않는다.
+export function TabButton({ children, isFocused, ref, ...props }: TabTriggerSlotProps) {
   return (
     <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
       <ThemedView
