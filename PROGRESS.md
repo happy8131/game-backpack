@@ -12,3 +12,8 @@
 - 한 일: 템플릿 탭(Home/Explore)을 Stack으로 바꾸고 첫 화면을 런처로 교체. 게임 카드 2열 목록과 잠금 배지(🔒 필요 등급) 표시, 데이터는 `src/screens/launcher/mock-games.ts` 목업.
 - 막힌 점: 없음. 스타일은 Tailwind(NativeWind) 미설치라 StyleSheet와 기존 테마를 사용.
 - 다음: 카드를 눌러도 아직 이동하지 않음(3번에서 틱택토 연결). 잠금 값은 목업의 `locked`라서 4번에서 등급 기반 계산으로 교체.
+
+## 2026-12-08 · 3번 틱택토
+- 한 일: `src/games/tic-tac-toe`(규칙 logic.ts, AI ai.ts, 화면)과 공통 게임 화면 `/game/[id]` 추가. AI 대전/2인 대전 둘 다 지원, 런처의 열린 카드를 누르면 이동. 게임 목록은 `src/games/catalog.ts`로 분리.
+- 막힌 점: 컴포넌트를 변수로 꺼내 그리면 React Compiler 린트(static-components)에 걸려서 registry를 "그리는 함수" 방식으로 바꿈.
+- 다음: AI는 이기기>막기>가운데>모서리 순의 보통 난이도(완벽하지 않음). 잠긴 카드는 아직 눌러도 반응 없음(4번에서 처리). 테스트 도구(Jest)는 아직 없음.

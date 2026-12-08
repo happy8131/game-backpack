@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -12,6 +13,8 @@ const NUM_COLUMNS = 2;
 
 // 런처(백팩) 화면: 게임 카드 목록과 잠금 표시
 export function LauncherScreen() {
+  const router = useRouter();
+
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
@@ -30,8 +33,17 @@ export function LauncherScreen() {
             </View>
           }
           renderItem={({ item }) => (
-            // 게임 화면 연결은 3번(틱택토) 작업에서 추가한다.
-            <GameCard game={item} locked={item.locked} requiredTier={item.requiredTier} />
+            <GameCard
+              game={item}
+              locked={item.locked}
+              requiredTier={item.requiredTier}
+              // 잠긴 게임은 아직 아무 동작 없음 (4번 잠금 로직 작업에서 처리)
+              onPress={
+                item.locked
+                  ? undefined
+                  : () => router.push({ pathname: '/game/[id]', params: { id: item.id } })
+              }
+            />
           )}
         />
       </SafeAreaView>

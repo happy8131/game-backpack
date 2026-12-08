@@ -13,7 +13,8 @@ export default function RootLayout() {
       <AnimatedSplashOverlay />
       <Stack>
         {/* 런처는 자체 헤더를 쓰므로 기본 헤더를 숨긴다 */}
-        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="index" options={{ headerShown: false, title: '백팩' }} />
+        <Stack.Screen name="game/[id]" options={{ headerBackTitle: '백팩' }} />
       </Stack>
     </ThemeProvider>
   );
