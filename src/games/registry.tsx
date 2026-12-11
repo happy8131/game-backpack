@@ -11,3 +11,8 @@ const GAME_RENDERERS: Record<string, () => ReactElement> = {
 export function renderGame(id: string): ReactElement | null {
   return GAME_RENDERERS[id]?.() ?? null;
 }
+
+// 화면이 준비된 게임인지 (배경음 등 게임 중에만 켜는 기능에 쓴다)
+export function hasGameRenderer(id: string): boolean {
+  return id in GAME_RENDERERS;
+}

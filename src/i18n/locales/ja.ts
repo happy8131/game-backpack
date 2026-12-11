@@ -55,4 +55,8 @@ export const ja: Messages = {
   'settings.title': '設定',
   'settings.language': '言語',
   'settings.languageSystem': '端末の設定に従う',
+  'settings.feedback': 'サウンドと振動',
+  'settings.soundEffects': '効果音',
+  'settings.music': 'BGM',
+  'settings.haptics': '振動',
 };

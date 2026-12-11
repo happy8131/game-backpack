@@ -55,4 +55,8 @@ export const ko: Messages = {
   'settings.title': '설정',
   'settings.language': '언어',
   'settings.languageSystem': '기기 설정 따르기',
+  'settings.feedback': '소리와 진동',
+  'settings.soundEffects': '효과음',
+  'settings.music': '배경음',
+  'settings.haptics': '진동',
 };

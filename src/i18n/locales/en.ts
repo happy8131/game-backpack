@@ -54,6 +54,10 @@ export const en = {
   'settings.title': 'Settings',
   'settings.language': 'Language',
   'settings.languageSystem': 'Use device setting',
+  'settings.feedback': 'Sound & Vibration',
+  'settings.soundEffects': 'Sound effects',
+  'settings.music': 'Background music',
+  'settings.haptics': 'Vibration',
 } as const;
 
 export type MessageKey = keyof typeof en;

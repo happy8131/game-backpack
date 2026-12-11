@@ -55,4 +55,8 @@ export const zhHant: Messages = {
   'settings.title': '設定',
   'settings.language': '語言',
   'settings.languageSystem': '跟隨裝置設定',
+  'settings.feedback': '音效與震動',
+  'settings.soundEffects': '音效',
+  'settings.music': '背景音樂',
+  'settings.haptics': '震動',
 };

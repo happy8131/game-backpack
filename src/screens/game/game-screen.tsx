@@ -4,9 +4,10 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
+import { useBackgroundMusic } from '@/feedback';
 import { canPlayGame } from '@/games/access';
 import { findGame } from '@/games/catalog';
-import { renderGame } from '@/games/registry';
+import { hasGameRenderer, renderGame } from '@/games/registry';
 import { TIER_LABEL_KEYS } from '@/games/types';
 import { useUserTier } from '@/hooks/use-user-tier';
 import { useI18n } from '@/i18n';
@@ -20,6 +21,13 @@ export function GameScreen({ gameId }: GameScreenProps) {
   const game = findGame(gameId);
   const userTier = useUserTier();
   const { t } = useI18n();
+  const canPlay =
+    game !== undefined &&
+    userTier !== null &&
+    canPlayGame(userTier, game) &&
+    hasGameRenderer(game.id);
+  // 게임이 실제로 열릴 때만 배경음을 튼다 (잠김, 준비 중에는 틀지 않음)
+  useBackgroundMusic(canPlay ? 'main' : null);
 
   return (
     <ThemedView style={styles.container}>
