@@ -28,12 +28,14 @@ export const ja: Messages = {
 
   'games.ticTacToe.title': '三目並べ',
   'games.ticTacToe.description': '3x3のマスで先に一列そろえたら勝ち',
-  'games.puzzle.title': 'パズル',
-  'games.puzzle.description': '準備中のパズルゲーム',
-  'games.card.title': 'カード',
-  'games.card.description': '準備中のカードゲーム',
+  'games.memoryMatch.title': '神経衰弱',
+  'games.memoryMatch.description': 'カードを2枚ずつめくって同じ絵をそろえよう',
+  'games.lightsOff.title': 'ライトオフ',
+  'games.lightsOff.description': 'マスを押してすべてのライトを消そう',
   'games.runner.title': 'ランナー',
   'games.runner.description': '障害物をよけてゴールまで走ろう',
+  'games.skyShooter.title': 'スカイシューター',
+  'games.skyShooter.description': '敵をよけて撃ち、ボスを倒そう',
   'games.rpg.title': 'RPG',
   'games.rpg.description': 'プレミアムの看板2Dアドベンチャー',
 

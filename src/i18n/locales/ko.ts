@@ -28,12 +28,14 @@ export const ko: Messages = {
 
   'games.ticTacToe.title': '틱택토',
   'games.ticTacToe.description': '3x3 칸에 먼저 한 줄을 만들면 승리',
-  'games.puzzle.title': '퍼즐',
-  'games.puzzle.description': '준비 중인 퍼즐 게임',
-  'games.card.title': '카드',
-  'games.card.description': '준비 중인 카드 게임',
+  'games.memoryMatch.title': '짝 맞추기',
+  'games.memoryMatch.description': '카드를 두 장씩 뒤집어 같은 그림을 찾아요',
+  'games.lightsOff.title': '불 끄기',
+  'games.lightsOff.description': '칸을 눌러 모든 불을 꺼요',
   'games.runner.title': '러너',
   'games.runner.description': '장애물을 피해 끝까지 달리기',
+  'games.skyShooter.title': '비행기 슈팅',
+  'games.skyShooter.description': '적을 피하며 쏘아서 보스를 물리쳐요',
   'games.rpg.title': 'RPG',
   'games.rpg.description': '프리미엄 대표 2D 모험',
 

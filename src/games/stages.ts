@@ -1,0 +1,81 @@
+// 스테이지가 있는 게임(짝 맞추기, 불 끄기 등)이 함께 쓰는 스테이지 타입과 별 계산
+
+// 클리어하면 별 1~3개
+export type StarCount = 1 | 2 | 3;
+
+/**
+ * 별 기준. 두 게임 모두 값이 작을수록 좋은 기록이다
+ * (짝 맞추기: 시도 횟수, 불 끄기: 누른 횟수).
+ */
+export type StarThresholds = {
+  // 이 값 이하이면 별 3개
+  threeStars: number;
+  // 이 값 이하이면 별 2개, 넘으면 별 1개
+  twoStars: number;
+};
+
+/**
+ * 스테이지 하나의 정의. config는 게임마다 다르다
+ * (예: 짝 맞추기는 판 크기, 불 끄기는 판 크기와 처음 켜진 칸).
+ */
+export type StageDefinition<TConfig> = {
+  // 게임 안에서 고유한 id. 진행 기록 저장에 쓰이므로 정한 뒤에는 바꾸지 않는다.
+  id: string;
+  config: TConfig;
+  stars: StarThresholds;
+};
+
+// 스테이지 클리어 기록
+export type StageResult = {
+  stageId: string;
+  stars: StarCount;
+  // 별 계산에 쓴 기록 값 (작을수록 좋음)
+  score: number;
+};
+
+export function calculateStars(score: number, thresholds: StarThresholds): StarCount {
+  if (score <= thresholds.threeStars) return 3;
+  if (score <= thresholds.twoStars) return 2;
+  return 1;
+}
+
+// 새 기록이 이전 기록보다 좋은지: 별이 더 많거나, 별이 같으면 값이 더 작을 때
+export function isBetterResult(next: StageResult, previous: StageResult | undefined): boolean {
+  if (!previous) return true;
+  if (next.stars !== previous.stars) return next.stars > previous.stars;
+  return next.score < previous.score;
+}
+
+// 화면에 표시할 스테이지 번호 (1부터). 없는 스테이지면 null.
+export function getStageNumber<T>(stages: readonly StageDefinition<T>[], stageId: string): number | null {
+  const index = stages.findIndex((stage) => stage.id === stageId);
+  return index === -1 ? null : index + 1;
+}
+
+// 다음 스테이지. 마지막 스테이지거나 없는 스테이지면 null.
+export function getNextStage<T>(
+  stages: readonly StageDefinition<T>[],
+  stageId: string
+): StageDefinition<T> | null {
+  const index = stages.findIndex((stage) => stage.id === stageId);
+  if (index === -1) return null;
+  return stages[index + 1] ?? null;
+}
+
+/**
+ * 스테이지 목록이 올바른지 검사하고 문제 목록을 돌려준다 (비어 있으면 정상).
+ * 게임마다 스테이지를 추가할 때 테스트에서 확인하는 용도.
+ */
+export function validateStages<T>(stages: readonly StageDefinition<T>[]): string[] {
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  for (const stage of stages) {
+    if (seen.has(stage.id)) problems.push(`중복된 스테이지 id: ${stage.id}`);
+    seen.add(stage.id);
+    const { threeStars, twoStars } = stage.stars;
+    if (!(threeStars > 0 && threeStars <= twoStars)) {
+      problems.push(`별 기준이 잘못됨 (${stage.id}): 0 < 별3(${threeStars}) <= 별2(${twoStars}) 이어야 함`);
+    }
+  }
+  return problems;
+}

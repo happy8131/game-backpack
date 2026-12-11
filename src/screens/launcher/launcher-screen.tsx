@@ -9,7 +9,7 @@ import { ThemedView } from '@/components/themed-view';
 import { TrialBadge } from '@/components/trial-badge';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { canPlayGame } from '@/games/access';
-import { GAME_CATALOG } from '@/games/catalog';
+import { VISIBLE_GAMES } from '@/games/catalog';
 import { useTrialStatus } from '@/hooks/use-trial-status';
 import { useUserTier } from '@/hooks/use-user-tier';
 import { useI18n } from '@/i18n';
@@ -28,7 +28,7 @@ export function LauncherScreen() {
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
         <FlatList
-          data={GAME_CATALOG}
+          data={VISIBLE_GAMES}
           keyExtractor={(game) => game.id}
           numColumns={NUM_COLUMNS}
           columnWrapperStyle={styles.row}

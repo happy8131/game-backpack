@@ -28,12 +28,14 @@ export const zhHant: Messages = {
 
   'games.ticTacToe.title': '井字遊戲',
   'games.ticTacToe.description': '在3x3格子中先連成一線就獲勝',
-  'games.puzzle.title': '解謎',
-  'games.puzzle.description': '準備中的解謎遊戲',
-  'games.card.title': '卡牌',
-  'games.card.description': '準備中的卡牌遊戲',
+  'games.memoryMatch.title': '翻牌配對',
+  'games.memoryMatch.description': '每次翻開兩張牌，找出相同的圖案',
+  'games.lightsOff.title': '關燈',
+  'games.lightsOff.description': '點擊格子，把燈全部關掉',
   'games.runner.title': '跑酷',
   'games.runner.description': '閃避障礙物，跑到終點',
+  'games.skyShooter.title': '空戰射擊',
+  'games.skyShooter.description': '閃避、射擊，打倒頭目',
   'games.rpg.title': 'RPG',
   'games.rpg.description': '進階版招牌2D冒險',
 

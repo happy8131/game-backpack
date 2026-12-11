@@ -1,8 +1,9 @@
 import type { GameInfo } from './types';
 
 // 앱에 들어 있는 게임 목록 (런처 표시 순서)
-// minTier: 무료 2개(틱택토, 퍼즐), 베이직은 무료 포함 5개까지, 프리미엄은 전체 (SPEC.md 요금 구조)
-// 퍼즐, 카드 게임의 구체적인 종류는 아직 결정 전이라 이름을 일반 명칭으로 둔다.
+// 등급은 SPEC.md 1차 요금 구조 기준: 출시 게임 5개 중 무료 2개(틱택토, 짝 맞추기), 나머지 3개는 베이직.
+// RPG는 출시 후 프리미엄으로 추가할 게임이라 지금은 숨긴다(hidden).
+// id는 진행 기록 저장에도 쓰이므로 정한 뒤에는 바꾸지 않는다.
 export const GAME_CATALOG: GameInfo[] = [
   {
     id: 'tic-tac-toe',
@@ -12,17 +13,17 @@ export const GAME_CATALOG: GameInfo[] = [
     minTier: 'free',
   },
   {
-    id: 'puzzle',
-    titleKey: 'games.puzzle.title',
-    descriptionKey: 'games.puzzle.description',
-    emoji: '🧩',
+    id: 'memory-match',
+    titleKey: 'games.memoryMatch.title',
+    descriptionKey: 'games.memoryMatch.description',
+    emoji: '🃏',
     minTier: 'free',
   },
   {
-    id: 'card',
-    titleKey: 'games.card.title',
-    descriptionKey: 'games.card.description',
-    emoji: '🃏',
+    id: 'lights-off',
+    titleKey: 'games.lightsOff.title',
+    descriptionKey: 'games.lightsOff.description',
+    emoji: '💡',
     minTier: 'basic',
   },
   {
@@ -33,14 +34,26 @@ export const GAME_CATALOG: GameInfo[] = [
     minTier: 'basic',
   },
   {
+    id: 'sky-shooter',
+    titleKey: 'games.skyShooter.title',
+    descriptionKey: 'games.skyShooter.description',
+    emoji: '✈️',
+    minTier: 'basic',
+  },
+  {
     id: 'rpg',
     titleKey: 'games.rpg.title',
     descriptionKey: 'games.rpg.description',
     emoji: '🗡️',
     minTier: 'premium',
+    hidden: true,
   },
 ];
 
+// 런처에 보여줄 공개된 게임 목록
+export const VISIBLE_GAMES: GameInfo[] = GAME_CATALOG.filter((game) => !game.hidden);
+
+// 공개된 게임만 찾는다 (숨긴 게임은 주소로 들어와도 "게임을 찾을 수 없어요")
 export function findGame(id: string): GameInfo | undefined {
-  return GAME_CATALOG.find((game) => game.id === id);
+  return VISIBLE_GAMES.find((game) => game.id === id);
 }

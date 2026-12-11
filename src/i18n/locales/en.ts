@@ -27,12 +27,14 @@ export const en = {
 
   'games.ticTacToe.title': 'Tic-Tac-Toe',
   'games.ticTacToe.description': 'Get three in a row on a 3x3 grid to win',
-  'games.puzzle.title': 'Puzzle',
-  'games.puzzle.description': 'Puzzle game coming soon',
-  'games.card.title': 'Cards',
-  'games.card.description': 'Card game coming soon',
+  'games.memoryMatch.title': 'Memory Match',
+  'games.memoryMatch.description': 'Flip two cards at a time and find matching pairs',
+  'games.lightsOff.title': 'Lights Off',
+  'games.lightsOff.description': 'Tap tiles to turn off every light',
   'games.runner.title': 'Runner',
   'games.runner.description': 'Dodge obstacles and run to the end',
+  'games.skyShooter.title': 'Sky Shooter',
+  'games.skyShooter.description': 'Dodge, shoot, and defeat the boss',
   'games.rpg.title': 'RPG',
   'games.rpg.description': 'A 2D adventure, the flagship Premium game',
 

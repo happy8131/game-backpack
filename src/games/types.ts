@@ -20,4 +20,6 @@ export type GameInfo = {
   emoji: string;
   // 이 게임을 열 수 있는 최소 구독 등급
   minTier: Tier;
+  // true면 아직 공개하지 않은 게임: 런처에 보이지 않고 주소로 들어와도 열리지 않는다
+  hidden?: boolean;
 };
