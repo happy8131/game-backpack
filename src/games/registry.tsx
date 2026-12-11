@@ -1,18 +1,26 @@
+import type { AudioSource } from 'expo-audio';
 import type { ReactElement } from 'react';
 
 import { TicTacToeGame } from './tic-tac-toe';
+import { TIC_TAC_TOE_MUSIC } from './tic-tac-toe/sounds';
 
-// 게임 id → 게임 화면을 그리는 함수. 아직 만들지 않은 게임은 여기에 없다.
-const GAME_RENDERERS: Record<string, () => ReactElement> = {
-  'tic-tac-toe': () => <TicTacToeGame />,
+// 게임 하나가 공통 화면에 알려 주는 것: 화면을 그리는 함수, 게임 중 배경음
+type GameModule = {
+  render: () => ReactElement;
+  music: AudioSource | null;
+};
+
+// 게임 id → 게임 모듈. 아직 만들지 않은 게임은 여기에 없다.
+const GAME_MODULES: Record<string, GameModule> = {
+  'tic-tac-toe': { render: () => <TicTacToeGame />, music: TIC_TAC_TOE_MUSIC },
 };
 
 // 게임 화면을 그린다. 등록되지 않은 게임이면 null.
 export function renderGame(id: string): ReactElement | null {
-  return GAME_RENDERERS[id]?.() ?? null;
+  return GAME_MODULES[id]?.render() ?? null;
 }
 
-// 화면이 준비된 게임인지 (배경음 등 게임 중에만 켜는 기능에 쓴다)
-export function hasGameRenderer(id: string): boolean {
-  return id in GAME_RENDERERS;
+// 게임의 배경음. 등록되지 않았거나 곡이 없으면 null.
+export function getGameMusic(id: string): AudioSource | null {
+  return GAME_MODULES[id]?.music ?? null;
 }

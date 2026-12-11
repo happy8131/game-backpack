@@ -1,14 +1,35 @@
 # src/feedback
 
-효과음, 진동, 배경음 공통 기능. 게임은 이 폴더의 `index.ts`에서 내보낸 것만 쓴다.
+효과음, 진동, 배경음 공통 기능. 게임을 모르는 공통 엔진이고, 게임별 소리 목록은 각 게임 폴더에 둔다.
 
-- `playSound('match')`: 효과음 재생 (목록은 `sounds.ts`)
-- `vibrate('success')`: 진동 (`selection`, `light`/`medium`/`heavy`, `success`/`warning`/`error`)
-- `useBackgroundMusic('main')`: 화면이 떠 있는 동안 배경음 반복
-- 설정 화면의 효과음·배경음·진동 켜기/끄기는 기기에 저장되고, 꺼져 있으면 위 함수가 아무것도 하지 않는다.
+| 파일 | 역할 |
+| --- | --- |
+| `settings.ts` | 효과음·배경음·진동 켜기/끄기 (기기에 저장, 기본 켬) |
+| `sound-set.ts` | 효과음 묶음 만들기 `createSoundSet`, 게임 화면 동안 불러 두기 `useSoundSet` |
+| `common-sounds.ts` | 여러 게임이 함께 쓰는 효과음 (tap, star, clear, fail) |
+| `haptics.ts` | 진동 `vibrate('success')` |
+| `music.ts` | 배경음 재생기 (한 곡씩, 앱 백그라운드·설정 변경 반영) |
+| `use-background-music.ts` | 화면이 떠 있는 동안 배경음 반복 |
+| `start.ts` | 앱 시작 시 한 번: 소리 모드, 공통 효과음 미리 불러오기 |
+
+## 게임에서 쓰는 법
+
+```ts
+// src/games/<게임>/sounds.ts
+export const memoryMatchSounds = createSoundSet({
+  flip: require('@/assets/sounds/games/memory-match/flip.wav'),
+});
+export const MEMORY_MATCH_MUSIC = require('@/assets/sounds/games/memory-match/bgm.wav');
+```
+
+- 게임 컴포넌트에서 `useSoundSet(memoryMatchSounds)` 후 `memoryMatchSounds.play('flip')`
+- 배경음은 `src/games/registry.tsx`에 `music`으로 등록하면 게임 화면이 알아서 튼다
+- 설정이 꺼져 있거나 소재가 없으면(`null`) 조용히 넘어간다
 
 ## 소리 만들기
 
-소리 파일은 외부 소재 없이 `scripts/generate-sounds.js`에서 코드로 합성한다 (라이선스 확인 불필요).
-소리를 바꾸거나 추가하려면 스크립트를 고치고 `npm run sounds`를 실행한 뒤,
-새 소리는 `sounds.ts` 목록에도 추가한다. 소재가 아직 없으면 값을 `null`로 두면 조용히 넘어간다.
+외부 소재 없이 코드로 합성한다 (라이선스 확인 불필요). `npm run sounds`로 다시 만든다.
+
+- `scripts/sounds/synth.js` 음 합성 도구, `music.js` 반복 곡 작곡, `wav.js` 파일 저장
+- `scripts/sounds/common.js` → `assets/sounds/common/`
+- `scripts/sounds/games/<게임 id>.js` → `assets/sounds/games/<게임 id>/` (효과음 + `bgm.wav`)

@@ -57,3 +57,8 @@
 - 한 일: `src/feedback`(playSound, vibrate, useBackgroundMusic)과 설정 화면 효과음·배경음·진동 스위치(기기에 저장, 기본 켬) 추가. 소리 12개(효과음 11 + 배경음 1)는 `scripts/generate-sounds.js`에서 코드로 합성해 `assets/sounds`에 포함. expo-audio, expo-haptics(+필수 짝 expo-asset) 설치.
 - 막힌 점: 아이폰 실기 소리·진동은 아직 못 들어봄(18번에서 확인). iOS 번들 빌드에서 wav 포함은 확인. expo-doctor의 버전 차이 경고는 이전부터 있던 것.
 - 다음: 무음 스위치를 켜면 소리 안 남, 다른 앱 음악과 함께 재생. 배경음은 화면이 있는 게임에서만 재생. 효과음은 소리마다 플레이어 1개라 같은 소리가 겹치지 않음(슈팅 연사 때 필요하면 여러 개로).
+
+## 2026-12-11 · 기능별·게임별 모듈화 (사용자 요청)
+- 한 일: src/feedback을 역할별 파일로 분리(settings, sound-set, common-sounds, haptics, music, start), 소리 생성 스크립트를 scripts/sounds/(synth·music·wav·common·games/<게임>.js)로 분리, 게임 5개 각각 배경음 작곡, 소리 파일을 assets/sounds/common·games/<게임>/로 이동. 설정 화면과 틱택토 화면도 조각별 파일로 나눔. CLAUDE.md 구조 원칙에 추가.
+- 막힌 점: 없음. 배경음 5곡 합계 약 3.9MB(wav). 앱 크기가 문제되면 길이 단축이나 압축 형식 검토.
+- 다음: 게임별 효과음은 `src/games/<게임>/sounds.ts`에서 createSoundSet으로 만들고 useSoundSet으로 화면 동안만 불러 둔다. 배경음은 registry.tsx에 music으로 등록.
