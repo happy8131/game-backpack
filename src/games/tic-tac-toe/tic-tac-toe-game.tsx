@@ -5,6 +5,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useI18n, type MessageKey } from '@/i18n';
 
 import { chooseAiMove } from './ai';
 import {
@@ -19,9 +20,9 @@ import {
 
 type Mode = 'ai' | 'pvp';
 
-const MODE_LABELS: Record<Mode, string> = {
-  ai: 'AI 대전',
-  pvp: '2인 대전',
+const MODE_LABEL_KEYS: Record<Mode, MessageKey> = {
+  ai: 'ticTacToe.mode.ai',
+  pvp: 'ticTacToe.mode.pvp',
 };
 
 // AI 대전에서 사람은 X(선공), AI는 O
@@ -35,18 +36,23 @@ const PLAYER_COLORS: Record<Player, string> = {
   O: '#e5484d',
 };
 
-function getStatusMessage(status: GameStatus, mode: Mode): string {
-  if (status.kind === 'draw') return '무승부!';
+type Translate = ReturnType<typeof useI18n>['t'];
+
+function getStatusMessage(status: GameStatus, mode: Mode, t: Translate): string {
+  if (status.kind === 'draw') return t('ticTacToe.draw');
   if (status.kind === 'win') {
-    if (mode === 'pvp') return `${status.winner} 승리!`;
-    return status.winner === HUMAN_PLAYER ? '이겼어요! 🎉' : 'AI가 이겼어요';
+    if (mode === 'pvp') return t('ticTacToe.playerWins', { player: status.winner });
+    return status.winner === HUMAN_PLAYER ? t('ticTacToe.youWin') : t('ticTacToe.aiWins');
   }
-  if (mode === 'pvp') return `${status.next} 차례`;
-  return status.next === HUMAN_PLAYER ? `내 차례 (${HUMAN_PLAYER})` : 'AI가 생각하는 중...';
+  if (mode === 'pvp') return t('ticTacToe.playerTurn', { player: status.next });
+  return status.next === HUMAN_PLAYER
+    ? t('ticTacToe.yourTurn', { player: HUMAN_PLAYER })
+    : t('ticTacToe.aiThinking');
 }
 
 export function TicTacToeGame() {
   const theme = useTheme();
+  const { t } = useI18n();
   const [mode, setMode] = useState<Mode>('ai');
   const [board, setBoard] = useState<Board>(createEmptyBoard);
 
@@ -87,7 +93,7 @@ export function TicTacToeGame() {
     <View style={styles.container}>
       {/* 대전 방식 선택 */}
       <ThemedView type="backgroundElement" style={styles.modeSwitch}>
-        {(Object.keys(MODE_LABELS) as Mode[]).map((item) => {
+        {(Object.keys(MODE_LABEL_KEYS) as Mode[]).map((item) => {
           const selected = item === mode;
           return (
             <Pressable
@@ -97,7 +103,7 @@ export function TicTacToeGame() {
               accessibilityState={{ selected }}
               style={[styles.modeButton, selected && { backgroundColor: theme.backgroundSelected }]}>
               <ThemedText type="smallBold" themeColor={selected ? 'text' : 'textSecondary'}>
-                {MODE_LABELS[item]}
+                {t(MODE_LABEL_KEYS[item])}
               </ThemedText>
             </Pressable>
           );
@@ -105,7 +111,7 @@ export function TicTacToeGame() {
       </ThemedView>
 
       <ThemedText type="default" style={styles.status} accessibilityLiveRegion="polite">
-        {getStatusMessage(status, mode)}
+        {getStatusMessage(status, mode, t)}
       </ThemedText>
 
       {/* 3x3 보드 */}
@@ -119,7 +125,11 @@ export function TicTacToeGame() {
               onPress={() => handleCellPress(index)}
               disabled={disabled}
               accessibilityRole="button"
-              accessibilityLabel={`${Math.floor(index / 3) + 1}행 ${(index % 3) + 1}열, ${cell ?? '빈 칸'}`}
+              accessibilityLabel={t('ticTacToe.cellLabel', {
+                row: Math.floor(index / 3) + 1,
+                col: (index % 3) + 1,
+                value: cell ?? t('ticTacToe.emptyCell'),
+              })}
               style={styles.cellWrapper}>
               <ThemedView
                 type={highlighted ? 'backgroundSelected' : 'backgroundElement'}
@@ -138,7 +148,7 @@ export function TicTacToeGame() {
         accessibilityRole="button"
         style={({ pressed }) => [styles.restartButton, pressed && styles.pressed]}>
         <ThemedText type="smallBold" style={styles.restartText}>
-          다시 하기
+          {t('ticTacToe.restart')}
         </ThemedText>
       </Pressable>
     </View>

@@ -4,7 +4,8 @@ import { setMockUserTier } from '@/api/subscription';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
-import { TIER_LABELS, type Tier } from '@/games/types';
+import { TIER_LABEL_KEYS, type Tier } from '@/games/types';
+import { useI18n } from '@/i18n';
 import { useTheme } from '@/hooks/use-theme';
 
 const TIERS: Tier[] = ['free', 'basic', 'premium'];
@@ -16,13 +17,14 @@ type DevTierSwitcherProps = {
 // [개발 전용] 목업 구독 등급을 바꿔 잠금 화면을 확인하는 버튼. 출시 빌드에서는 그리지 않는다.
 export function DevTierSwitcher({ currentTier }: DevTierSwitcherProps) {
   const theme = useTheme();
+  const { t } = useI18n();
 
   if (!__DEV__) return null;
 
   return (
     <ThemedView type="backgroundElement" style={styles.container}>
       <ThemedText type="small" themeColor="textSecondary">
-        🛠 개발용 등급
+        {t('dev.tierSwitcher')}
       </ThemedText>
       <View style={styles.buttons}>
         {TIERS.map((tier) => {
@@ -35,7 +37,7 @@ export function DevTierSwitcher({ currentTier }: DevTierSwitcherProps) {
               accessibilityState={{ selected }}
               style={[styles.button, selected && { backgroundColor: theme.backgroundSelected }]}>
               <ThemedText type="smallBold" themeColor={selected ? 'text' : 'textSecondary'}>
-                {TIER_LABELS[tier]}
+                {t(TIER_LABEL_KEYS[tier])}
               </ThemedText>
             </Pressable>
           );

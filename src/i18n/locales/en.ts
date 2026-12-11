@@ -1,0 +1,58 @@
+// 영어 (기본 언어). 다른 언어 파일은 이 파일과 같은 키를 모두 가져야 한다.
+// {이름} 자리는 실행 중에 값으로 바뀐다.
+export const en = {
+  'app.backTitle': 'Backpack',
+
+  'launcher.title': 'Game Backpack',
+  'launcher.subtitle': 'Pick a game to play',
+  'launcher.openSettings': 'Settings',
+
+  'tier.free': 'Free',
+  'tier.basic': 'Basic',
+  'tier.premium': 'Premium',
+
+  'gameCard.lockedLabel': '{title}, locked, available with {tier} or higher',
+  'dev.tierSwitcher': '🛠 Dev tier',
+
+  'trial.badge': 'Free trial · {days}d left',
+  'trial.badgeLastDay': 'Free trial ends today',
+  'trial.a11yDaysLeft': 'Free trial, days left: {days}',
+  'trial.a11yLastDay': 'Free trial ends today',
+
+  'game.fallbackTitle': 'Game',
+  'game.notFound': 'Game not found',
+  'game.checkingAccess': 'Checking access...',
+  'game.locked': 'Available with a {tier} subscription or higher',
+  'game.comingSoon': 'Coming soon',
+
+  'games.ticTacToe.title': 'Tic-Tac-Toe',
+  'games.ticTacToe.description': 'Get three in a row on a 3x3 grid to win',
+  'games.puzzle.title': 'Puzzle',
+  'games.puzzle.description': 'Puzzle game coming soon',
+  'games.card.title': 'Cards',
+  'games.card.description': 'Card game coming soon',
+  'games.runner.title': 'Runner',
+  'games.runner.description': 'Dodge obstacles and run to the end',
+  'games.rpg.title': 'RPG',
+  'games.rpg.description': 'A 2D adventure, the flagship Premium game',
+
+  'ticTacToe.mode.ai': 'vs AI',
+  'ticTacToe.mode.pvp': '2 Players',
+  'ticTacToe.draw': 'Draw!',
+  'ticTacToe.playerWins': '{player} wins!',
+  'ticTacToe.youWin': 'You win! 🎉',
+  'ticTacToe.aiWins': 'AI wins',
+  'ticTacToe.playerTurn': "{player}'s turn",
+  'ticTacToe.yourTurn': 'Your turn ({player})',
+  'ticTacToe.aiThinking': 'AI is thinking...',
+  'ticTacToe.restart': 'Play again',
+  'ticTacToe.cellLabel': 'Row {row}, column {col}, {value}',
+  'ticTacToe.emptyCell': 'empty',
+
+  'settings.title': 'Settings',
+  'settings.language': 'Language',
+  'settings.languageSystem': 'Use device setting',
+} as const;
+
+export type MessageKey = keyof typeof en;
+export type Messages = Record<MessageKey, string>;

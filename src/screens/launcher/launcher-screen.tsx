@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DevTierSwitcher } from '@/components/dev-tier-switcher';
@@ -12,6 +12,7 @@ import { canPlayGame } from '@/games/access';
 import { GAME_CATALOG } from '@/games/catalog';
 import { useTrialStatus } from '@/hooks/use-trial-status';
 import { useUserTier } from '@/hooks/use-user-tier';
+import { useI18n } from '@/i18n';
 
 const NUM_COLUMNS = 2;
 
@@ -21,6 +22,7 @@ export function LauncherScreen() {
   // 불러오는 중에는 무료로 보고 잠금을 표시한다
   const userTier = useUserTier() ?? 'free';
   const trialStatus = useTrialStatus();
+  const { t } = useI18n();
 
   return (
     <ThemedView style={styles.container}>
@@ -33,10 +35,21 @@ export function LauncherScreen() {
           contentContainerStyle={styles.list}
           ListHeaderComponent={
             <View style={styles.header}>
-              <TrialBadge status={trialStatus} />
-              <ThemedText type="subtitle">게임 백팩</ThemedText>
+              {/* 윗줄: 왼쪽 체험 배지, 오른쪽 설정 버튼 */}
+              <View style={styles.topRow}>
+                <TrialBadge status={trialStatus} />
+                <Pressable
+                  onPress={() => router.push('/settings')}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('launcher.openSettings')}
+                  hitSlop={Spacing.two}
+                  style={({ pressed }) => [styles.settingsButton, pressed && styles.pressed]}>
+                  <ThemedText style={styles.settingsIcon}>⚙️</ThemedText>
+                </Pressable>
+              </View>
+              <ThemedText type="subtitle">{t('launcher.title')}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
-                하고 싶은 게임을 골라보세요
+                {t('launcher.subtitle')}
               </ThemedText>
               <DevTierSwitcher currentTier={userTier} />
             </View>
@@ -76,5 +89,22 @@ const styles = StyleSheet.create({
   header: {
     gap: Spacing.one,
     marginBottom: Spacing.two,
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 36,
+  },
+  settingsButton: {
+    marginLeft: 'auto',
+    padding: Spacing.one,
+  },
+  settingsIcon: {
+    fontSize: 24,
+    lineHeight: 30,
+  },
+  pressed: {
+    opacity: 0.6,
   },
 });

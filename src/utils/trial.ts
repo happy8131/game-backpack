@@ -32,8 +32,3 @@ export function getTrialStatus(startedAt: Date | null, now: Date): TrialStatus {
   if (now.getTime() >= endsAt.getTime()) return { kind: 'ended' };
   return { kind: 'active', daysLeft: diffCalendarDays(now, endsAt), endsAt };
 }
-
-// 런처 표시용 문구: "무료 체험 D-3", 종료일 당일은 "무료 체험 D-Day"
-export function formatTrialBadge(daysLeft: number): string {
-  return daysLeft <= 0 ? '무료 체험 D-Day' : `무료 체험 D-${daysLeft}`;
-}
