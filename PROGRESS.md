@@ -62,3 +62,23 @@
 - 한 일: src/feedback을 역할별 파일로 분리(settings, sound-set, common-sounds, haptics, music, start), 소리 생성 스크립트를 scripts/sounds/(synth·music·wav·common·games/<게임>.js)로 분리, 게임 5개 각각 배경음 작곡, 소리 파일을 assets/sounds/common·games/<게임>/로 이동. 설정 화면과 틱택토 화면도 조각별 파일로 나눔. CLAUDE.md 구조 원칙에 추가.
 - 막힌 점: 없음. 배경음 5곡 합계 약 3.9MB(wav). 앱 크기가 문제되면 길이 단축이나 압축 형식 검토.
 - 다음: 게임별 효과음은 `src/games/<게임>/sounds.ts`에서 createSoundSet으로 만들고 useSoundSet으로 화면 동안만 불러 둔다. 배경음은 registry.tsx에 music으로 등록.
+
+## 2026-12-11 · 10번 짝 맞추기 게임
+- 한 일: `src/games/memory-match`를 역할별 파일(stages, deck, logic, feedback, sounds, use-memory-match, card/board/stage-picker/clear-panel 화면 조각)로 만듦. 판 6개(4x3~6x6), 시도 횟수로 별 1~3개, reanimated로 카드 뒤집기·짝 맞춤 튀어 오르기·클리어 패널과 별 등장, 효과음·진동·전용 배경음 연결.
+- 막힌 점: 아이폰 실기 확인은 아직(18번). 완벽한 기억력 시뮬레이션(판마다 1000회)으로 규칙과 별 기준을 확인함(별 3개 83~100%).
+- 다음: 스테이지는 지금 게임 안 칩으로 고름(16번 스테이지 선택 화면 전까지). 클리어 기록 저장은 17번. 카드 그림은 이모지 임시.
+
+## 2026-12-12 · 게임 화면 상단 가림·튕김 수정
+- 한 일: iOS 26 투명 헤더(SDK 58 기본) 밑으로 내용이 들어가던 문제를 게임 화면만 배경색 불투명 헤더로 해결. 공통 틀 `src/games/game-layout.tsx`(상단 고정 + 판 영역만 스크롤, 짧으면 안 튕김)에 틱택토·짝 맞추기를 올림. 웹 확인용 `src/storage/index.web.ts`(localStorage) 추가.
+- 막힌 점: 아이폰 실기에서 스크롤·튕김은 아직 확인 못 함. 설정 화면은 ScrollView에 contentInsetAdjustmentBehavior="automatic"으로 해결(헤더는 투명 유지).
+- 다음: 새 게임 화면은 GameLayout의 top(고정)과 children(스크롤)으로 나눠 만든다.
+
+## 2026-12-12 · 짝 맞추기 제한 시간과 차례대로 스테이지 열기 (사용자 요청)
+- 한 일: 스테이지별 제한 시간(4x3 30초, 4x4 45초, 5x4 65초, 6x4 80초, 6x5 100초, 6x6 120초, 사용자 테스트로 조정, 첫 카드부터 시작, 10초 이하 빨간색), 시간 초과 시 실패 패널·소리·진동과 다시 도전. 앞 스테이지를 깨야 다음 칩이 열림(🔒 표시). 공통 모듈 `src/games/use-countdown.ts`(앱 백그라운드면 멈춤), `src/games/stage-progress.ts`(앱 실행 중에만 기억), stages.ts에 isStageUnlocked·getStartStage 추가.
+- 막힌 점: 제한 시간 값은 사용자가 테스트 후 다시 정하기로 함(memory-match/stages.ts의 timeLimitSeconds).
+- 다음: 17번에서 stage-progress.ts만 기기 저장으로 바꾸면 클리어 기록이 앱을 껐다 켜도 남는다.
+
+## 2026-12-12 · 스테이지 최고 별과 별 합계 표시 (사용자 요청)
+- 한 일: `stage-progress.ts`를 클리어 여부 대신 스테이지별 최고 기록(별, 시도 횟수)으로 바꿈. 탭마다 ★★☆, 탭 줄 왼쪽에 ⭐ 합계/최대 배지. 다른 스테이지 게임도 쓸 수 있게 `src/games/ui/`(stage-stars, star-total)와 stages.ts의 getStarTotals로 분리.
+- 막힌 점: 기록은 앱 실행 중에만 남음(17번).
+- 다음: 불 끄기 등 다른 스테이지 게임도 useStageResults와 ui 조각을 그대로 쓴다.

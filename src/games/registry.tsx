@@ -1,6 +1,7 @@
 import type { AudioSource } from 'expo-audio';
 import type { ReactElement } from 'react';
 
+import { MEMORY_MATCH_MUSIC, MemoryMatchGame } from './memory-match';
 import { TicTacToeGame } from './tic-tac-toe';
 import { TIC_TAC_TOE_MUSIC } from './tic-tac-toe/sounds';
 
@@ -13,6 +14,7 @@ type GameModule = {
 // 게임 id → 게임 모듈. 아직 만들지 않은 게임은 여기에 없다.
 const GAME_MODULES: Record<string, GameModule> = {
   'tic-tac-toe': { render: () => <TicTacToeGame />, music: TIC_TAC_TOE_MUSIC },
+  'memory-match': { render: () => <MemoryMatchGame />, music: MEMORY_MATCH_MUSIC },
 };
 
 // 게임 화면을 그린다. 등록되지 않은 게임이면 null.

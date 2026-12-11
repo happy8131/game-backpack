@@ -10,7 +10,8 @@ import { LanguageSection } from './language-section';
 export function SettingsScreen() {
   return (
     <ThemedView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
+      {/* iOS 26 투명 헤더 밑으로 첫 줄이 들어가지 않게 헤더 높이만큼 내용을 내린다 (Expo 권장 방식) */}
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
         <FeedbackSection />
         <LanguageSection />
       </ScrollView>

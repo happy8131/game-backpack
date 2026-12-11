@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -28,7 +28,8 @@ export function GameScreen({ gameId }: GameScreenProps) {
   return (
     <ThemedView style={styles.container}>
       <Stack.Screen options={{ title: game ? t(game.titleKey) : t('game.fallbackTitle') }} />
-      <ScrollView contentContainerStyle={styles.content}>{renderBody()}</ScrollView>
+      {/* 스크롤은 게임 안(GameLayout의 판 영역)에서만 일어난다 */}
+      {renderBody()}
     </ThemedView>
   );
 
@@ -39,7 +40,7 @@ export function GameScreen({ gameId }: GameScreenProps) {
     if (userTier === null) return <Message text={t('game.checkingAccess')} />;
     if (!canPlayGame(userTier, game)) {
       return (
-        <View style={styles.locked}>
+        <View style={[styles.message, styles.locked]}>
           <ThemedText style={styles.lockIcon}>🔒</ThemedText>
           <ThemedText type="default">
             {t('game.locked', { tier: t(TIER_LABEL_KEYS[game.minTier]) })}
@@ -53,9 +54,11 @@ export function GameScreen({ gameId }: GameScreenProps) {
 
 function Message({ text }: { text: string }) {
   return (
-    <ThemedText type="default" themeColor="textSecondary">
-      {text}
-    </ThemedText>
+    <View style={styles.message}>
+      <ThemedText type="default" themeColor="textSecondary">
+        {text}
+      </ThemedText>
+    </View>
   );
 }
 
@@ -63,13 +66,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  content: {
-    flexGrow: 1,
+  // 안내 문구(없음, 확인 중, 잠김, 준비 중)는 위쪽 가운데에 둔다
+  message: {
     alignItems: 'center',
     padding: Spacing.four,
   },
   locked: {
-    alignItems: 'center',
     gap: Spacing.two,
   },
   lockIcon: {

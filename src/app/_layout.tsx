@@ -5,6 +5,7 @@ import { useColorScheme } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { startFeedback } from '@/feedback';
+import { useTheme } from '@/hooks/use-theme';
 import { I18nProvider, useI18n } from '@/i18n';
 
 SplashScreen.preventAutoHideAsync();
@@ -27,11 +28,21 @@ export default function RootLayout() {
 function RootStack() {
   const { t } = useI18n();
   const backTitle = t('app.backTitle');
+  const theme = useTheme();
   return (
     <Stack>
       {/* 런처는 자체 헤더를 쓰므로 기본 헤더를 숨긴다. title은 뒤로 가기 버튼에 쓰인다 */}
       <Stack.Screen name="index" options={{ headerShown: false, title: backTitle }} />
-      <Stack.Screen name="game/[id]" options={{ headerBackTitle: backTitle }} />
+      <Stack.Screen
+        name="game/[id]"
+        options={{
+          headerBackTitle: backTitle,
+          // iOS 26부터 헤더가 기본으로 투명해져 화면 내용이 헤더 밑으로 들어간다.
+          // 게임 화면은 상단(스테이지 탭 등)을 고정하므로 배경과 같은 색의 불투명 헤더로 둔다.
+          headerStyle: { backgroundColor: theme.background },
+          headerShadowVisible: false,
+        }}
+      />
       <Stack.Screen
         name="settings"
         options={{ title: t('settings.title'), headerBackTitle: backTitle }}

@@ -56,7 +56,7 @@ export function createSoundSet<Name extends string>(sources: SoundSources<Name>)
 }
 
 // 게임 화면이 떠 있는 동안만 그 게임의 효과음을 메모리에 올려 둔다
-export function useSoundSet(soundSet: SoundSet<string>): void {
+export function useSoundSet<Name extends string>(soundSet: SoundSet<Name>): void {
   useEffect(() => {
     soundSet.preload();
     return () => soundSet.unload();

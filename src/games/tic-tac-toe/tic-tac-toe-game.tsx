@@ -1,27 +1,33 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useI18n } from '@/i18n';
 
+import { GameLayout } from '../game-layout';
 import { BoardView } from './board-view';
 import { ModeSwitch } from './mode-switch';
 import { getStatusMessage } from './status-message';
 import { useTicTacToe } from './use-tic-tac-toe';
 
-// 틱택토 화면: 대전 방식 선택, 상태 문구, 보드, 다시 하기
+const MAX_WIDTH = 360;
+
+// 틱택토 화면 (대전 방식과 상태 문구는 위에 고정): 대전 방식 선택, 상태 문구, 보드, 다시 하기
 export function TicTacToeGame() {
   const { t } = useI18n();
   const { mode, board, status, isAiTurn, pressCell, restart, changeMode } = useTicTacToe();
 
   return (
-    <View style={styles.container}>
-      <ModeSwitch mode={mode} onChange={changeMode} />
-
-      <ThemedText type="default" style={styles.status} accessibilityLiveRegion="polite">
-        {getStatusMessage(status, mode, t)}
-      </ThemedText>
-
+    <GameLayout
+      maxWidth={MAX_WIDTH}
+      top={
+        <>
+          <ModeSwitch mode={mode} onChange={changeMode} />
+          <ThemedText type="default" style={styles.status} accessibilityLiveRegion="polite">
+            {getStatusMessage(status, mode, t)}
+          </ThemedText>
+        </>
+      }>
       <BoardView
         board={board}
         winningLine={status.kind === 'win' ? status.line : []}
@@ -37,17 +43,11 @@ export function TicTacToeGame() {
           {t('ticTacToe.restart')}
         </ThemedText>
       </Pressable>
-    </View>
+    </GameLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    width: '100%',
-    maxWidth: 360,
-    alignItems: 'center',
-    gap: Spacing.four,
-  },
   status: {
     fontSize: 20,
     fontWeight: 700,

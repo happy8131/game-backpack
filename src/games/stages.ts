@@ -62,6 +62,37 @@ export function getNextStage<T>(
   return stages[index + 1] ?? null;
 }
 
+// 클리어한 스테이지 id 모음 (Set, 또는 스테이지 id를 키로 쓰는 기록 Map)
+export type ClearedStages = { has: (stageId: string) => boolean };
+
+// 스테이지는 차례대로 연다: 첫 스테이지는 항상 열림, 나머지는 바로 앞 스테이지를 깨야 열림
+export function isStageUnlocked<T>(
+  stages: readonly StageDefinition<T>[],
+  clearedStageIds: ClearedStages,
+  stageId: string
+): boolean {
+  const index = stages.findIndex((stage) => stage.id === stageId);
+  if (index <= 0) return index === 0;
+  return clearedStageIds.has(stages[index - 1].id);
+}
+
+// 게임을 열었을 때 시작할 스테이지: 아직 못 깬 첫 스테이지 (다 깼으면 마지막)
+export function getStartStage<T>(
+  stages: readonly StageDefinition<T>[],
+  clearedStageIds: ClearedStages
+): StageDefinition<T> {
+  return stages.find((stage) => !clearedStageIds.has(stage.id)) ?? stages[stages.length - 1];
+}
+
+// 모은 별 합계와 최대 개수 (스테이지마다 최고 기록의 별만 센다)
+export function getStarTotals<T>(
+  stages: readonly StageDefinition<T>[],
+  bestResults: ReadonlyMap<string, StageResult>
+): { earned: number; max: number } {
+  const earned = stages.reduce((sum, stage) => sum + (bestResults.get(stage.id)?.stars ?? 0), 0);
+  return { earned, max: stages.length * 3 };
+}
+
 /**
  * 스테이지 목록이 올바른지 검사하고 문제 목록을 돌려준다 (비어 있으면 정상).
  * 게임마다 스테이지를 추가할 때 테스트에서 확인하는 용도.
