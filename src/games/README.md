@@ -34,6 +34,5 @@ Skia 캔버스에 그리고, 게임 반복은 reanimated로 UI 스레드에서 �
 | `viewport.ts` | 고정 세계 크기 ↔ 화면 크기 |
 | `drawing.ts` | 코드로 그리기 도구 (도형) |
 | `use-pause.ts`, `ui/` | 일시정지 (앱 백그라운드면 자동), 일시정지 버튼·화면 |
-| `sandbox/` | 개발 빌드 전용 시험 화면 (러너 자리, 14번에서 교체) |
 
 게임 하나는 `world.ts`(상태) · `step.ts`(규칙, worklet) · `draw.ts`(그리기, worklet) · `<게임>-game.tsx`(화면)로 나눈다.

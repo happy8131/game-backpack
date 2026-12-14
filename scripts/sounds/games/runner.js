@@ -9,6 +9,13 @@ module.exports = {
     jump: () =>
       tone({ freq: 300, toFreq: 750, duration: 0.14, type: 'square', volume: 0.2, release: 0.05 }),
 
+    // 2단 점프: 더 높게 올라가는 음 두 개
+    doubleJump: () =>
+      mix(0.18, [
+        { at: 0, samples: tone({ freq: 500, toFreq: 1000, duration: 0.09, type: 'square', volume: 0.16, release: 0.04 }) },
+        { at: 0.06, samples: tone({ freq: 800, toFreq: 1500, duration: 0.12, type: 'square', volume: 0.14, release: 0.06 }) },
+      ]),
+
     // 장애물에 부딪힘
     hit: () =>
       mix(0.16, [

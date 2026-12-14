@@ -66,7 +66,7 @@ export const zhHant: Messages = {
   'memoryMatch.timeLeftLabel': '剩餘 {seconds} 秒',
   'memoryMatch.timeUp': '時間到！',
   'memoryMatch.timeUpHint': '請在時間內配對所有卡片。',
-  'memoryMatch.retry': '再挑戰一次',
+  'stages.retry': '再挑戰一次',
   'stages.stageLocked': '第 {number} 關，已鎖定。請先通過前一關。',
 
   'lightsOff.stageOption': '第 {number} 關，{size}×{size}，最佳 {stars} 顆星',
@@ -86,8 +86,14 @@ export const zhHant: Messages = {
   'action.resume': '繼續',
   'action.restart': '重新開始',
   'action.webUnsupported': '動作遊戲僅能在 App 中遊玩。',
-  'actionSandbox.hint': '🛠 開發測試：拖曳移動，閃避方塊',
-  'actionSandbox.hits': '碰撞 {count} 次',
+
+  'runner.stageOption': '第 {number} 條路線，最佳 {stars} 顆星',
+  'runner.heartsLabel': '剩餘愛心 {count} 顆',
+  'runner.tapToStart': '點擊畫面開始！',
+  'runner.controls': '點擊跳躍・在空中再點一次可二段跳',
+  'runner.hitsDetail': '碰撞 {count} 次',
+  'runner.failed': '愛心用完了！',
+  'runner.failedHint': '撞到障礙物三次了，再挑戰一次吧。',
 
   'settings.title': '設定',
   'settings.language': '語言',

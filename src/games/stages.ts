@@ -4,8 +4,8 @@
 export type StarCount = 1 | 2 | 3;
 
 /**
- * 별 기준. 두 게임 모두 값이 작을수록 좋은 기록이다
- * (짝 맞추기: 시도 횟수, 불 끄기: 누른 횟수).
+ * 별 기준. 모든 게임에서 값이 작을수록 좋은 기록이다
+ * (짝 맞추기: 시도 횟수, 불 끄기: 누른 횟수, 러너: 부딪힌 횟수).
  */
 export type StarThresholds = {
   // 이 값 이하이면 별 3개
@@ -104,8 +104,9 @@ export function validateStages<T>(stages: readonly StageDefinition<T>[]): string
     if (seen.has(stage.id)) problems.push(`중복된 스테이지 id: ${stage.id}`);
     seen.add(stage.id);
     const { threeStars, twoStars } = stage.stars;
-    if (!(threeStars > 0 && threeStars <= twoStars)) {
-      problems.push(`별 기준이 잘못됨 (${stage.id}): 0 < 별3(${threeStars}) <= 별2(${twoStars}) 이어야 함`);
+    // 0은 허용한다 (러너·슈팅: 한 번도 안 부딪히면 별 3개)
+    if (!(threeStars >= 0 && threeStars <= twoStars)) {
+      problems.push(`별 기준이 잘못됨 (${stage.id}): 0 <= 별3(${threeStars}) <= 별2(${twoStars}) 이어야 함`);
     }
   }
   return problems;

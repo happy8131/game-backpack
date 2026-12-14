@@ -66,7 +66,7 @@ export const ja: Messages = {
   'memoryMatch.timeLeftLabel': '残り{seconds}秒',
   'memoryMatch.timeUp': '時間切れ!',
   'memoryMatch.timeUpHint': '時間内にすべてのペアをそろえよう。',
-  'memoryMatch.retry': 'もう一度挑戦',
+  'stages.retry': 'もう一度挑戦',
   'stages.stageLocked': 'ステージ {number}、ロック中。前のステージをクリアしてください。',
 
   'lightsOff.stageOption': 'ステージ {number}、{size}×{size}、最高 星{stars}つ',
@@ -86,8 +86,14 @@ export const ja: Messages = {
   'action.resume': 'つづける',
   'action.restart': '最初から',
   'action.webUnsupported': 'アクションゲームはアプリでのみ遊べます。',
-  'actionSandbox.hint': '🛠 開発用テスト：ドラッグで動かしてブロックをよけよう',
-  'actionSandbox.hits': 'ぶつかった回数 {count}',
+
+  'runner.stageOption': 'コース {number}、最高 星{stars}つ',
+  'runner.heartsLabel': '残りハート {count}個',
+  'runner.tapToStart': 'タップでスタート！',
+  'runner.controls': 'タップでジャンプ・空中でもう一度タップで2段ジャンプ',
+  'runner.hitsDetail': 'ぶつかった回数 {count}',
+  'runner.failed': 'ハートがなくなった！',
+  'runner.failedHint': '障害物に3回ぶつかりました。もう一度挑戦しよう。',
 
   'settings.title': '設定',
   'settings.language': '言語',

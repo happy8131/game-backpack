@@ -1,5 +1,5 @@
+import { createSeededRandom, type RandomSource } from '../seeded-random';
 import { toggleLights, type Lights } from './logic';
-import { createSeededRandom, type RandomSource } from './seeded-random';
 import { solveMinimum } from './solver';
 
 // 불 끄기 문제 만들기: 다 꺼진 판에서 칸 몇 개를 거꾸로 눌러 둔다.

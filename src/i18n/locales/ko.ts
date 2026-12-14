@@ -66,7 +66,7 @@ export const ko: Messages = {
   'memoryMatch.timeLeftLabel': '남은 시간 {seconds}초',
   'memoryMatch.timeUp': '시간 초과!',
   'memoryMatch.timeUpHint': '시간 안에 모든 짝을 맞춰 보세요.',
-  'memoryMatch.retry': '다시 도전',
+  'stages.retry': '다시 도전',
   'stages.stageLocked': '스테이지 {number}, 잠김. 앞 스테이지를 먼저 깨세요.',
 
   'lightsOff.stageOption': '스테이지 {number}, {size}×{size}, 최고 별 {stars}개',
@@ -86,8 +86,14 @@ export const ko: Messages = {
   'action.resume': '계속하기',
   'action.restart': '처음부터',
   'action.webUnsupported': '액션 게임은 앱에서만 할 수 있어요.',
-  'actionSandbox.hint': '🛠 개발용 시험: 드래그로 움직여 블록을 피하세요',
-  'actionSandbox.hits': '부딪힘 {count}',
+
+  'runner.stageOption': '코스 {number}, 최고 별 {stars}개',
+  'runner.heartsLabel': '남은 하트 {count}개',
+  'runner.tapToStart': '화면을 눌러 시작!',
+  'runner.controls': '누르면 점프 · 공중에서 한 번 더 누르면 2단 점프',
+  'runner.hitsDetail': '부딪힘 {count}회',
+  'runner.failed': '하트를 다 잃었어요!',
+  'runner.failedHint': '장애물에 세 번 부딪혔어요. 다시 도전해 보세요.',
 
   'settings.title': '설정',
   'settings.language': '언어',

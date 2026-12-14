@@ -65,7 +65,7 @@ export const en = {
   'memoryMatch.timeLeftLabel': '{seconds} seconds left',
   'memoryMatch.timeUp': 'Time\'s up!',
   'memoryMatch.timeUpHint': 'Match all pairs before time runs out.',
-  'memoryMatch.retry': 'Try again',
+  'stages.retry': 'Try again',
   'stages.stageLocked': 'Stage {number}, locked. Clear the previous stage first.',
 
   'lightsOff.stageOption': 'Stage {number}, {size} by {size}, best {stars} of 3 stars',
@@ -85,8 +85,14 @@ export const en = {
   'action.resume': 'Resume',
   'action.restart': 'Restart',
   'action.webUnsupported': 'Action games are available in the app only.',
-  'actionSandbox.hint': '🛠 Dev test: drag to move, dodge the blocks',
-  'actionSandbox.hits': 'Hits: {count}',
+
+  'runner.stageOption': 'Course {number}, best {stars} of 3 stars',
+  'runner.heartsLabel': 'Hearts left: {count}',
+  'runner.tapToStart': 'Tap to start!',
+  'runner.controls': 'Tap to jump · Tap again in the air to double jump',
+  'runner.hitsDetail': 'Hits: {count}',
+  'runner.failed': 'Out of hearts!',
+  'runner.failedHint': 'You lost all your hearts. Give it another try.',
 
   'settings.title': 'Settings',
   'settings.language': 'Language',

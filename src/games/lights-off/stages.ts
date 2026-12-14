@@ -1,6 +1,6 @@
+import { hashSeed } from '../seeded-random';
 import type { StageDefinition, StarThresholds } from '../stages';
 import { createPuzzle, type Puzzle } from './puzzle';
-import { hashSeed } from './seeded-random';
 
 // 게임 id (catalog.ts와 같음). 진행 기록 저장 키로 쓴다.
 export const LIGHTS_OFF_GAME_ID = 'lights-off';

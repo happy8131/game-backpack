@@ -107,3 +107,8 @@
 - 한 일: 사용자 결정으로 Skia(@shopify/react-native-skia 2.14.0, Expo Go 포함) + 코드로 그리기. `src/games/action/`에 게임 반복(useFrameCallback, dt 최대 1/20초), 충돌 판정, 터치 입력(드래그·누름), 세계↔화면 크기 맞추기, 일시정지(백그라운드 자동), Skia 캔버스와 개발용 시험 화면(러너 자리) 추가. 앱 최상단에 GestureHandlerRootView.
 - 막힌 점: Skia 웹은 시작 구조 변경이 필요해 액션 게임은 웹에서 안내만 표시(게임 반복은 웹에서도 돌아 충돌·사건 전달은 확인). iOS 번들 빌드 통과, 아이폰 실기 확인은 사용자 몫.
 - 다음: 게임마다 world/step/draw/화면으로 나눈다. step·draw는 worklet이라 그 안에서 React·JS 함수를 직접 부르지 말고 events로 넘긴다. 시험 화면은 14번에서 러너로 교체.
+
+## 2026-12-15 · 14번 러너
+- 한 일: 사용자 결정으로 하트 3개(부딪힌 횟수로 별, 3회면 실패)와 2단 점프. `src/games/runner`를 physics, stages(코스 8개), course(시드로 장애물 배치), world, step·particles(worklet), draw-scenery/obstacles/runner/effects, feedback, sounds, use-runner, hud, start-hint, runner-game으로 나눔. 부딪히면 흔들림·흙먼지·깜빡임, 클리어하면 결승 깃발·색종이, 2단 점프 효과음 추가. 실패 패널을 `games/ui/fail-panel`로 공통화, 난수를 `games/seeded-random.ts`로 옮김, 별 기준 0 허용. 개발용 시험 화면은 지움.
+- 막힌 점: 없음. 내다보는 봇(반응 3프레임 지연)으로 8개 코스 모두 부딪힘 0회 클리어 확인, iOS 번들 빌드 통과. 아이폰 실기 확인 필요.
+- 다음: 속도·간격·장애물 크기는 runner/stages.ts와 physics.ts에서 조정. 코스 배치는 스테이지 id가 시드라 course.ts를 바꾸면 같은 코스도 배치가 바뀐다. 배경음(F-G-Em-Am 140BPM)은 그대로라 들어 보고 결정.
