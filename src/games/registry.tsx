@@ -1,10 +1,9 @@
 import type { AudioSource } from 'expo-audio';
 import type { ReactElement } from 'react';
 
-import { LIGHTS_OFF_MUSIC, LightsOffGame } from './lights-off';
-import { MEMORY_MATCH_MUSIC, MemoryMatchGame } from './memory-match';
+import { LightsOffGame } from './lights-off';
+import { MemoryMatchGame } from './memory-match';
 import { TicTacToeGame } from './tic-tac-toe';
-import { TIC_TAC_TOE_MUSIC } from './tic-tac-toe/sounds';
 
 // 게임 하나가 공통 화면에 알려 주는 것: 화면을 그리는 함수, 게임 중 배경음
 type GameModule = {
@@ -13,10 +12,11 @@ type GameModule = {
 };
 
 // 게임 id → 게임 모듈. 아직 만들지 않은 게임은 여기에 없다.
+// 틱택토, 짝 맞추기, 불 끄기는 배경음 없음 (2026-12-14 결정).
 const GAME_MODULES: Record<string, GameModule> = {
-  'tic-tac-toe': { render: () => <TicTacToeGame />, music: TIC_TAC_TOE_MUSIC },
-  'memory-match': { render: () => <MemoryMatchGame />, music: MEMORY_MATCH_MUSIC },
-  'lights-off': { render: () => <LightsOffGame />, music: LIGHTS_OFF_MUSIC },
+  'tic-tac-toe': { render: () => <TicTacToeGame />, music: null },
+  'memory-match': { render: () => <MemoryMatchGame />, music: null },
+  'lights-off': { render: () => <LightsOffGame />, music: null },
 };
 
 // 게임 화면을 그린다. 등록되지 않은 게임이면 null.

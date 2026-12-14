@@ -19,3 +19,11 @@ export const PLAYER_COLORS: Record<Player, string> = {
   X: '#3c87f7',
   O: '#e5484d',
 };
+
+// 움직임 효과 시간
+// 놓은 표시가 튀어나오는 시간
+export const MARK_POP_MS = 220;
+// 이긴 줄이 그어지는 시간 (끝난 결과 소리는 그 뒤에 낸다)
+export const WIN_LINE_DRAW_MS = 320;
+// 이긴 줄의 칸이 하나씩 튀어 오르는 간격
+export const WIN_CELL_STEP_MS = 110;

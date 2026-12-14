@@ -1,5 +1,9 @@
-import type { AudioSource } from 'expo-audio';
+import { createSoundSet } from '@/feedback';
 
 // 틱택토 소리. 파일은 scripts/sounds/games/tic-tac-toe.js 에서 코드로 만든다 (npm run sounds).
-// 효과음(놓기, 승리 줄)은 12번 작업에서 createSoundSet으로 추가한다.
-export const TIC_TAC_TOE_MUSIC: AudioSource = require('@/assets/sounds/games/tic-tac-toe/bgm.wav');
+// 승리·패배는 공통 효과음(clear, fail)을 쓴다. 배경음은 없음 (2026-12-14 결정).
+export const ticTacToeSounds = createSoundSet({
+  placeX: require('@/assets/sounds/games/tic-tac-toe/placeX.wav'),
+  placeO: require('@/assets/sounds/games/tic-tac-toe/placeO.wav'),
+  draw: require('@/assets/sounds/games/tic-tac-toe/draw.wav'),
+});

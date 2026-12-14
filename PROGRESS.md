@@ -87,3 +87,18 @@
 - 한 일: `src/games/lights-off`를 역할별 파일(logic, solver 최소 횟수 계산, puzzle 거꾸로 눌러 생성, seeded-random, stages, feedback, sounds, use-lights-off, light-cell/board-view/status-bar/goal-banner/reset-button 화면 조각)로 만듦. 스테이지 30개(3x3 6 → 4x4 8 → 5x5 8 → 6x6 8), 최소 횟수면 별 3개·1.5배(최소 +2) 안이면 별 2개, 켜짐/꺼짐 색·눌림 효과, 클리어 물결, 효과음(lightOn/lightOff)·진동, 판 위 노란 목표 안내("노란 불을 모두 끄세요!"와 규칙), "처음부터" 버튼. 짝 맞추기의 스테이지 탭·클리어 패널·결과 패널 틀을 `src/games/ui/`로 옮겨 함께 씀(공통 문구는 `stages.*` 키).
 - 막힌 점: 없음. 웹에서 1~2스테이지 클리어·별·다음 스테이지 열림 확인, 아이폰 실기 확인은 18번. 생성기는 30개 스테이지의 재현성과 최소 풀이를 스크립트로 검증함.
 - 다음: 문제는 스테이지 id를 시드로 만들므로 puzzle.ts·seeded-random.ts를 바꾸면 같은 id의 배치가 바뀐다(기록과 어긋남). 무료 1스테이지 맛보기는 16번.
+
+## 2026-12-14 · 12번 틱택토 재미 요소
+- 한 일: 놓을 때 X·O가 튀어나오고, 이기면 승자 색 선이 이긴 줄 위에 그어진 뒤 세 칸이 차례로 튀어 오름(cell-view, win-line, win-line-geometry로 분리). 효과음 placeX·placeO·draw를 추가하고 이기면 공통 clear, AI에게 지면 fail을 냄(feedback.ts). 진동은 놓기 selection(AI는 light), 이김 success·짐 error·무승부 warning.
+- 막힌 점: 없음. 웹에서 가로·대각선 승리 선과 AI 대전 동작을 확인했고, 아이폰 소리·진동 확인은 아직.
+- 다음: 움직임 시간 값은 constants.ts(MARK_POP_MS, WIN_LINE_DRAW_MS, WIN_CELL_STEP_MS). AI 수 두기는 setState 안이 아니라 effect에서 해서 소리를 한 번만 냄.
+
+## 2026-12-14 · 효과음이 가끔 안 나는 문제 (사용자 제보)
+- 한 일: `src/feedback/sound-set.ts`에서 iOS seekTo(0)가 허용 오차 무한대·비동기라 끝난 플레이어가 되감기 전에 play()되어 소리가 빠지던 것을, 오차 0으로 되감은 뒤 재생하도록 고침(모든 게임 효과음에 적용).
+- 막힌 점: 원인은 expo-audio iOS 구현(AudioPlayer.swift seekTo)을 읽고 찾음. 고친 뒤 실기 확인 필요.
+- 다음: 같은 소리는 플레이어 1개라 아주 빠르게 연타하면 앞 소리가 끊기고 처음부터 다시 난다(슈팅 연사 때 여러 개로 검토).
+
+## 2026-12-14 · 틱택토·짝 맞추기·불 끄기 배경음 제거 (사용자 결정)
+- 한 일: 세 게임은 배경음 없이 효과음만 쓰기로 함. 소리 스크립트의 music, sounds.ts의 *_MUSIC, bgm.wav 3개(약 2.6MB)를 지우고 registry.tsx에서 music: null. SPEC.md 재미 요소에 결정 기록.
+- 막힌 점: 틱택토 곡을 밝게 바꾸고 후보 3곡도 만들어 봤지만 두 게임 모두 배경음이 어울리지 않는다는 판단.
+- 다음: 배경음은 액션 게임(러너·비행기 슈팅)만. 설정의 배경음 스위치는 그대로 둔다.

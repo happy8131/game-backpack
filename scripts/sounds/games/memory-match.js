@@ -1,6 +1,7 @@
 // 짝 맞추기 소리 → assets/sounds/games/memory-match/
+// 배경음은 없음 (2026-12-14 결정: 게임과 어울리지 않아 뺌)
+// 배경음은 없음 (2026-12-14 결정: 게임과 어울리지 않아 뺌)
 
-const { composeLoop } = require('../music');
 const { mix, sequence, tone } = require('../synth');
 
 module.exports = {
@@ -26,20 +27,4 @@ module.exports = {
     mismatch: () =>
       tone({ freq: 220, toFreq: 150, duration: 0.2, type: 'square', volume: 0.22, release: 0.08 }),
   },
-
-  // 밝고 가벼운 곡: C - Am - F - G 를 두 번, 8분음표 아르페지오
-  music: () =>
-    composeLoop({
-      bpm: 112,
-      bars: [
-        ['C3', ['C5', 'E5', 'G5', 'E5']],
-        ['A2', ['A4', 'C5', 'E5', 'C5']],
-        ['F2', ['F4', 'A4', 'C5', 'A4']],
-        ['G2', ['G4', 'B4', 'D5', 'B4']],
-        ['C3', ['E5', 'G5', 'C6', 'G5']],
-        ['A2', ['E5', 'A5', 'C6', 'A5']],
-        ['F2', ['F5', 'A5', 'C6', 'A5']],
-        ['G2', ['D5', 'G5', 'B5', 'D5']],
-      ],
-    }),
 };

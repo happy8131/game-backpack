@@ -35,8 +35,17 @@ export function createSoundSet<Name extends string>(sources: SoundSources<Name>)
       try {
         const player = getPlayer(name);
         if (!player) return;
-        player.seekTo(0).catch(() => {});
-        player.play();
+        // 끝까지 재생된 플레이어는 맨 앞으로 되감아야 다시 소리가 난다.
+        // iOS는 허용 오차를 안 주면 0초 근처 아무 데로나 되감고, 되감기는 비동기라서
+        // 바로 play()를 부르면 끝 위치에서 재생돼 소리가 나지 않을 때가 있다.
+        // 그래서 오차 0으로 정확히 되감은 뒤에 재생한다.
+        // 되감는 사이에 화면을 나가 플레이어가 내려가면 play()가 실패할 수 있어 조용히 넘긴다
+        const playSafely = () => {
+          try {
+            player.play();
+          } catch {}
+        };
+        player.seekTo(0, 0, 0).then(playSafely, playSafely);
       } catch {
         // 소리 재생 실패는 게임 진행에 영향을 주지 않는다
       }

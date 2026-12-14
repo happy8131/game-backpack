@@ -1,29 +1,32 @@
 // 틱택토 소리 → assets/sounds/games/tic-tac-toe/
-// 효과음(놓기, 승리 줄)은 12번 작업에서 추가한다.
+// 배경음은 없음 (2026-12-14 결정: 게임과 어울리지 않아 뺌)
 
-const { composeLoop } = require('../music');
+const { mix, sequence, tone } = require('../synth');
 
 module.exports = {
-  effects: {},
+  effects: {
+    // X 놓기: 톡 + 높고 밝은 음
+    placeX: () =>
+      mix(0.14, [
+        { at: 0, samples: tone({ duration: 0.025, type: 'noise', lowpass: 0.5, volume: 0.3, release: 0.02, seed: 21 }) },
+        { at: 0.005, samples: tone({ note: 'C6', toFreq: 1318, duration: 0.11, type: 'triangle', volume: 0.35, release: 0.07 }) },
+      ]),
 
-  // 느긋하고 편안한 곡: C - G - Am - F, 4분음표 사인파
-  music: () =>
-    composeLoop({
-      bpm: 92,
-      bars: [
-        ['C3', ['E5', 'G5', 'C6', 'G5']],
-        ['G2', ['D5', 'G5', 'B5', 'G5']],
-        ['A2', ['C5', 'E5', 'A5', 'E5']],
-        ['F2', ['C5', 'F5', 'A5', 'F5']],
-        ['C3', ['G5', 'E5', 'C5', 'E5']],
-        ['G2', ['B4', 'D5', 'G5', 'D5']],
-        ['A2', ['A4', 'C5', 'E5', 'C5']],
-        ['F2', ['A4', 'C5', 'F5', 'G5']],
-      ],
-      bassVolume: 0.3,
-      leadWave: 'sine',
-      leadVolume: 0.18,
-      leadSteps: 4,
-      hatSteps: 0,
-    }),
+    // O 놓기: 톡 + 조금 낮고 둥근 음
+    placeO: () =>
+      mix(0.14, [
+        { at: 0, samples: tone({ duration: 0.025, type: 'noise', lowpass: 0.5, volume: 0.3, release: 0.02, seed: 22 }) },
+        { at: 0.005, samples: tone({ note: 'G5', toFreq: 698, duration: 0.11, type: 'sine', volume: 0.45, release: 0.07 }) },
+      ]),
+
+    // 무승부: 같은 높이로 두 번 '통통'
+    draw: () =>
+      sequence([{ note: 'E5' }, { note: 'E5', duration: 0.22, release: 0.15 }], {
+        gap: 0.14,
+        duration: 0.1,
+        type: 'triangle',
+        volume: 0.35,
+        release: 0.05,
+      }),
+  },
 };

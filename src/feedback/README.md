@@ -16,14 +16,15 @@
 
 ```ts
 // src/games/<게임>/sounds.ts
-export const memoryMatchSounds = createSoundSet({
-  flip: require('@/assets/sounds/games/memory-match/flip.wav'),
+export const lightsOffSounds = createSoundSet({
+  lightOn: require('@/assets/sounds/games/lights-off/lightOn.wav'),
 });
-export const MEMORY_MATCH_MUSIC = require('@/assets/sounds/games/memory-match/bgm.wav');
+// 배경음이 있는 게임만 (예: 러너)
+export const RUNNER_MUSIC = require('@/assets/sounds/games/runner/bgm.wav');
 ```
 
-- 게임 컴포넌트에서 `useSoundSet(memoryMatchSounds)` 후 `memoryMatchSounds.play('flip')`
-- 배경음은 `src/games/registry.tsx`에 `music`으로 등록하면 게임 화면이 알아서 튼다
+- 게임 컴포넌트에서 `useSoundSet(lightsOffSounds)` 후 `lightsOffSounds.play('lightOn')`
+- 배경음은 `src/games/registry.tsx`에 `music`으로 등록하면 게임 화면이 알아서 튼다 (배경음이 없는 게임은 `null`)
 - 설정이 꺼져 있거나 소재가 없으면(`null`) 조용히 넘어간다
 
 ## 소리 만들기
