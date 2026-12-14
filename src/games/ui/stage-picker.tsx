@@ -6,28 +6,39 @@ import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
 
 import type { StageResults } from '../stage-progress';
-import { getStarTotals, isStageUnlocked } from '../stages';
-import { StageStars } from '../ui/stage-stars';
-import { StarTotal } from '../ui/star-total';
-import { MEMORY_MATCH_STAGES } from './stages';
+import { getStarTotals, isStageUnlocked, type StageDefinition, type StarCount } from '../stages';
+import { StageStars } from './stage-stars';
+import { StarTotal } from './star-total';
 
 // 웹에서는 가로 밀기만 이 탭이 받고 세로 밀기는 브라우저에 넘긴다 (RN 스타일 타입에는 없는 CSS 속성)
 const WEB_PAN_X = Platform.OS === 'web' ? ({ touchAction: 'pan-x' } as ViewStyle) : null;
 
-type StagePickerProps = {
+type StagePickerProps<TConfig> = {
+  stages: readonly StageDefinition<TConfig>[];
   stageId: string;
   // 스테이지별 최고 기록 (기록이 있으면 클리어)
   bestResults: StageResults;
   onSelect: (stageId: string) => void;
+  // 탭에 보일 글자 (예: "4×3", "12")
+  getLabel: (stage: StageDefinition<TConfig>, number: number) => string;
+  // 열린 탭을 화면 읽기 기능으로 읽을 때의 설명
+  getAccessibilityLabel: (stage: StageDefinition<TConfig>, number: number, stars: StarCount | 0) => string;
 };
 
-// 스테이지 탭 줄: 왼쪽에 모은 별 합계(고정), 오른쪽에 가로로 밀리는 스테이지 탭.
+// 스테이지 탭 줄 (스테이지 게임 공통): 왼쪽에 모은 별 합계(고정), 오른쪽에 가로로 밀리는 스테이지 탭.
 // 탭마다 최고 별을 보여 주고, 깬 스테이지와 바로 다음 스테이지만 누를 수 있다 (나머지는 🔒).
 // (스테이지 선택 화면은 16번 작업)
-export function StagePicker({ stageId, bestResults, onSelect }: StagePickerProps) {
+export function StagePicker<TConfig>({
+  stages,
+  stageId,
+  bestResults,
+  onSelect,
+  getLabel,
+  getAccessibilityLabel,
+}: StagePickerProps<TConfig>) {
   const theme = useTheme();
   const { t } = useI18n();
-  const totals = getStarTotals(MEMORY_MATCH_STAGES, bestResults);
+  const totals = getStarTotals(stages, bestResults);
   return (
     <View style={styles.row}>
       <StarTotal earned={totals.earned} max={totals.max} />
@@ -39,12 +50,12 @@ export function StagePicker({ stageId, bestResults, onSelect }: StagePickerProps
         alwaysBounceVertical={false}
         style={[styles.picker, WEB_PAN_X]}
         contentContainerStyle={styles.list}>
-        {MEMORY_MATCH_STAGES.map((stage, index) => {
+        {stages.map((stage, index) => {
           const selected = stage.id === stageId;
-          const unlocked = isStageUnlocked(MEMORY_MATCH_STAGES, bestResults, stage.id);
+          const unlocked = isStageUnlocked(stages, bestResults, stage.id);
           const stars = bestResults.get(stage.id)?.stars ?? 0;
-          const { columns, rows } = stage.config;
           const number = index + 1;
+          const label = getLabel(stage, number);
           return (
             <Pressable
               key={stage.id}
@@ -53,9 +64,7 @@ export function StagePicker({ stageId, bestResults, onSelect }: StagePickerProps
               accessibilityRole="button"
               accessibilityState={{ selected, disabled: !unlocked }}
               accessibilityLabel={
-                unlocked
-                  ? t('memoryMatch.stageOptionWithStars', { number, columns, rows, stars })
-                  : t('memoryMatch.stageLocked', { number })
+                unlocked ? getAccessibilityLabel(stage, number, stars) : t('stages.stageLocked', { number })
               }
               style={[
                 styles.chip,
@@ -63,7 +72,7 @@ export function StagePicker({ stageId, bestResults, onSelect }: StagePickerProps
                 !unlocked && styles.lockedChip,
               ]}>
               <ThemedText type="smallBold" themeColor={selected ? 'text' : 'textSecondary'}>
-                {unlocked ? `${columns}×${rows}` : `🔒 ${columns}×${rows}`}
+                {unlocked ? label : `🔒 ${label}`}
               </ThemedText>
               {unlocked && <StageStars stars={stars} />}
             </Pressable>

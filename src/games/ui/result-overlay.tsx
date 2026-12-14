@@ -6,7 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 
-// 판 위에 겹쳐 뜨는 결과 패널 틀 (클리어, 시간 초과가 함께 쓴다)
+// 판 위에 겹쳐 뜨는 결과 패널 틀 (스테이지 게임의 클리어, 실패 패널이 함께 쓴다)
 export function ResultOverlay({ delayMs, children }: { delayMs: number; children: ReactNode }) {
   return (
     <Animated.View entering={FadeIn.delay(delayMs).duration(250)} style={styles.overlay}>

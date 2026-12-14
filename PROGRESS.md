@@ -82,3 +82,8 @@
 - 한 일: `stage-progress.ts`를 클리어 여부 대신 스테이지별 최고 기록(별, 시도 횟수)으로 바꿈. 탭마다 ★★☆, 탭 줄 왼쪽에 ⭐ 합계/최대 배지. 다른 스테이지 게임도 쓸 수 있게 `src/games/ui/`(stage-stars, star-total)와 stages.ts의 getStarTotals로 분리.
 - 막힌 점: 기록은 앱 실행 중에만 남음(17번).
 - 다음: 불 끄기 등 다른 스테이지 게임도 useStageResults와 ui 조각을 그대로 쓴다.
+
+## 2026-12-14 · 11번 불 끄기 퍼즐
+- 한 일: `src/games/lights-off`를 역할별 파일(logic, solver 최소 횟수 계산, puzzle 거꾸로 눌러 생성, seeded-random, stages, feedback, sounds, use-lights-off, light-cell/board-view/status-bar/goal-banner/reset-button 화면 조각)로 만듦. 스테이지 30개(3x3 6 → 4x4 8 → 5x5 8 → 6x6 8), 최소 횟수면 별 3개·1.5배(최소 +2) 안이면 별 2개, 켜짐/꺼짐 색·눌림 효과, 클리어 물결, 효과음(lightOn/lightOff)·진동, 판 위 노란 목표 안내("노란 불을 모두 끄세요!"와 규칙), "처음부터" 버튼. 짝 맞추기의 스테이지 탭·클리어 패널·결과 패널 틀을 `src/games/ui/`로 옮겨 함께 씀(공통 문구는 `stages.*` 키).
+- 막힌 점: 없음. 웹에서 1~2스테이지 클리어·별·다음 스테이지 열림 확인, 아이폰 실기 확인은 18번. 생성기는 30개 스테이지의 재현성과 최소 풀이를 스크립트로 검증함.
+- 다음: 문제는 스테이지 id를 시드로 만들므로 puzzle.ts·seeded-random.ts를 바꾸면 같은 id의 배치가 바뀐다(기록과 어긋남). 무료 1스테이지 맛보기는 16번.

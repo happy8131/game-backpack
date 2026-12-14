@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { useI18n } from '@/i18n';
 
-import { ResultButton, ResultButtons, ResultOverlay } from './result-overlay';
+import { ResultButton, ResultButtons, ResultOverlay } from '../ui/result-overlay';
 
 // 시간이 끝나는 순간의 판을 잠깐 보여 준 뒤 패널을 띄운다
 const PANEL_DELAY_MS = 400;

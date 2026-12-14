@@ -21,7 +21,7 @@ export function StatusBar({ stageNumber, remainingSeconds, attempts }: StatusBar
   return (
     <View style={styles.status}>
       <ThemedText type="smallBold" style={styles.side}>
-        {t('memoryMatch.stage', { number: stageNumber })}
+        {t('stages.stage', { number: stageNumber })}
       </ThemedText>
       <ThemedText
         type="smallBold"

@@ -1,6 +1,7 @@
 import type { AudioSource } from 'expo-audio';
 import type { ReactElement } from 'react';
 
+import { LIGHTS_OFF_MUSIC, LightsOffGame } from './lights-off';
 import { MEMORY_MATCH_MUSIC, MemoryMatchGame } from './memory-match';
 import { TicTacToeGame } from './tic-tac-toe';
 import { TIC_TAC_TOE_MUSIC } from './tic-tac-toe/sounds';
@@ -15,6 +16,7 @@ type GameModule = {
 const GAME_MODULES: Record<string, GameModule> = {
   'tic-tac-toe': { render: () => <TicTacToeGame />, music: TIC_TAC_TOE_MUSIC },
   'memory-match': { render: () => <MemoryMatchGame />, music: MEMORY_MATCH_MUSIC },
+  'lights-off': { render: () => <LightsOffGame />, music: LIGHTS_OFF_MUSIC },
 };
 
 // 게임 화면을 그린다. 등록되지 않은 게임이면 null.

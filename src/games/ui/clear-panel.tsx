@@ -10,41 +10,43 @@ import { useI18n } from '@/i18n';
 import type { StarCount } from '../stages';
 import { ResultButton, ResultButtons, ResultOverlay } from './result-overlay';
 
-// 마지막 카드가 뒤집히는 모습을 본 뒤 패널이 나오고, 이어서 별이 하나씩 나온다
-const PANEL_DELAY_MS = 600;
-const FIRST_STAR_DELAY_MS = PANEL_DELAY_MS + 350;
+const FIRST_STAR_EXTRA_DELAY_MS = 350;
 const STAR_INTERVAL_MS = 300;
 const STAR_SLOTS = [1, 2, 3] as const;
 
 type ClearPanelProps = {
   stars: StarCount;
-  attempts: number;
+  // 별 아래에 보여 줄 기록 (예: "시도 12회", "누른 횟수 7회 · 최소 5회")
+  detail: string;
   onRestart: () => void;
   // 마지막 스테이지면 null
   onNextStage: (() => void) | null;
+  // 판의 마지막 움직임을 본 뒤 패널이 나오도록 기다리는 시간
+  delayMs?: number;
 };
 
-// 클리어 축하: 별 1~3개가 차례로 튀어나오고, 다시 하기 / 다음 스테이지
-export function ClearPanel({ stars, attempts, onRestart, onNextStage }: ClearPanelProps) {
+// 스테이지 클리어 축하 (스테이지 게임 공통): 별 1~3개가 차례로 튀어나오고, 다시 하기 / 다음 스테이지
+export function ClearPanel({ stars, detail, onRestart, onNextStage, delayMs = 600 }: ClearPanelProps) {
   const { t } = useI18n();
+  const firstStarDelayMs = delayMs + FIRST_STAR_EXTRA_DELAY_MS;
 
   // 별이 나올 때마다 소리를 낸다
   useEffect(() => {
     const timers = STAR_SLOTS.slice(0, stars).map((_, index) =>
-      setTimeout(() => commonSounds.play('star'), FIRST_STAR_DELAY_MS + index * STAR_INTERVAL_MS)
+      setTimeout(() => commonSounds.play('star'), firstStarDelayMs + index * STAR_INTERVAL_MS)
     );
     return () => timers.forEach(clearTimeout);
-  }, [stars]);
+  }, [stars, firstStarDelayMs]);
 
   return (
-    <ResultOverlay delayMs={PANEL_DELAY_MS}>
-      <ThemedText type="subtitle">{t('memoryMatch.cleared')}</ThemedText>
-      <View style={styles.stars} accessible accessibilityLabel={t('memoryMatch.starsLabel', { count: stars })}>
+    <ResultOverlay delayMs={delayMs}>
+      <ThemedText type="subtitle">{t('stages.cleared')}</ThemedText>
+      <View style={styles.stars} accessible accessibilityLabel={t('stages.starsLabel', { count: stars })}>
         {STAR_SLOTS.map((slot, index) =>
           slot <= stars ? (
             <Animated.Text
               key={slot}
-              entering={ZoomIn.delay(FIRST_STAR_DELAY_MS + index * STAR_INTERVAL_MS).springify()}
+              entering={ZoomIn.delay(firstStarDelayMs + index * STAR_INTERVAL_MS).springify()}
               style={styles.star}>
               ⭐
             </Animated.Text>
@@ -56,11 +58,11 @@ export function ClearPanel({ stars, attempts, onRestart, onNextStage }: ClearPan
         )}
       </View>
       <ThemedText type="default" themeColor="textSecondary">
-        {t('memoryMatch.attempts', { count: attempts })}
+        {detail}
       </ThemedText>
       <ResultButtons>
-        <ResultButton label={t('memoryMatch.restart')} onPress={onRestart} secondary={onNextStage !== null} />
-        {onNextStage && <ResultButton label={t('memoryMatch.nextStage')} onPress={onNextStage} />}
+        <ResultButton label={t('stages.restart')} onPress={onRestart} secondary={onNextStage !== null} />
+        {onNextStage && <ResultButton label={t('stages.nextStage')} onPress={onNextStage} />}
       </ResultButtons>
     </ResultOverlay>
   );

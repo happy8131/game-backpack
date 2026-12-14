@@ -1,12 +1,14 @@
 import { StyleSheet, View } from 'react-native';
 
 import { useSoundSet } from '@/feedback';
+import { useI18n } from '@/i18n';
 
 import { GameLayout } from '../game-layout';
+import { ClearPanel } from '../ui/clear-panel';
+import { StagePicker } from '../ui/stage-picker';
 import { BoardView } from './board-view';
-import { ClearPanel } from './clear-panel';
 import { memoryMatchSounds } from './sounds';
-import { StagePicker } from './stage-picker';
+import { MEMORY_MATCH_STAGES } from './stages';
 import { StatusBar } from './status-bar';
 import { TimeUpPanel } from './time-up-panel';
 import { useMemoryMatch } from './use-memory-match';
@@ -17,6 +19,7 @@ const MAX_WIDTH = 420;
 export function MemoryMatchGame() {
   useSoundSet(memoryMatchSounds);
   const game = useMemoryMatch();
+  const { t } = useI18n();
 
   return (
     <GameLayout
@@ -24,9 +27,14 @@ export function MemoryMatchGame() {
       top={
         <>
           <StagePicker
+            stages={MEMORY_MATCH_STAGES}
             stageId={game.stage.id}
             bestResults={game.bestResults}
             onSelect={game.selectStage}
+            getLabel={({ config }) => `${config.columns}×${config.rows}`}
+            getAccessibilityLabel={({ config }, number, stars) =>
+              t('memoryMatch.stageOptionWithStars', { number, columns: config.columns, rows: config.rows, stars })
+            }
           />
           <StatusBar
             stageNumber={game.stageNumber}
@@ -46,7 +54,7 @@ export function MemoryMatchGame() {
         {game.cleared && game.stars !== null && (
           <ClearPanel
             stars={game.stars}
-            attempts={game.board.attempts}
+            detail={t('memoryMatch.attempts', { count: game.board.attempts })}
             onRestart={game.restart}
             onNextStage={game.goToNextStage}
           />
