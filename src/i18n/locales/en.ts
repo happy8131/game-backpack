@@ -80,6 +80,14 @@ export const en = {
   'lightsOff.hint': 'A tap flips that tile and its up, down, left, and right neighbors.',
   'lightsOff.reset': 'Start over',
 
+  'action.pause': 'Pause',
+  'action.paused': 'Paused',
+  'action.resume': 'Resume',
+  'action.restart': 'Restart',
+  'action.webUnsupported': 'Action games are available in the app only.',
+  'actionSandbox.hint': '🛠 Dev test: drag to move, dodge the blocks',
+  'actionSandbox.hits': 'Hits: {count}',
+
   'settings.title': 'Settings',
   'settings.language': 'Language',
   'settings.languageSystem': 'Use device setting',

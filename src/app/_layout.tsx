@@ -1,7 +1,8 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import { StyleSheet, useColorScheme } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { startFeedback } from '@/feedback';
@@ -15,14 +16,23 @@ export default function RootLayout() {
   // 효과음 미리 불러오기, 배경음의 앱 상태·설정 반영
   useEffect(() => startFeedback(), []);
   return (
-    <I18nProvider>
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-        <AnimatedSplashOverlay />
-        <RootStack />
-      </ThemeProvider>
-    </I18nProvider>
+    // 액션 게임의 터치 조작(react-native-gesture-handler)은 앱 최상단에 이 뷰가 있어야 동작한다
+    <GestureHandlerRootView style={styles.root}>
+      <I18nProvider>
+        <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+          <AnimatedSplashOverlay />
+          <RootStack />
+        </ThemeProvider>
+      </I18nProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});
 
 // 헤더 문구를 번역하기 위해 I18nProvider 안쪽에서 그린다
 function RootStack() {

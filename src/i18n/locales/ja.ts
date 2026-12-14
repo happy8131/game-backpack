@@ -81,6 +81,14 @@ export const ja: Messages = {
   'lightsOff.hint': '押したマスと上下左右のマスのライトが切り替わります。',
   'lightsOff.reset': '最初から',
 
+  'action.pause': '一時停止',
+  'action.paused': '一時停止中',
+  'action.resume': 'つづける',
+  'action.restart': '最初から',
+  'action.webUnsupported': 'アクションゲームはアプリでのみ遊べます。',
+  'actionSandbox.hint': '🛠 開発用テスト：ドラッグで動かしてブロックをよけよう',
+  'actionSandbox.hits': 'ぶつかった回数 {count}',
+
   'settings.title': '設定',
   'settings.language': '言語',
   'settings.languageSystem': '端末の設定に従う',

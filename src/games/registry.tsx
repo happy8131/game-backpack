@@ -1,6 +1,7 @@
 import type { AudioSource } from 'expo-audio';
 import type { ReactElement } from 'react';
 
+import { ActionSandboxGame } from './action/sandbox/sandbox-game';
 import { LightsOffGame } from './lights-off';
 import { MemoryMatchGame } from './memory-match';
 import { TicTacToeGame } from './tic-tac-toe';
@@ -17,6 +18,8 @@ const GAME_MODULES: Record<string, GameModule> = {
   'tic-tac-toe': { render: () => <TicTacToeGame />, music: null },
   'memory-match': { render: () => <MemoryMatchGame />, music: null },
   'lights-off': { render: () => <LightsOffGame />, music: null },
+  // 개발 빌드에서만: 액션 게임 공통 기반 시험 화면 (14번에서 러너로 바꾼다)
+  ...(__DEV__ ? { runner: { render: () => <ActionSandboxGame />, music: null } } : {}),
 };
 
 // 게임 화면을 그린다. 등록되지 않은 게임이면 null.

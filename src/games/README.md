@@ -21,3 +21,19 @@
 - `stage-progress.ts`: 스테이지별 최고 기록 (`useStageResults`, `recordStageResult`)
 - `use-countdown.ts`: 제한 시간
 - `ui/`: 스테이지 탭(`stage-picker`), 클리어 패널(`clear-panel`), 결과 패널 틀(`result-overlay`), 별 표시
+
+## 액션 게임 공통 (`action/`, 러너·비행기 슈팅)
+Skia 캔버스에 그리고, 게임 반복은 reanimated로 UI 스레드에서 돈다. 웹은 지원하지 않는다(`game-canvas.web.tsx`는 안내만).
+
+| 파일 | 역할 |
+| --- | --- |
+| `use-game-loop.ts` | 매 프레임 `step(world, dt, touch, events)` 실행, events는 JS로 전달 (소리·점수) |
+| `game-canvas.tsx` | 세계를 화면 크기에 맞춰 그리기, 터치를 세계 좌표로 바꿔 입력에 넣기 |
+| `touch-input.ts` | 누름 횟수·드래그 이동량·손가락 위치 |
+| `collision.ts` | 사각형·원 충돌 판정 (worklet) |
+| `viewport.ts` | 고정 세계 크기 ↔ 화면 크기 |
+| `drawing.ts` | 코드로 그리기 도구 (도형) |
+| `use-pause.ts`, `ui/` | 일시정지 (앱 백그라운드면 자동), 일시정지 버튼·화면 |
+| `sandbox/` | 개발 빌드 전용 시험 화면 (러너 자리, 14번에서 교체) |
+
+게임 하나는 `world.ts`(상태) · `step.ts`(규칙, worklet) · `draw.ts`(그리기, worklet) · `<게임>-game.tsx`(화면)로 나눈다.

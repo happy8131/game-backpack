@@ -81,6 +81,14 @@ export const zhHant: Messages = {
   'lightsOff.hint': '按下的格子和上下左右的格子會切換開關。',
   'lightsOff.reset': '重新開始',
 
+  'action.pause': '暫停',
+  'action.paused': '已暫停',
+  'action.resume': '繼續',
+  'action.restart': '重新開始',
+  'action.webUnsupported': '動作遊戲僅能在 App 中遊玩。',
+  'actionSandbox.hint': '🛠 開發測試：拖曳移動，閃避方塊',
+  'actionSandbox.hits': '碰撞 {count} 次',
+
   'settings.title': '設定',
   'settings.language': '語言',
   'settings.languageSystem': '跟隨裝置設定',

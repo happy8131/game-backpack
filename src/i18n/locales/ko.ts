@@ -81,6 +81,14 @@ export const ko: Messages = {
   'lightsOff.hint': '누른 칸과 상하좌우 칸의 불이 바뀌어요.',
   'lightsOff.reset': '처음부터',
 
+  'action.pause': '일시정지',
+  'action.paused': '일시정지',
+  'action.resume': '계속하기',
+  'action.restart': '처음부터',
+  'action.webUnsupported': '액션 게임은 앱에서만 할 수 있어요.',
+  'actionSandbox.hint': '🛠 개발용 시험: 드래그로 움직여 블록을 피하세요',
+  'actionSandbox.hits': '부딪힘 {count}',
+
   'settings.title': '설정',
   'settings.language': '언어',
   'settings.languageSystem': '기기 설정 따르기',
