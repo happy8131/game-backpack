@@ -5,6 +5,7 @@ import { readStoredValue, writeStoredValue } from '@/storage';
 
 import {
   isLanguageSetting,
+  isRtlLanguage,
   resolveDeviceLanguage,
   translate,
   type AppLanguage,
@@ -56,6 +57,12 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   };
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+// 지금 언어가 오른쪽에서 왼쪽으로 쓰는 언어인지. 공통 글자 부품에서 쓰므로 Provider 밖이어도 오류 없이 false.
+export function useIsRtl(): boolean {
+  const context = useContext(I18nContext);
+  return context ? isRtlLanguage(context.language) : false;
 }
 
 export function useI18n(): I18nContextValue {

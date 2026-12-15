@@ -112,3 +112,8 @@
 - 한 일: 사용자 결정으로 하트 3개(부딪힌 횟수로 별, 3회면 실패)와 2단 점프. `src/games/runner`를 physics, stages(코스 8개), course(시드로 장애물 배치), world, step·particles(worklet), draw-scenery/obstacles/runner/effects, feedback, sounds, use-runner, hud, start-hint, runner-game으로 나눔. 부딪히면 흔들림·흙먼지·깜빡임, 클리어하면 결승 깃발·색종이, 2단 점프 효과음 추가. 실패 패널을 `games/ui/fail-panel`로 공통화, 난수를 `games/seeded-random.ts`로 옮김, 별 기준 0 허용. 개발용 시험 화면은 지움.
 - 막힌 점: 없음. 내다보는 봇(반응 3프레임 지연)으로 8개 코스 모두 부딪힘 0회 클리어 확인, iOS 번들 빌드 통과. 아이폰 실기 확인 필요.
 - 다음: 속도·간격·장애물 크기는 runner/stages.ts와 physics.ts에서 조정. 코스 배치는 스테이지 id가 시드라 course.ts를 바꾸면 같은 코스도 배치가 바뀐다. 배경음(F-G-Em-Am 140BPM)은 그대로라 들어 보고 결정.
+
+## 2026-12-15 · 언어 추가 (TASKS 밖 요청)
+- 한 일: `src/i18n/locales`에 id·ar·fr·tr·it·es·pt 파일을 하나씩 추가(포르투갈어는 브라질식 표현 하나로), languages.ts에 등록, 기기 언어 코드 대응표(안드로이드 'in'→id) 추가, app.json supportedLocales와 SPEC·TASKS의 언어 목록 갱신. 아랍어는 사용자 결정으로 화면 배치는 그대로 두고 ThemedText의 글자 방향만 rtl로 바꿈.
+- 막힌 점: 없음(tsc·lint 통과). 7개 언어 모두 초안 번역이라 출시 전 원어민 검수가 필요함.
+- 다음: 새 언어는 locales/<코드>.ts 하나와 languages.ts 등록 몇 줄, app.json만 고치면 된다. 아랍어 화면은 아이폰 실기에서 정렬을 확인할 것.

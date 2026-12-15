@@ -1,4 +1,4 @@
-export { I18nProvider, useI18n } from './i18n-provider';
+export { I18nProvider, useI18n, useIsRtl } from './i18n-provider';
 export {
   APP_LANGUAGES,
   LANGUAGE_NATIVE_NAMES,

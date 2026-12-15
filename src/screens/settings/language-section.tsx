@@ -12,7 +12,7 @@ import {
 import { SettingsSection, useRowDividerStyle } from './settings-section';
 import { settingsStyles } from './settings-styles';
 
-// 언어 선택: 기기 설정 따르기 + 4개 언어
+// 언어 선택: 기기 설정 따르기 + 지원 언어 전체 (languages.ts의 APP_LANGUAGES)
 export function LanguageSection() {
   const { t, languageSetting, setLanguageSetting } = useI18n();
   const theme = useTheme();
