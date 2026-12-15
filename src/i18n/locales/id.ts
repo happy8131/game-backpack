@@ -96,6 +96,10 @@ export const id: Messages = {
   'runner.failedHint': 'Semua hatimu habis. Coba sekali lagi.',
 
   'settings.title': 'Pengaturan',
+  'settings.general': 'Umum',
+  'settings.confirm': 'OK',
+  'settings.back': 'Kembali',
+  'settings.close': 'Tutup',
   'settings.language': 'Bahasa',
   'settings.languageSystem': 'Ikuti pengaturan perangkat',
   'settings.feedback': 'Suara & Getaran',

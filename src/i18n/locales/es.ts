@@ -96,6 +96,10 @@ export const es: Messages = {
   'runner.failedHint': 'Has perdido todos tus corazones. Inténtalo otra vez.',
 
   'settings.title': 'Ajustes',
+  'settings.general': 'General',
+  'settings.confirm': 'Aceptar',
+  'settings.back': 'Atrás',
+  'settings.close': 'Cerrar',
   'settings.language': 'Idioma',
   'settings.languageSystem': 'Usar ajuste del dispositivo',
   'settings.feedback': 'Sonido y vibración',

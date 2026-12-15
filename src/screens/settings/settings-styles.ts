@@ -2,23 +2,23 @@ import { StyleSheet } from 'react-native';
 
 import { Spacing } from '@/constants/theme';
 
-// 설정 화면 섹션들이 함께 쓰는 모양 (제목 + 둥근 묶음 + 줄)
+// 설정 모달에서 함께 쓰는 색 (밝은·어두운 테마 모두 잘 보이는 색)
+export const SETTINGS_ACCENT = '#3c87f7';
+export const SETTINGS_ACCENT_PRESSED = '#2f6fd1';
+
+// 설정 모달 조각들이 함께 쓰는 모양
 export const settingsStyles = StyleSheet.create({
-  section: {
-    gap: Spacing.two,
-  },
-  sectionTitle: {
-    paddingHorizontal: Spacing.two,
-  },
+  // 회색 묶음 상자 (줄 목록, 언어 칸)
   group: {
-    borderRadius: Spacing.three,
+    borderRadius: Spacing.two + Spacing.one,
     overflow: 'hidden',
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.three,
+  // 묶음 위 작은 제목
+  groupTitle: {
+    textAlign: 'center',
+    marginBottom: Spacing.two,
+  },
+  pressed: {
+    opacity: 0.6,
   },
 });

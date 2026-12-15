@@ -96,6 +96,10 @@ export const zhHant: Messages = {
   'runner.failedHint': '撞到障礙物三次了，再挑戰一次吧。',
 
   'settings.title': '設定',
+  'settings.general': '一般設定',
+  'settings.confirm': '確定',
+  'settings.back': '返回',
+  'settings.close': '關閉',
   'settings.language': '語言',
   'settings.languageSystem': '跟隨裝置設定',
   'settings.feedback': '音效與震動',

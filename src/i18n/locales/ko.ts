@@ -96,6 +96,10 @@ export const ko: Messages = {
   'runner.failedHint': '장애물에 세 번 부딪혔어요. 다시 도전해 보세요.',
 
   'settings.title': '설정',
+  'settings.general': '일반 설정',
+  'settings.confirm': '확인',
+  'settings.back': '뒤로',
+  'settings.close': '닫기',
   'settings.language': '언어',
   'settings.languageSystem': '기기 설정 따르기',
   'settings.feedback': '소리와 진동',

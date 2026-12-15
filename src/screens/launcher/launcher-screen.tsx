@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -13,16 +14,18 @@ import { VISIBLE_GAMES } from '@/games/catalog';
 import { useTrialStatus } from '@/hooks/use-trial-status';
 import { useUserTier } from '@/hooks/use-user-tier';
 import { useI18n } from '@/i18n';
+import { SettingsModal } from '@/screens/settings/settings-modal';
 
 const NUM_COLUMNS = 2;
 
-// 런처(백팩) 화면: 체험 남은 일수, 게임 카드 목록과 잠금 표시
+// 런처(백팩) 화면: 체험 남은 일수, 게임 카드 목록과 잠금 표시, ⚙️ 버튼으로 설정 모달
 export function LauncherScreen() {
   const router = useRouter();
   // 불러오는 중에는 무료로 보고 잠금을 표시한다
   const userTier = useUserTier() ?? 'free';
   const trialStatus = useTrialStatus();
   const { t } = useI18n();
+  const [settingsVisible, setSettingsVisible] = useState(false);
 
   return (
     <ThemedView style={styles.container}>
@@ -39,7 +42,7 @@ export function LauncherScreen() {
               <View style={styles.topRow}>
                 <TrialBadge status={trialStatus} />
                 <Pressable
-                  onPress={() => router.push('/settings')}
+                  onPress={() => setSettingsVisible(true)}
                   accessibilityRole="button"
                   accessibilityLabel={t('launcher.openSettings')}
                   hitSlop={Spacing.two}
@@ -65,6 +68,7 @@ export function LauncherScreen() {
           )}
         />
       </SafeAreaView>
+      <SettingsModal visible={settingsVisible} onClose={() => setSettingsVisible(false)} />
     </ThemedView>
   );
 }

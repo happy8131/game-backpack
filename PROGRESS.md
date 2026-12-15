@@ -117,3 +117,8 @@
 - 한 일: `src/i18n/locales`에 id·ar·fr·tr·it·es·pt 파일을 하나씩 추가(포르투갈어는 브라질식 표현 하나로), languages.ts에 등록, 기기 언어 코드 대응표(안드로이드 'in'→id) 추가, app.json supportedLocales와 SPEC·TASKS의 언어 목록 갱신. 아랍어는 사용자 결정으로 화면 배치는 그대로 두고 ThemedText의 글자 방향만 rtl로 바꿈.
 - 막힌 점: 없음(tsc·lint 통과). 7개 언어 모두 초안 번역이라 출시 전 원어민 검수가 필요함.
 - 다음: 새 언어는 locales/<코드>.ts 하나와 languages.ts 등록 몇 줄, app.json만 고치면 된다. 아랍어 화면은 아이폰 실기에서 정렬을 확인할 것.
+
+## 2026-12-15 · 설정을 모달로 변경 (TASKS 밖 요청)
+- 한 일: `/settings` 페이지를 없애고 런처 ⚙️가 `SettingsModal`을 띄우게 함. 첫 화면은 아이콘 칸(일반 설정·언어), 누르면 같은 창이 하위 창으로 바뀜(뒤로·닫기). 언어는 2칸 체크 상자 + 확인을 눌러야 적용. `screens/settings`를 modal·panel·menu·general-settings·language-settings로 나눔, 문구 4개(general·confirm·back·close)를 11개 언어에 추가.
+- 막힌 점: 없음(tsc·lint 통과). 아이폰에서 모양 확인 필요.
+- 다음: 설정 항목(구독 해지, 로그아웃 등)은 settings-menu.tsx의 MENU_ITEMS에 한 줄 + 하위 창 파일 하나 + settings-modal의 분기로 추가.

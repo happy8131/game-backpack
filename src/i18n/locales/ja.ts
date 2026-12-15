@@ -96,6 +96,10 @@ export const ja: Messages = {
   'runner.failedHint': '障害物に3回ぶつかりました。もう一度挑戦しよう。',
 
   'settings.title': '設定',
+  'settings.general': '一般設定',
+  'settings.confirm': 'OK',
+  'settings.back': '戻る',
+  'settings.close': '閉じる',
   'settings.language': '言語',
   'settings.languageSystem': '端末の設定に従う',
   'settings.feedback': 'サウンドと振動',

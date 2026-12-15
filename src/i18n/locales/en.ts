@@ -95,6 +95,10 @@ export const en = {
   'runner.failedHint': 'You lost all your hearts. Give it another try.',
 
   'settings.title': 'Settings',
+  'settings.general': 'General',
+  'settings.confirm': 'OK',
+  'settings.back': 'Back',
+  'settings.close': 'Close',
   'settings.language': 'Language',
   'settings.languageSystem': 'Use device setting',
   'settings.feedback': 'Sound & Vibration',

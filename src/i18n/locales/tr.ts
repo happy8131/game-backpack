@@ -96,6 +96,10 @@ export const tr: Messages = {
   'runner.failedHint': 'Tüm kalplerini kaybettin. Bir daha dene.',
 
   'settings.title': 'Ayarlar',
+  'settings.general': 'Genel',
+  'settings.confirm': 'Tamam',
+  'settings.back': 'Geri',
+  'settings.close': 'Kapat',
   'settings.language': 'Dil',
   'settings.languageSystem': 'Cihaz ayarını kullan',
   'settings.feedback': 'Ses ve Titreşim',

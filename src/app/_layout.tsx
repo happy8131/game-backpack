@@ -53,10 +53,6 @@ function RootStack() {
           headerShadowVisible: false,
         }}
       />
-      <Stack.Screen
-        name="settings"
-        options={{ title: t('settings.title'), headerBackTitle: backTitle }}
-      />
     </Stack>
   );
 }

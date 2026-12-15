@@ -96,6 +96,10 @@ export const ar: Messages = {
   'runner.failedHint': 'لقد فقدت كل قلوبك. حاول مرة أخرى.',
 
   'settings.title': 'الإعدادات',
+  'settings.general': 'الإعدادات العامة',
+  'settings.confirm': 'تأكيد',
+  'settings.back': 'رجوع',
+  'settings.close': 'إغلاق',
   'settings.language': 'اللغة',
   'settings.languageSystem': 'استخدام إعداد الجهاز',
   'settings.feedback': 'الصوت والاهتزاز',
