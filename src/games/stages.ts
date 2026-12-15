@@ -1,7 +1,9 @@
 // 스테이지가 있는 게임(짝 맞추기, 불 끄기 등)이 함께 쓰는 스테이지 타입과 별 계산
 
-// 클리어하면 별 1~3개
-export type StarCount = 1 | 2 | 3;
+// 클리어하면 별 1~3개 (비행기 슈팅은 1~5개, 2026-12-16 결정)
+export type StarCount = 1 | 2 | 3 | 4 | 5;
+// 보통 게임의 별 최대 개수
+export const DEFAULT_MAX_STARS = 3;
 
 /**
  * 별 기준. 모든 게임에서 값이 작을수록 좋은 기록이다
@@ -17,19 +19,23 @@ export type StarThresholds = {
 /**
  * 스테이지 하나의 정의. config는 게임마다 다르다
  * (예: 짝 맞추기는 판 크기, 불 끄기는 판 크기와 처음 켜진 칸).
+ * stars는 보통 StarThresholds이고, 별을 다르게 매기는 게임은 자기 기준 타입을 쓴다 (비행기 슈팅: 점수 비율).
  */
-export type StageDefinition<TConfig> = {
+export type StageDefinition<TConfig, TStars = StarThresholds> = {
   // 게임 안에서 고유한 id. 진행 기록 저장에 쓰이므로 정한 뒤에는 바꾸지 않는다.
   id: string;
   config: TConfig;
-  stars: StarThresholds;
+  stars: TStars;
 };
+
+// 별 기준 종류와 상관없이 스테이지 순서만 쓰는 함수용
+type AnyStage<T> = StageDefinition<T, unknown>;
 
 // 스테이지 클리어 기록
 export type StageResult = {
   stageId: string;
   stars: StarCount;
-  // 별 계산에 쓴 기록 값 (작을수록 좋음)
+  // 별 계산에 쓴 기록 값 (보통 작을수록 좋음, 비행기 슈팅 점수는 클수록 좋음)
   score: number;
 };
 
@@ -39,24 +45,28 @@ export function calculateStars(score: number, thresholds: StarThresholds): StarC
   return 1;
 }
 
-// 새 기록이 이전 기록보다 좋은지: 별이 더 많거나, 별이 같으면 값이 더 작을 때
-export function isBetterResult(next: StageResult, previous: StageResult | undefined): boolean {
+// 새 기록이 이전 기록보다 좋은지: 별이 더 많거나, 별이 같으면 값이 더 좋을 때 (보통 작을수록, higherIsBetter면 클수록)
+export function isBetterResult(
+  next: StageResult,
+  previous: StageResult | undefined,
+  higherIsBetter = false
+): boolean {
   if (!previous) return true;
   if (next.stars !== previous.stars) return next.stars > previous.stars;
-  return next.score < previous.score;
+  return higherIsBetter ? next.score > previous.score : next.score < previous.score;
 }
 
 // 화면에 표시할 스테이지 번호 (1부터). 없는 스테이지면 null.
-export function getStageNumber<T>(stages: readonly StageDefinition<T>[], stageId: string): number | null {
+export function getStageNumber<T>(stages: readonly AnyStage<T>[], stageId: string): number | null {
   const index = stages.findIndex((stage) => stage.id === stageId);
   return index === -1 ? null : index + 1;
 }
 
 // 다음 스테이지. 마지막 스테이지거나 없는 스테이지면 null.
 export function getNextStage<T>(
-  stages: readonly StageDefinition<T>[],
+  stages: readonly AnyStage<T>[],
   stageId: string
-): StageDefinition<T> | null {
+): AnyStage<T> | null {
   const index = stages.findIndex((stage) => stage.id === stageId);
   if (index === -1) return null;
   return stages[index + 1] ?? null;
@@ -67,7 +77,7 @@ export type ClearedStages = { has: (stageId: string) => boolean };
 
 // 스테이지는 차례대로 연다: 첫 스테이지는 항상 열림, 나머지는 바로 앞 스테이지를 깨야 열림
 export function isStageUnlocked<T>(
-  stages: readonly StageDefinition<T>[],
+  stages: readonly AnyStage<T>[],
   clearedStageIds: ClearedStages,
   stageId: string
 ): boolean {
@@ -78,19 +88,20 @@ export function isStageUnlocked<T>(
 
 // 게임을 열었을 때 시작할 스테이지: 아직 못 깬 첫 스테이지 (다 깼으면 마지막)
 export function getStartStage<T>(
-  stages: readonly StageDefinition<T>[],
+  stages: readonly AnyStage<T>[],
   clearedStageIds: ClearedStages
-): StageDefinition<T> {
+): AnyStage<T> {
   return stages.find((stage) => !clearedStageIds.has(stage.id)) ?? stages[stages.length - 1];
 }
 
 // 모은 별 합계와 최대 개수 (스테이지마다 최고 기록의 별만 센다)
 export function getStarTotals<T>(
-  stages: readonly StageDefinition<T>[],
-  bestResults: ReadonlyMap<string, StageResult>
+  stages: readonly AnyStage<T>[],
+  bestResults: ReadonlyMap<string, StageResult>,
+  maxStars = DEFAULT_MAX_STARS
 ): { earned: number; max: number } {
   const earned = stages.reduce((sum, stage) => sum + (bestResults.get(stage.id)?.stars ?? 0), 0);
-  return { earned, max: stages.length * 3 };
+  return { earned, max: stages.length * maxStars };
 }
 
 /**

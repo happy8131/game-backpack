@@ -1,3 +1,4 @@
+import type { Particle } from '../action/particles';
 import type { StageDefinition } from '../stages';
 import { createCourse, type Obstacle } from './course';
 import { GROUND_Y, MAX_HEARTS } from './physics';
@@ -7,20 +8,6 @@ import type { RunnerConfig } from './stages';
 
 // 준비(누르면 시작) / 달리는 중 / 결승선 통과 / 하트를 다 잃음
 export type RunnerPhase = 'ready' | 'running' | 'cleared' | 'failed';
-
-export type Particle = {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  // 남은 시간(초)과 처음 시간 (흐려지는 정도 계산)
-  life: number;
-  maxLife: number;
-  size: number;
-  color: string;
-  // true면 중력을 받는다 (흙먼지·색종이)
-  gravity: boolean;
-};
 
 export type RunnerWorld = {
   phase: RunnerPhase;

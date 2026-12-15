@@ -1,0 +1,144 @@
+import type { Particle } from '../action/particles';
+import type { Ring } from '../action/rings';
+import { MAX_HEARTS, PLAYER_START, type BossKind, type EnemyKind } from './physics';
+import type { SkyShooterConfig, SkyShooterStage } from './stages';
+import { createMinionSpawns, createSpawns, type EnemyPath, type Spawn } from './waves';
+
+// 비행기 슈팅 한 판의 상태 (게임 반복이 UI 스레드에서 매 프레임 바꾼다). 좌표는 모두 가운데 기준.
+
+// 준비(누르면 시작) / 비행 중 / 보스 격파 / 하트를 다 잃음
+export type SkyShooterPhase = 'ready' | 'running' | 'cleared' | 'failed';
+
+// 적의 행동 단계: 이동 / 멈춤(포대기) / 조준(돌진기·저격기) / 돌진 / 퇴장
+export type EnemyState = 'move' | 'hold' | 'aim' | 'charge' | 'leave';
+
+export type Enemy = {
+  kind: EnemyKind;
+  path: EnemyPath;
+  x: number;
+  y: number;
+  // 나아가는 방향 (0 = 아래쪽)과 좌우 기준 (1 = 오른쪽으로 돎, -1 = 왼쪽으로 돎)
+  heading: number;
+  dir: number;
+  // 앞으로 더 돌아야 하는 각도 (곡선 진입·한 바퀴 돌기)
+  turnLeft: number;
+  hp: number;
+  // 나온 뒤 흐른 시간
+  age: number;
+  // 다음 발사까지 남은 시간
+  fireTimer: number;
+  // 맞아서 하얗게 번쩍이는 남은 시간
+  flash: number;
+  state: EnemyState;
+  // 지금 단계에 들어온 뒤 흐른 시간
+  stateTime: number;
+  // 멈추거나 조준을 시작하는 높이, 한 바퀴 도는 높이
+  holdY: number;
+  // 조준한 곳 (저격기 조준선)
+  aimX: number;
+  aimY: number;
+  shots: number;
+};
+
+export type Boss = {
+  kind: BossKind;
+  x: number;
+  y: number;
+  hp: number;
+  maxHp: number;
+  age: number;
+  fireTimer: number;
+  flash: number;
+  // 공격 순서 (번갈아 쏘는 패턴에 사용)
+  shotCount: number;
+  // 아직 내려오는 중이면 true (맞지 않고 쏘지 않음)
+  entering: boolean;
+  // 공격 단계 (1부터). 체력이 줄면 올라가며 공격 방식이 바뀐다
+  stage: number;
+  // 연사(같은 방향으로 여러 발)와 나선 사격
+  burstLeft: number;
+  burstTimer: number;
+  streamTimer: number;
+};
+
+export type Bullet = { x: number; y: number; vx: number; vy: number };
+
+export type SkyShooterWorld = {
+  phase: SkyShooterPhase;
+  config: SkyShooterConfig;
+  spawns: Spawn[];
+  // 다음에 나올 적의 순서
+  nextSpawn: number;
+  // 보스전 부하 등장 목록과 다음 순서, 보스가 자리를 잡은 뒤 흐른 시간
+  minionSpawns: Spawn[];
+  nextMinion: number;
+  bossTime: number;
+  // 비행을 시작한 뒤 흐른 시간 (적 등장 시각 기준)
+  playTime: number;
+  player: { x: number; y: number };
+  fireTimer: number;
+  shotCount: number;
+  // 총구 불꽃 남은 시간
+  muzzle: number;
+  playerBullets: Bullet[];
+  enemyBullets: Bullet[];
+  enemies: Enemy[];
+  boss: Boss | null;
+  // 보스 경고 남은 시간 (0보다 크면 경고 중)
+  bossWarning: number;
+  hearts: number;
+  hits: number;
+  // 점수와 화면에 마지막으로 알린 점수 (바뀌면 score 사건을 보낸다)
+  score: number;
+  reportedScore: number;
+  invincible: number;
+  shake: number;
+  // 판이 시작된 뒤 흐른 시간 (배경 흐름, 깜빡임 등)
+  time: number;
+  particles: Particle[];
+  rings: Ring[];
+};
+
+// 사건: 효과음·진동·화면 상태를 JS 쪽에서 처리한다
+export type SkyShooterEvent =
+  | { type: 'start' }
+  | { type: 'shoot' }
+  | { type: 'kill' }
+  | { type: 'eliteDown' }
+  | { type: 'bossWarning' }
+  | { type: 'bossRage' }
+  | { type: 'hit'; hearts: number }
+  | { type: 'score'; score: number }
+  | { type: 'clear'; hits: number; score: number }
+  | { type: 'fail' };
+
+export function createSkyShooterWorld(stage: SkyShooterStage): SkyShooterWorld {
+  return {
+    phase: 'ready',
+    config: stage.config,
+    spawns: createSpawns(stage),
+    nextSpawn: 0,
+    minionSpawns: createMinionSpawns(stage),
+    nextMinion: 0,
+    bossTime: 0,
+    playTime: 0,
+    player: { ...PLAYER_START },
+    fireTimer: 0,
+    shotCount: 0,
+    muzzle: 0,
+    playerBullets: [],
+    enemyBullets: [],
+    enemies: [],
+    boss: null,
+    bossWarning: 0,
+    hearts: MAX_HEARTS,
+    hits: 0,
+    score: 0,
+    reportedScore: 0,
+    invincible: 0,
+    shake: 0,
+    time: 0,
+    particles: [],
+    rings: [],
+  };
+}

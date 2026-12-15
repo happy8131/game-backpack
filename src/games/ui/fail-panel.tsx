@@ -10,12 +10,14 @@ type FailPanelProps = {
   title: string;
   hint: string;
   onRetry: () => void;
+  // 버튼 글자 (없으면 "다시 도전")
+  retryLabel?: string;
   // 실패한 순간의 화면을 잠깐 보여 준 뒤 패널을 띄운다
   delayMs?: number;
 };
 
 // 스테이지 실패 (스테이지 게임 공통): 안내와 다시 도전 (다음 스테이지는 열리지 않음)
-export function FailPanel({ icon, title, hint, onRetry, delayMs = 400 }: FailPanelProps) {
+export function FailPanel({ icon, title, hint, onRetry, retryLabel, delayMs = 400 }: FailPanelProps) {
   const { t } = useI18n();
   return (
     <ResultOverlay delayMs={delayMs}>
@@ -25,7 +27,7 @@ export function FailPanel({ icon, title, hint, onRetry, delayMs = 400 }: FailPan
         {hint}
       </ThemedText>
       <ResultButtons>
-        <ResultButton label={t('stages.retry')} onPress={onRetry} />
+        <ResultButton label={retryLabel ?? t('stages.retry')} onPress={onRetry} />
       </ResultButtons>
     </ResultOverlay>
   );

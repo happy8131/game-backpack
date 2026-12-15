@@ -32,7 +32,10 @@ Skia 캔버스에 그리고, 게임 반복은 reanimated로 UI 스레드에서 �
 | `touch-input.ts` | 누름 횟수·드래그 이동량·손가락 위치 |
 | `collision.ts` | 사각형·원 충돌 판정 (worklet) |
 | `viewport.ts` | 고정 세계 크기 ↔ 화면 크기 |
-| `drawing.ts` | 코드로 그리기 도구 (도형) |
-| `use-pause.ts`, `ui/` | 일시정지 (앱 백그라운드면 자동), 일시정지 버튼·화면 |
+| `drawing.ts` | 코드로 그리기 도구 (사각형·원·다각형·테두리 원·선) |
+| `particles.ts` | 조각 효과 (흙먼지·폭발·색종이) 만들기·움직이기·그리기 |
+| `rings.ts` | 충격파 고리 효과 |
+| `use-pause.ts`, `ui/` | 일시정지 (앱 백그라운드면 자동), 일시정지 버튼·화면, 시작 안내(`start-hint`), 하트 상태 줄(`heart-hud`) |
 
 게임 하나는 `world.ts`(상태) · `step.ts`(규칙, worklet) · `draw.ts`(그리기, worklet) · `<게임>-game.tsx`(화면)로 나눈다.
+규칙이 길면 step에서 부르는 파일로 더 나눈다 (예: 비행기 슈팅은 `player`·`enemies`·`enemy-behaviors`·`enemy-fire`·`boss`·`boss-patterns`·`bullets`·`combat`, 무리 모양은 `waves`·`formations`, 그리기는 `draw-*.ts`).

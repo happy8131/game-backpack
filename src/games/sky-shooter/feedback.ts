@@ -1,0 +1,48 @@
+import { commonSounds, vibrate } from '@/feedback';
+
+import { skyShooterSounds } from './sounds';
+import type { SkyShooterEvent } from './world';
+
+// 게임 사건에 맞는 효과음과 진동 (발사는 너무 잦아서 진동 없이 소리만)
+export function playSkyShooterFeedback(event: SkyShooterEvent): void {
+  switch (event.type) {
+    case 'start':
+      commonSounds.play('tap');
+      vibrate('selection');
+      break;
+    case 'shoot':
+      skyShooterSounds.play('shoot');
+      break;
+    case 'kill':
+      skyShooterSounds.play('explosion');
+      vibrate('light');
+      break;
+    case 'eliteDown':
+      skyShooterSounds.play('explosion');
+      vibrate('medium');
+      break;
+    case 'bossWarning':
+      skyShooterSounds.play('bossWarning');
+      vibrate('warning');
+      break;
+    case 'bossRage':
+      // 보스가 다음 단계로 (공격 방식이 바뀜)
+      skyShooterSounds.play('explosion');
+      vibrate('heavy');
+      break;
+    case 'hit':
+      skyShooterSounds.play('hit');
+      vibrate('heavy');
+      break;
+    case 'clear':
+      skyShooterSounds.play('explosion');
+      commonSounds.play('clear');
+      vibrate('success');
+      break;
+    case 'fail':
+      skyShooterSounds.play('explosion');
+      commonSounds.play('fail');
+      vibrate('error');
+      break;
+  }
+}

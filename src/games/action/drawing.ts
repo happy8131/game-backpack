@@ -1,4 +1,4 @@
-import { Skia, type SkCanvas, type SkPaint } from '@shopify/react-native-skia';
+import { PaintStyle, Skia, type SkCanvas, type SkPaint } from '@shopify/react-native-skia';
 
 import type { Box, Circle } from './collision';
 
@@ -32,4 +32,44 @@ export function fillCircle(ctx: DrawContext, circle: Circle, color: string): voi
 export function fillBackground(ctx: DrawContext, width: number, height: number, color: string): void {
   'worklet';
   fillBox(ctx, { x: 0, y: 0, width, height }, color);
+}
+
+// 점들을 이은 다각형을 칠한다 (날개, 삼각형 등). 점은 [x, y] 쌍의 목록.
+export function fillPolygon(ctx: DrawContext, points: readonly (readonly [number, number])[], color: string): void {
+  'worklet';
+  if (points.length < 3) return;
+  const path = Skia.Path.Polygon(
+    points.map(([x, y]) => Skia.Point(x, y)),
+    true
+  );
+  ctx.paint.setColor(Skia.Color(color));
+  ctx.canvas.drawPath(path, ctx.paint);
+}
+
+// 원 테두리만 그린다 (충격파 고리 등). 그린 뒤 붓을 다시 채우기로 돌려 둔다.
+export function strokeCircle(ctx: DrawContext, circle: Circle, color: string, width: number, alpha = 1): void {
+  'worklet';
+  ctx.paint.setColor(Skia.Color(color));
+  ctx.paint.setAlphaf(alpha);
+  ctx.paint.setStyle(PaintStyle.Stroke);
+  ctx.paint.setStrokeWidth(width);
+  ctx.canvas.drawCircle(circle.x, circle.y, circle.radius, ctx.paint);
+  ctx.paint.setStyle(PaintStyle.Fill);
+  ctx.paint.setAlphaf(1);
+}
+
+// 선을 긋는다 (조준선 등). 그린 뒤 붓을 다시 채우기로 돌려 둔다.
+export function strokeLine(
+  ctx: DrawContext,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  color: string,
+  width: number
+): void {
+  'worklet';
+  ctx.paint.setColor(Skia.Color(color));
+  ctx.paint.setStyle(PaintStyle.Stroke);
+  ctx.paint.setStrokeWidth(width);
+  ctx.canvas.drawLine(from.x, from.y, to.x, to.y, ctx.paint);
+  ctx.paint.setStyle(PaintStyle.Fill);
 }

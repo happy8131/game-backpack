@@ -1,6 +1,6 @@
 import { boxesOverlap, shrinkBox, type Box } from '../action/collision';
+import { spawnBurst, spawnConfetti, updateParticles } from '../action/particles';
 import type { TouchInput } from '../action/touch-input';
-import { spawnBurst, spawnConfetti, updateParticles } from './particles';
 import {
   DOUBLE_JUMP_SPEED,
   GRAVITY,

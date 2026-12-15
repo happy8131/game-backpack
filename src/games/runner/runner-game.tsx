@@ -5,16 +5,16 @@ import { useSoundSet } from '@/feedback';
 import { useI18n } from '@/i18n';
 
 import { GameCanvas } from '../action/game-canvas';
+import { HeartHud } from '../action/ui/heart-hud';
 import { PauseOverlay } from '../action/ui/pause-overlay';
+import { StartHint } from '../action/ui/start-hint';
 import { ClearPanel } from '../ui/clear-panel';
 import { FailPanel } from '../ui/fail-panel';
 import { StagePicker } from '../ui/stage-picker';
 import { drawRunnerWorld } from './draw';
-import { Hud } from './hud';
-import { RUNNER_WORLD_SIZE } from './physics';
+import { MAX_HEARTS, RUNNER_WORLD_SIZE } from './physics';
 import { runnerSounds } from './sounds';
 import { RUNNER_STAGES } from './stages';
-import { StartHint } from './start-hint';
 import { useRunner } from './use-runner';
 
 // 결승선을 지나 색종이를 잠깐 본 뒤 클리어 패널을 띄운다
@@ -39,9 +39,11 @@ export function RunnerGame() {
           getLabel={(_, number) => `${number}`}
           getAccessibilityLabel={(_, number, stars) => t('runner.stageOption', { number, stars })}
         />
-        <Hud
+        <HeartHud
           stageNumber={game.stageNumber}
           hearts={game.hearts}
+          maxHearts={MAX_HEARTS}
+          heartsLabel={t('runner.heartsLabel', { count: game.hearts })}
           onPause={game.phase === 'running' && !game.paused ? game.pause : null}
         />
       </View>
@@ -53,7 +55,9 @@ export function RunnerGame() {
           draw={drawRunnerWorld}
           touchEnabled={!game.paused && (game.phase === 'ready' || game.phase === 'running')}
         />
-        {game.phase === 'ready' && <StartHint key={game.roundNumber} />}
+        {game.phase === 'ready' && (
+          <StartHint key={game.roundNumber} title={t('runner.tapToStart')} controls={t('runner.controls')} />
+        )}
         {game.phase === 'cleared' && game.result && (
           <ClearPanel
             stars={game.result.stars}

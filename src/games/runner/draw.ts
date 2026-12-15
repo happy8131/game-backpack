@@ -1,5 +1,6 @@
 import type { DrawContext } from '../action/drawing';
-import { drawParticles, drawProgress } from './draw-effects';
+import { drawParticles } from '../action/particles';
+import { drawProgress } from './draw-effects';
 import { drawObstacles } from './draw-obstacles';
 import { drawRunner } from './draw-runner';
 import { drawFinish, drawGround, drawSky } from './draw-scenery';
@@ -24,7 +25,7 @@ export function drawRunnerWorld(ctx: DrawContext, world: RunnerWorld): void {
   drawFinish(ctx, world);
   drawObstacles(ctx, world);
   drawRunner(ctx, world);
-  drawParticles(ctx, world);
+  drawParticles(ctx, world.particles);
   canvas.restore();
   drawProgress(ctx, world);
 }

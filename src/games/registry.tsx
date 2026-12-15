@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { LightsOffGame } from './lights-off';
 import { MemoryMatchGame } from './memory-match';
 import { RUNNER_MUSIC, RunnerGame } from './runner';
+import { SKY_SHOOTER_MUSIC, SkyShooterGame } from './sky-shooter';
 import { TicTacToeGame } from './tic-tac-toe';
 
 // 게임 하나가 공통 화면에 알려 주는 것: 화면을 그리는 함수, 게임 중 배경음
@@ -19,6 +20,7 @@ const GAME_MODULES: Record<string, GameModule> = {
   'memory-match': { render: () => <MemoryMatchGame />, music: null },
   'lights-off': { render: () => <LightsOffGame />, music: null },
   runner: { render: () => <RunnerGame />, music: RUNNER_MUSIC },
+  'sky-shooter': { render: () => <SkyShooterGame />, music: SKY_SHOOTER_MUSIC },
 };
 
 // 게임 화면을 그린다. 등록되지 않은 게임이면 null.

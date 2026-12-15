@@ -1,6 +1,22 @@
-import type { Particle } from './world';
+import { Skia } from '@shopify/react-native-skia';
 
-// 작은 조각 효과 (흙먼지, 색종이). 화면 좌표(세계 단위) 기준이고 코스와 함께 움직이지 않는다.
+import type { DrawContext } from './drawing';
+
+// 작은 조각 효과 (액션 게임 공통: 흙먼지, 폭발, 색종이). 화면 좌표(세계 단위) 기준이다.
+
+export type Particle = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  // 남은 시간(초)과 처음 시간 (흐려지는 정도 계산)
+  life: number;
+  maxLife: number;
+  size: number;
+  color: string;
+  // true면 중력을 받는다 (흙먼지·색종이)
+  gravity: boolean;
+};
 
 const PARTICLE_GRAVITY = 900;
 
@@ -71,4 +87,19 @@ export function updateParticles(particles: Particle[], dt: number): Particle[] {
     alive.push(particle);
   }
   return alive;
+}
+
+// 조각을 그린다. 수명이 줄수록 흐려진다.
+export function drawParticles(ctx: DrawContext, particles: readonly Particle[]): void {
+  'worklet';
+  for (const particle of particles) {
+    // 색을 정한 뒤 투명도를 바꿔야 적용된다
+    ctx.paint.setColor(Skia.Color(particle.color));
+    ctx.paint.setAlphaf(Math.max(0, Math.min(1, particle.life / particle.maxLife)));
+    ctx.canvas.drawRect(
+      Skia.XYWHRect(particle.x - particle.size / 2, particle.y - particle.size / 2, particle.size, particle.size),
+      ctx.paint
+    );
+  }
+  ctx.paint.setAlphaf(1);
 }

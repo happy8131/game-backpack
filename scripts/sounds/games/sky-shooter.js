@@ -16,6 +16,13 @@ module.exports = {
         { at: 0, samples: tone({ freq: 180, toFreq: 90, duration: 0.16, type: 'square', volume: 0.2, release: 0.1 }) },
       ]),
 
+    // 보스 등장 경고: 높고 낮은 음이 번갈아 나는 사이렌 두 번
+    bossWarning: () =>
+      mix(1.2, [0, 0.3, 0.6, 0.9].map((at, i) => ({
+        at,
+        samples: tone({ freq: i % 2 === 0 ? 880 : 660, duration: 0.26, type: 'square', volume: 0.16, release: 0.05 }),
+      }))),
+
     // 적 격추, 보스 처치
     explosion: () =>
       mix(0.6, [

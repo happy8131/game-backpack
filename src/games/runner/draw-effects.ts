@@ -1,10 +1,8 @@
-import { Skia } from '@shopify/react-native-skia';
-
 import { fillBox, fillCircle, type DrawContext } from '../action/drawing';
 import { RUNNER_WORLD_SIZE } from './physics';
 import type { RunnerWorld } from './world';
 
-// 효과 그리기: 조각(흙먼지·색종이), 위쪽 진행 막대
+// 효과 그리기: 위쪽 진행 막대 (조각은 action/particles.ts의 drawParticles)
 
 const PROGRESS = {
   x: 16,
@@ -14,20 +12,6 @@ const PROGRESS = {
   fill: '#30a46c',
   marker: '#3c87f7',
 };
-
-export function drawParticles(ctx: DrawContext, world: RunnerWorld): void {
-  'worklet';
-  for (const particle of world.particles) {
-    // 수명이 줄수록 흐려진다 (색을 정한 뒤 투명도를 바꿔야 적용된다)
-    ctx.paint.setColor(Skia.Color(particle.color));
-    ctx.paint.setAlphaf(Math.max(0, Math.min(1, particle.life / particle.maxLife)));
-    ctx.canvas.drawRect(
-      Skia.XYWHRect(particle.x - particle.size / 2, particle.y - particle.size / 2, particle.size, particle.size),
-      ctx.paint
-    );
-  }
-  ctx.paint.setAlphaf(1);
-}
 
 // 결승선까지 얼마나 왔는지
 export function drawProgress(ctx: DrawContext, world: RunnerWorld): void {

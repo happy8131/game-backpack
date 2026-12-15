@@ -7,12 +7,13 @@ import { Spacing } from '@/constants/theme';
 import { commonSounds } from '@/feedback';
 import { useI18n } from '@/i18n';
 
-import type { StarCount } from '../stages';
+import { DEFAULT_MAX_STARS, type StarCount } from '../stages';
 import { ResultButton, ResultButtons, ResultOverlay } from './result-overlay';
 
 const FIRST_STAR_EXTRA_DELAY_MS = 350;
 const STAR_INTERVAL_MS = 300;
-const STAR_SLOTS = [1, 2, 3] as const;
+// 별이 5칸이면 한 줄에 들어가게 조금 작게
+const STAR_SIZE = { normal: 40, small: 32 } as const;
 
 type ClearPanelProps = {
   stars: StarCount;
@@ -23,16 +24,28 @@ type ClearPanelProps = {
   onNextStage: (() => void) | null;
   // 판의 마지막 움직임을 본 뒤 패널이 나오도록 기다리는 시간
   delayMs?: number;
+  // 별 칸 수 (보통 3, 비행기 슈팅 5)
+  maxStars?: number;
 };
 
-// 스테이지 클리어 축하 (스테이지 게임 공통): 별 1~3개가 차례로 튀어나오고, 다시 하기 / 다음 스테이지
-export function ClearPanel({ stars, detail, onRestart, onNextStage, delayMs = 600 }: ClearPanelProps) {
+// 스테이지 클리어 축하 (스테이지 게임 공통): 별이 차례로 튀어나오고, 다시 하기 / 다음 스테이지
+export function ClearPanel({
+  stars,
+  detail,
+  onRestart,
+  onNextStage,
+  delayMs = 600,
+  maxStars = DEFAULT_MAX_STARS,
+}: ClearPanelProps) {
   const { t } = useI18n();
   const firstStarDelayMs = delayMs + FIRST_STAR_EXTRA_DELAY_MS;
+  const slots = Array.from({ length: maxStars }, (_, index) => index + 1);
+  const size = maxStars > DEFAULT_MAX_STARS ? STAR_SIZE.small : STAR_SIZE.normal;
+  const starStyle = { fontSize: size, lineHeight: size + 12 };
 
   // 별이 나올 때마다 소리를 낸다
   useEffect(() => {
-    const timers = STAR_SLOTS.slice(0, stars).map((_, index) =>
+    const timers = Array.from({ length: stars }, (_, index) =>
       setTimeout(() => commonSounds.play('star'), firstStarDelayMs + index * STAR_INTERVAL_MS)
     );
     return () => timers.forEach(clearTimeout);
@@ -41,17 +54,24 @@ export function ClearPanel({ stars, detail, onRestart, onNextStage, delayMs = 60
   return (
     <ResultOverlay delayMs={delayMs}>
       <ThemedText type="subtitle">{t('stages.cleared')}</ThemedText>
-      <View style={styles.stars} accessible accessibilityLabel={t('stages.starsLabel', { count: stars })}>
-        {STAR_SLOTS.map((slot, index) =>
+      <View
+        style={styles.stars}
+        accessible
+        accessibilityLabel={
+          maxStars === DEFAULT_MAX_STARS
+            ? t('stages.starsLabel', { count: stars })
+            : t('stages.starsOutOf', { count: stars, max: maxStars })
+        }>
+        {slots.map((slot, index) =>
           slot <= stars ? (
             <Animated.Text
               key={slot}
               entering={ZoomIn.delay(firstStarDelayMs + index * STAR_INTERVAL_MS).springify()}
-              style={styles.star}>
+              style={starStyle}>
               ⭐
             </Animated.Text>
           ) : (
-            <ThemedText key={slot} style={[styles.star, styles.emptyStar]}>
+            <ThemedText key={slot} style={[starStyle, styles.emptyStar]}>
               ⭐
             </ThemedText>
           )
@@ -72,10 +92,6 @@ const styles = StyleSheet.create({
   stars: {
     flexDirection: 'row',
     gap: Spacing.two,
-  },
-  star: {
-    fontSize: 40,
-    lineHeight: 52,
   },
   emptyStar: {
     opacity: 0.2,

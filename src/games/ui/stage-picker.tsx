@@ -6,7 +6,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
 
 import type { StageResults } from '../stage-progress';
-import { getStarTotals, isStageUnlocked, type StageDefinition, type StarCount } from '../stages';
+import { DEFAULT_MAX_STARS, getStarTotals, isStageUnlocked, type StageDefinition, type StarCount } from '../stages';
 import { StageStars } from './stage-stars';
 import { StarTotal } from './star-total';
 
@@ -14,15 +14,17 @@ import { StarTotal } from './star-total';
 const WEB_PAN_X = Platform.OS === 'web' ? ({ touchAction: 'pan-x' } as ViewStyle) : null;
 
 type StagePickerProps<TConfig> = {
-  stages: readonly StageDefinition<TConfig>[];
+  stages: readonly StageDefinition<TConfig, unknown>[];
   stageId: string;
   // 스테이지별 최고 기록 (기록이 있으면 클리어)
   bestResults: StageResults;
   onSelect: (stageId: string) => void;
   // 탭에 보일 글자 (예: "4×3", "12")
-  getLabel: (stage: StageDefinition<TConfig>, number: number) => string;
+  getLabel: (stage: StageDefinition<TConfig, unknown>, number: number) => string;
   // 열린 탭을 화면 읽기 기능으로 읽을 때의 설명
-  getAccessibilityLabel: (stage: StageDefinition<TConfig>, number: number, stars: StarCount | 0) => string;
+  getAccessibilityLabel: (stage: StageDefinition<TConfig, unknown>, number: number, stars: StarCount | 0) => string;
+  // 스테이지마다 받을 수 있는 별 수 (보통 3, 비행기 슈팅 5)
+  maxStars?: number;
 };
 
 // 스테이지 탭 줄 (스테이지 게임 공통): 왼쪽에 모은 별 합계(고정), 오른쪽에 가로로 밀리는 스테이지 탭.
@@ -35,10 +37,11 @@ export function StagePicker<TConfig>({
   onSelect,
   getLabel,
   getAccessibilityLabel,
+  maxStars = DEFAULT_MAX_STARS,
 }: StagePickerProps<TConfig>) {
   const theme = useTheme();
   const { t } = useI18n();
-  const totals = getStarTotals(stages, bestResults);
+  const totals = getStarTotals(stages, bestResults, maxStars);
   return (
     <View style={styles.row}>
       <StarTotal earned={totals.earned} max={totals.max} />
@@ -74,7 +77,7 @@ export function StagePicker<TConfig>({
               <ThemedText type="smallBold" themeColor={selected ? 'text' : 'textSecondary'}>
                 {unlocked ? label : `🔒 ${label}`}
               </ThemedText>
-              {unlocked && <StageStars stars={stars} />}
+              {unlocked && <StageStars stars={stars} max={maxStars} />}
             </Pressable>
           );
         })}
