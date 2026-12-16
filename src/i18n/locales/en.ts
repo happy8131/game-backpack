@@ -102,6 +102,7 @@ export const en = {
   'skyShooter.failed': 'Shot down!',
   'skyShooter.failedHint': 'You were hit three times. Give it another try.',
   'skyShooter.warning': 'WARNING! BOSS',
+  'skyShooter.carrierHint': 'Shielded! Destroy both turrets first',
   'skyShooter.resultDetail': 'Score {score} · Hits taken: {count}',
   'skyShooter.score': 'Score {score}',
   'skyShooter.retries': 'Retries: {count}',

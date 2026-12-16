@@ -16,7 +16,7 @@ import { playSkyShooterFeedback } from './feedback';
 import { MAX_HEARTS } from './physics';
 import { consumeRetry, getRetriesLeft, refillRetries, useRetriesLeft } from './retries';
 import { calculateScoreStars, getBaseScore } from './scoring';
-import { findSkyShooterStage, SKY_SHOOTER_GAME_ID, SKY_SHOOTER_STAGES } from './stages';
+import { DEV_UNLOCK_ALL_STAGES, findSkyShooterStage, SKY_SHOOTER_GAME_ID, SKY_SHOOTER_STAGES } from './stages';
 import { stepSkyShooter } from './step';
 import { createSkyShooterWorld, type SkyShooterEvent, type SkyShooterPhase } from './world';
 
@@ -34,6 +34,8 @@ type RoundState = {
   gameOver: boolean;
   // 보스 경고가 뜬 횟수 (0이면 아직 안 뜸, 늘어날 때마다 경고 글자를 새로 띄운다)
   warningCount: number;
+  // 보스 공략 안내가 뜬 횟수 (늘어날 때마다 안내 띠를 새로 띄운다)
+  hintCount: number;
   // 클리어했을 때의 점수, 맞은 횟수, 별
   result: { score: number; hits: number; stars: StarCount } | null;
 };
@@ -48,6 +50,7 @@ function createRoundState(stageId: string, number: number): RoundState {
     retriesShown: 0,
     gameOver: false,
     warningCount: 0,
+    hintCount: 0,
     result: null,
   };
 }
@@ -81,6 +84,9 @@ export function useSkyShooter() {
           break;
         case 'bossWarning':
           setRound((current) => ({ ...current, warningCount: current.warningCount + 1 }));
+          break;
+        case 'carrierHint':
+          setRound((current) => ({ ...current, hintCount: current.hintCount + 1 }));
           break;
         case 'score':
           setRound((current) => ({ ...current, score: event.score }));
@@ -127,7 +133,7 @@ export function useSkyShooter() {
   };
 
   const selectStage = (stageId: string) => {
-    if (!isStageUnlocked(SKY_SHOOTER_STAGES, bestResults, stageId)) return;
+    if (!DEV_UNLOCK_ALL_STAGES && !isStageUnlocked(SKY_SHOOTER_STAGES, bestResults, stageId)) return;
     startStage(stageId);
   };
 
@@ -157,6 +163,7 @@ export function useSkyShooter() {
     retriesShown: round.retriesShown,
     gameOver: round.gameOver,
     warningCount: round.warningCount,
+    hintCount: round.hintCount,
     result: round.result,
     paused: effectivePaused,
     pause,

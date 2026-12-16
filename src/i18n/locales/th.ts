@@ -103,6 +103,7 @@ export const th: Messages = {
   'skyShooter.failed': 'ถูกยิงตก!',
   'skyShooter.failedHint': 'โดนยิงสามครั้งแล้ว ลองอีกครั้งนะ',
   'skyShooter.warning': 'คำเตือน! บอสมาแล้ว',
+  'skyShooter.carrierHint': 'มีโล่! ทำลายป้อมปืนทั้งสองข้างก่อน',
   'skyShooter.resultDetail': 'คะแนน {score} · โดนยิง {count} ครั้ง',
   'skyShooter.score': 'คะแนน {score}',
   'skyShooter.retries': 'ลองใหม่: {count}',

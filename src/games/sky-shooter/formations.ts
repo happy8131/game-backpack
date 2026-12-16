@@ -111,10 +111,20 @@ export function createEliteFormation(count: number, time: number): Spawn[] {
   );
 }
 
-// 보스전 중간 보스 1마리: 보스와 겹치지 않게 한쪽 옆, 보스보다 아래에 멈춘다
-export function createBossFightElite(random: RandomSource, time: number): Spawn[] {
+// 보스전 중간 보스: 보스와 겹치지 않게 옆쪽, 보스보다 아래에 멈춘다. 1마리면 한쪽, 2마리면 양쪽
+export function createBossFightElite(random: RandomSource, time: number, count: number): Spawn[] {
+  if (count >= 2) return make('elite', time, [fromTop(width * 0.2, 0, 240), fromTop(width * 0.8, 0.3, 260)]);
   const x = pickSide(random) > 0 ? width * 0.25 : width * 0.75;
   return make('elite', time, [fromTop(x, 0, 240)]);
+}
+
+// 기뢰 count개: 위에서 흩어져 차례로 떠내려온다
+function mineFormation(random: RandomSource, time: number, count: number): Spawn[] {
+  return make(
+    'mine',
+    time,
+    Array.from({ length: count }, (_, i) => fromTop(50 + random() * (width - 100), i * 0.5))
+  );
 }
 
 export function createFormation(random: RandomSource, kind: EnemyKind, time: number, first: boolean): Spawn[] {
@@ -151,6 +161,11 @@ export function createFormation(random: RandomSource, kind: EnemyKind, time: num
       if (random() < 0.5) return make('sniper', time, [fromTop(half + random() * (width - half * 2), 0, 90)]);
       return make('sniper', time, [fromTop(70, 0, 80), fromTop(width - 70, 0.5, 110)]);
     }
+    case 'shield':
+      // 양쪽에 한 대씩 자리 잡고 버틴다 (높이를 다르게)
+      return make('shield', time, [fromTop(width * 0.3, 0, 140), fromTop(width * 0.7, 0.4, 175)]);
+    case 'mine':
+      return mineFormation(random, time, 4);
   }
 }
 
@@ -188,6 +203,11 @@ export function createMinionFormation(random: RandomSource, kind: EnemyKind, tim
     case 'diver':
       // 양쪽 가장자리에서 2대가 내려와 돌진
       return make('diver', time, [fromTop(50, 0, 200 + random() * 40), fromTop(width - 50, 0.5, 200 + random() * 40)]);
+    case 'shield':
+      // 한쪽 옆에 한 대 (보스보다 아래)
+      return make('shield', time, [fromTop(side > 0 ? width * 0.22 : width * 0.78, 0, 230)]);
+    case 'mine':
+      return mineFormation(random, time, 2);
     case 'sniper':
       // 한쪽 가장자리에 한 대 (보스와 겹치지 않게)
       return make('sniper', time, [fromTop(side > 0 ? 40 : width - 40, 0, 210)]);

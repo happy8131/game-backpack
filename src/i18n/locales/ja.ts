@@ -103,6 +103,7 @@ export const ja: Messages = {
   'skyShooter.failed': '撃墜された！',
   'skyShooter.failedHint': '3回当たりました。もう一度挑戦しよう。',
   'skyShooter.warning': '警告！ボス出現',
+  'skyShooter.carrierHint': 'シールド！先に両側の砲台を壊そう',
   'skyShooter.resultDetail': 'スコア {score} · 被弾 {count}回',
   'skyShooter.score': 'スコア {score}',
   'skyShooter.retries': 'リトライ {count}回',

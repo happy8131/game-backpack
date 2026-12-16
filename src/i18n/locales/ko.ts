@@ -103,6 +103,7 @@ export const ko: Messages = {
   'skyShooter.failed': '격추됐어요!',
   'skyShooter.failedHint': '세 번 맞았어요. 다시 도전해 보세요.',
   'skyShooter.warning': '경고! 보스 출현',
+  'skyShooter.carrierHint': '보호막! 양쪽 포대를 먼저 부수세요',
   'skyShooter.resultDetail': '점수 {score} · 맞은 횟수 {count}회',
   'skyShooter.score': '점수 {score}',
   'skyShooter.retries': '다시하기 {count}번',

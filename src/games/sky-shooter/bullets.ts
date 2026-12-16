@@ -31,6 +31,12 @@ export function fireAt(
   fireAngle(bullets, x, y, angleTo(x, y, targetX, targetY), speed);
 }
 
+// 사방으로 count발 (offset만큼 돌려서 시작)
+export function fireRing(bullets: Bullet[], x: number, y: number, count: number, speed: number, offset = 0): void {
+  'worklet';
+  for (let i = 0; i < count; i++) fireAngle(bullets, x, y, offset + (Math.PI * 2 * i) / count, speed);
+}
+
 // 총알을 움직이고 화면 밖으로 나간 총알은 뺀다
 export function moveBullets(bullets: Bullet[], dt: number): Bullet[] {
   'worklet';

@@ -68,9 +68,9 @@ const MINION_FIRST_DELAY = 2.5;
 const MINION_WAVES = 40;
 
 // 보스전 부하 등장 목록. time은 보스가 자리를 잡은 뒤 흐른 시간 기준이다.
-// 보스전 중간 보스(eliteAt)도 여기에 함께 넣는다. 부하 배치는 그대로 두려고 난수를 따로 쓴다.
+// 보스전 중간 보스(bossElites)도 여기에 함께 넣는다. 부하 배치는 그대로 두려고 난수를 따로 쓴다.
 export function createMinionSpawns(stage: SkyShooterStage): Spawn[] {
-  const { minions, eliteAt } = stage.config.boss;
+  const { minions, bossElites } = stage.config.boss;
   const spawns: Spawn[] = [];
   if (minions) {
     const random = createSeededRandom(hashSeed(`${stage.id}-minions`));
@@ -79,8 +79,9 @@ export function createMinionSpawns(stage: SkyShooterStage): Spawn[] {
       spawns.push(...createMinionFormation(random, kind, MINION_FIRST_DELAY + wave * minions.interval));
     }
   }
-  if (eliteAt !== null) {
-    spawns.push(...createBossFightElite(createSeededRandom(hashSeed(`${stage.id}-boss-elite`)), eliteAt));
+  if (bossElites) {
+    const random = createSeededRandom(hashSeed(`${stage.id}-boss-elite`));
+    spawns.push(...createBossFightElite(random, bossElites.at, bossElites.count));
   }
   return spawns.sort((a, b) => a.time - b.time);
 }

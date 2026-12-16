@@ -103,6 +103,7 @@ export const ar: Messages = {
   'skyShooter.failed': 'تم إسقاطك!',
   'skyShooter.failedHint': 'أُصبت ثلاث مرات. حاول مرة أخرى.',
   'skyShooter.warning': 'تحذير! الزعيم قادم',
+  'skyShooter.carrierHint': 'درع! دمّر المدفعين على الجانبين أولاً',
   'skyShooter.resultDetail': 'النقاط {score} · الإصابات: {count}',
   'skyShooter.score': 'النقاط {score}',
   'skyShooter.retries': 'المحاولات: {count}',

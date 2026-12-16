@@ -11,12 +11,13 @@ import { StartHint } from '../action/ui/start-hint';
 import { ClearPanel } from '../ui/clear-panel';
 import { FailPanel } from '../ui/fail-panel';
 import { StagePicker } from '../ui/stage-picker';
+import { BossHintBanner } from './boss-hint-banner';
 import { BossWarningBanner } from './boss-warning-banner';
 import { drawSkyShooterWorld } from './draw';
 import { MAX_HEARTS, SKY_WORLD_SIZE } from './physics';
 import { skyShooterSounds } from './sounds';
 import { ScoreBar } from './score-bar';
-import { SKY_SHOOTER_MAX_STARS, SKY_SHOOTER_STAGES } from './stages';
+import { DEV_UNLOCK_ALL_STAGES, SKY_SHOOTER_MAX_STARS, SKY_SHOOTER_STAGES } from './stages';
 import { useSkyShooter } from './use-sky-shooter';
 
 // 보스 폭발과 색종이를 잠깐 본 뒤 클리어 패널을 띄운다
@@ -41,6 +42,7 @@ export function SkyShooterGame() {
           getLabel={(_, number) => `${number}`}
           getAccessibilityLabel={(_, number, stars) => t('skyShooter.stageOption', { number, stars })}
           maxStars={SKY_SHOOTER_MAX_STARS}
+          unlockAll={DEV_UNLOCK_ALL_STAGES}
         />
         <HeartHud
           stageNumber={game.stageNumber}
@@ -66,7 +68,10 @@ export function SkyShooterGame() {
             controls={t('skyShooter.controls')}
           />
         )}
-        {game.phase === 'running' && game.warningCount > 0 && <BossWarningBanner key={game.warningCount} />}
+        {game.phase === 'running' && game.warningCount > 0 && <BossWarningBanner key={`warning-${game.warningCount}`} />}
+        {game.phase === 'running' && game.hintCount > 0 && (
+          <BossHintBanner key={`hint-${game.hintCount}`} text={t('skyShooter.carrierHint')} />
+        )}
         {game.phase === 'cleared' && game.result && (
           <ClearPanel
             stars={game.result.stars}

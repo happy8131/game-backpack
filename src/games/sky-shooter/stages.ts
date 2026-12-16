@@ -4,7 +4,11 @@ import type { BossKind, EnemyKind } from './physics';
 // 게임 id (catalog.ts와 같음). 진행 기록 저장 키로 쓴다.
 export const SKY_SHOOTER_GAME_ID = 'sky-shooter';
 
+// 배경: sky(1~8, 푸른 밤하늘), midnight(9~12, 달과 성운이 있는 깊은 밤 — 후반 느낌, 2026-12-17 결정)
+export type SkyScenery = 'sky' | 'midnight';
+
 export type SkyShooterConfig = {
+  scenery: SkyScenery;
   // 보스 전에 나오는 적 무리 수와 무리 사이 간격(초)
   waveCount: number;
   waveGap: number;
@@ -26,8 +30,8 @@ export type SkyShooterConfig = {
     // 보스전 중에 나오는 부하: 종류와 무리 사이 간격(초). null이면 부하 없음
     // (2026-12-15 결정: 2스테이지부터 조금씩, 뒤로 갈수록 종류가 늘고 자주)
     minions: { kinds: readonly EnemyKind[]; interval: number } | null;
-    // 보스가 자리를 잡은 뒤 몇 초에 중간 보스 1마리가 더 나오는지. null이면 안 나옴 (2026-12-16 결정: 마지막 스테이지만)
-    eliteAt: number | null;
+    // 보스가 자리를 잡은 뒤 at초에 중간 보스 count마리가 더 나온다. null이면 안 나옴 (8스테이지 1마리, 12스테이지 2마리)
+    bossElites: { at: number; count: number } | null;
   };
 };
 
@@ -37,7 +41,14 @@ export type ScoreStars = { five: number; four: number; three: number; two: numbe
 const SCORE_STARS: ScoreStars = { five: 0.95, four: 0.85, three: 0.65, two: 0.45 };
 export const SKY_SHOOTER_MAX_STARS = 5;
 
+// 개발 확인용: true로 바꾸면 개발 중(Expo Go)에만 모든 스테이지가 열린다 (__DEV__는 출시 빌드에서 false).
+// 평소에는 false로 둔다 (15-1 확인 끝, 2026-12-17)
+export const DEV_UNLOCK_ALL_STAGES = __DEV__ && false;
+
 export type SkyShooterStage = StageDefinition<SkyShooterConfig, ScoreStars>;
+
+// 9스테이지부터 나오는 적 (방패기·기뢰 추가)
+const LATE_KINDS: readonly EnemyKind[] = ['scout', 'zigzag', 'diver', 'gunner', 'sniper', 'shield', 'mine'];
 
 // 스테이지 8개 (2026-12-15 결정): 1~3에서 보스 3종을 한 번씩, 4~7에서 더 강하게 다시, 8은 최종 보스(요새).
 // 2스테이지부터 중간 보스가 무리 사이에 나오고(뒤로 갈수록 2~3마리 함께), 보스전에 부하가 나온다. 뒤로 갈수록 적 종류가 늘고(돌진기 3, 포대기 4, 저격기 5부터) 무리가 많고 빠르고 자주 쏜다.
@@ -47,13 +58,14 @@ export const SKY_SHOOTER_STAGES: readonly SkyShooterStage[] = [
   {
     id: 'sky-1',
     config: {
+      scenery: 'sky',
       elites: [],
       waveCount: 12, waveGap: 2.4, kinds: ['scout', 'zigzag'], enemySpeed: 1,
       enemyFireInterval: 1.9, enemyBulletSpeed: 210,
       boss: {
         kind: 'cannon', hp: 60, fireInterval: 1.4, bulletSpeed: 210,
         minions: null,
-        eliteAt: null,
+        bossElites: null,
       },
     },
     stars: SCORE_STARS,
@@ -61,13 +73,14 @@ export const SKY_SHOOTER_STAGES: readonly SkyShooterStage[] = [
   {
     id: 'sky-2',
     config: {
+      scenery: 'sky',
       elites: [1],
       waveCount: 13, waveGap: 2.3, kinds: ['scout', 'zigzag'], enemySpeed: 1.05,
       enemyFireInterval: 1.75, enemyBulletSpeed: 220,
       boss: {
         kind: 'spinner', hp: 80, fireInterval: 1.9, bulletSpeed: 180,
         minions: { kinds: ['scout'], interval: 5.5 },
-        eliteAt: null,
+        bossElites: null,
       },
     },
     stars: SCORE_STARS,
@@ -75,13 +88,14 @@ export const SKY_SHOOTER_STAGES: readonly SkyShooterStage[] = [
   {
     id: 'sky-3',
     config: {
+      scenery: 'sky',
       elites: [1],
       waveCount: 14, waveGap: 2.2, kinds: ['scout', 'zigzag', 'diver'], enemySpeed: 1.1,
       enemyFireInterval: 1.6, enemyBulletSpeed: 230,
       boss: {
         kind: 'twin', hp: 100, fireInterval: 1.2, bulletSpeed: 225,
         minions: { kinds: ['scout', 'zigzag'], interval: 5 },
-        eliteAt: null,
+        bossElites: null,
       },
     },
     stars: SCORE_STARS,
@@ -89,13 +103,14 @@ export const SKY_SHOOTER_STAGES: readonly SkyShooterStage[] = [
   {
     id: 'sky-4',
     config: {
+      scenery: 'sky',
       elites: [2],
       waveCount: 15, waveGap: 2.15, kinds: ['scout', 'zigzag', 'diver', 'gunner'], enemySpeed: 1.12,
       enemyFireInterval: 1.5, enemyBulletSpeed: 240,
       boss: {
         kind: 'cannon', hp: 120, fireInterval: 1.15, bulletSpeed: 235,
         minions: { kinds: ['scout', 'zigzag', 'diver'], interval: 4.5 },
-        eliteAt: null,
+        bossElites: null,
       },
     },
     stars: SCORE_STARS,
@@ -103,13 +118,14 @@ export const SKY_SHOOTER_STAGES: readonly SkyShooterStage[] = [
   {
     id: 'sky-5',
     config: {
+      scenery: 'sky',
       elites: [1, 2],
       waveCount: 16, waveGap: 2.1, kinds: ['scout', 'zigzag', 'diver', 'gunner', 'sniper'], enemySpeed: 1.15,
       enemyFireInterval: 1.4, enemyBulletSpeed: 250,
       boss: {
         kind: 'spinner', hp: 140, fireInterval: 1.6, bulletSpeed: 195,
         minions: { kinds: ['scout', 'zigzag', 'diver'], interval: 4.2 },
-        eliteAt: null,
+        bossElites: null,
       },
     },
     stars: SCORE_STARS,
@@ -117,13 +133,14 @@ export const SKY_SHOOTER_STAGES: readonly SkyShooterStage[] = [
   {
     id: 'sky-6',
     config: {
+      scenery: 'sky',
       elites: [2, 2],
       waveCount: 17, waveGap: 2.0, kinds: ['scout', 'zigzag', 'diver', 'gunner', 'sniper'], enemySpeed: 1.2,
       enemyFireInterval: 1.3, enemyBulletSpeed: 260,
       boss: {
         kind: 'twin', hp: 160, fireInterval: 1.0, bulletSpeed: 250,
         minions: { kinds: ['scout', 'zigzag', 'diver', 'sniper'], interval: 4 },
-        eliteAt: null,
+        bossElites: null,
       },
     },
     stars: SCORE_STARS,
@@ -131,13 +148,14 @@ export const SKY_SHOOTER_STAGES: readonly SkyShooterStage[] = [
   {
     id: 'sky-7',
     config: {
+      scenery: 'sky',
       elites: [2, 3],
       waveCount: 18, waveGap: 1.95, kinds: ['scout', 'zigzag', 'diver', 'gunner', 'sniper'], enemySpeed: 1.25,
       enemyFireInterval: 1.2, enemyBulletSpeed: 270,
       boss: {
         kind: 'spinner', hp: 180, fireInterval: 1.4, bulletSpeed: 210,
         minions: { kinds: ['scout', 'zigzag', 'diver', 'sniper'], interval: 3.6 },
-        eliteAt: null,
+        bossElites: null,
       },
     },
     stars: SCORE_STARS,
@@ -145,13 +163,79 @@ export const SKY_SHOOTER_STAGES: readonly SkyShooterStage[] = [
   {
     id: 'sky-8',
     config: {
+      scenery: 'sky',
       elites: [3, 3],
       waveCount: 20, waveGap: 1.9, kinds: ['scout', 'zigzag', 'diver', 'gunner', 'sniper'], enemySpeed: 1.3,
       enemyFireInterval: 1.1, enemyBulletSpeed: 280,
       boss: {
         kind: 'fortress', hp: 260, fireInterval: 1.1, bulletSpeed: 240,
         minions: { kinds: ['scout', 'zigzag', 'diver', 'sniper'], interval: 3.2 },
-        eliteAt: 5,
+        bossElites: { at: 5, count: 1 },
+      },
+    },
+    stars: SCORE_STARS,
+  },
+  // 9~12 (2026-12-17 결정): 1~8 난이도는 그대로 두고 단계마다 5% 안팎씩 더 어렵게. 방패기·기뢰가 나오고 배경은 깊은 밤.
+  // 보스는 새 보스(9 레이저형, 10 모함형, 11 분열형, 12 최종 요새 강화판)를 만들기 전까지 기존 보스 강화판을 임시로 쓴다.
+  {
+    id: 'sky-9',
+    config: {
+      scenery: 'midnight',
+      elites: [3, 3],
+      waveCount: 20, waveGap: 1.85, kinds: LATE_KINDS, enemySpeed: 1.32,
+      enemyFireInterval: 1.05, enemyBulletSpeed: 285,
+      boss: {
+        kind: 'laser', hp: 200, fireInterval: 0.9, bulletSpeed: 250,
+        minions: { kinds: ['scout', 'zigzag', 'diver', 'sniper'], interval: 3.2 },
+        bossElites: null,
+      },
+    },
+    stars: SCORE_STARS,
+  },
+  {
+    id: 'sky-10',
+    config: {
+      scenery: 'midnight',
+      elites: [3, 3],
+      waveCount: 21, waveGap: 1.85, kinds: LATE_KINDS, enemySpeed: 1.35,
+      enemyFireInterval: 1.0, enemyBulletSpeed: 290,
+      boss: {
+        // 모함형: 포대 2개(각 30) + 몸체 150. 격납고에서 부하를 직접 내보내므로 보스전 부하는 드물게
+        kind: 'carrier', hp: 150, fireInterval: 0.95, bulletSpeed: 255,
+        minions: { kinds: ['zigzag', 'sniper', 'shield'], interval: 5.0 },
+        bossElites: null,
+      },
+    },
+    stars: SCORE_STARS,
+  },
+  {
+    id: 'sky-11',
+    config: {
+      scenery: 'midnight',
+      elites: [3, 3],
+      waveCount: 21, waveGap: 1.8, kinds: LATE_KINDS, enemySpeed: 1.37,
+      enemyFireInterval: 0.95, enemyBulletSpeed: 295,
+      boss: {
+        // 분열형: 체력 절반에서 둘로 갈라진다 (조각을 맞혀도 이 체력이 준다)
+        kind: 'splitter', hp: 200, fireInterval: 1.0, bulletSpeed: 235,
+        minions: { kinds: ['scout', 'zigzag', 'diver', 'sniper', 'shield', 'mine'], interval: 2.9 },
+        bossElites: null,
+      },
+    },
+    stars: SCORE_STARS,
+  },
+  {
+    id: 'sky-12',
+    config: {
+      scenery: 'midnight',
+      elites: [3, 3],
+      waveCount: 22, waveGap: 1.8, kinds: LATE_KINDS, enemySpeed: 1.4,
+      enemyFireInterval: 0.9, enemyBulletSpeed: 300,
+      boss: {
+        // 최종 요새 강화판: 4단계(체력 80씩), 마지막 단계에 레이저
+        kind: 'citadel', hp: 320, fireInterval: 1.0, bulletSpeed: 250,
+        minions: { kinds: ['scout', 'zigzag', 'diver', 'sniper', 'shield', 'mine'], interval: 2.8 },
+        bossElites: { at: 5, count: 2 },
       },
     },
     stars: SCORE_STARS,

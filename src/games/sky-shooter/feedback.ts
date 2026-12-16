@@ -30,6 +30,18 @@ export function playSkyShooterFeedback(event: SkyShooterEvent): void {
       skyShooterSounds.play('explosion');
       vibrate('heavy');
       break;
+    case 'bossPartDown':
+      // 보스 부품 파괴 (모함형 포대, 분열형 조각)
+      skyShooterSounds.play('explosion');
+      vibrate('medium');
+      break;
+    case 'laserCharge':
+      skyShooterSounds.play('laserCharge');
+      break;
+    case 'laserFire':
+      skyShooterSounds.play('laserFire');
+      vibrate('medium');
+      break;
     case 'hit':
       skyShooterSounds.play('hit');
       vibrate('heavy');

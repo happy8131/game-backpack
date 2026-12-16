@@ -103,6 +103,7 @@ export const pt: Messages = {
   'skyShooter.failed': 'Abatido!',
   'skyShooter.failedHint': 'Você foi atingido três vezes. Tente de novo.',
   'skyShooter.warning': 'ALERTA! CHEFE',
+  'skyShooter.carrierHint': 'Escudo! Destrua as duas torres primeiro',
   'skyShooter.resultDetail': 'Pontos {score} · Tiros levados: {count}',
   'skyShooter.score': 'Pontos {score}',
   'skyShooter.retries': 'Tentativas: {count}',

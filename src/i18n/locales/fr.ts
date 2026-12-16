@@ -103,6 +103,7 @@ export const fr: Messages = {
   'skyShooter.failed': 'Abattu !',
   'skyShooter.failedHint': 'Vous avez été touché trois fois. Réessayez.',
   'skyShooter.warning': 'ALERTE ! BOSS',
+  'skyShooter.carrierHint': "Bouclier ! Détruisez d'abord les deux tourelles",
   'skyShooter.resultDetail': 'Score {score} · Touché : {count} fois',
   'skyShooter.score': 'Score {score}',
   'skyShooter.retries': 'Essais : {count}',

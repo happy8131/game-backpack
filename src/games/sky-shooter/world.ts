@@ -9,7 +9,7 @@ import { createMinionSpawns, createSpawns, type EnemyPath, type Spawn } from './
 // 준비(누르면 시작) / 비행 중 / 보스 격파 / 하트를 다 잃음
 export type SkyShooterPhase = 'ready' | 'running' | 'cleared' | 'failed';
 
-// 적의 행동 단계: 이동 / 멈춤(포대기) / 조준(돌진기·저격기) / 돌진 / 퇴장
+// 적의 행동 단계: 이동 / 멈춤(포대기·방패기·중간 보스) / 조준(돌진기·저격기) / 돌진 / 퇴장
 export type EnemyState = 'move' | 'hold' | 'aim' | 'charge' | 'leave';
 
 export type Enemy = {
@@ -38,6 +38,21 @@ export type Enemy = {
   aimX: number;
   aimY: number;
   shots: number;
+  // 방패기 방패 남은 체력 (다른 적은 0)
+  shieldHp: number;
+};
+
+// 보스 부품: 위치(가운데), 남은 체력, 맞아서 번쩍이는 시간, 크기, 부쉈을 때 보너스,
+// linked면 부품을 맞힐 때 보스 체력도 함께 준다 (분열형 조각)
+export type BossPart = {
+  x: number;
+  y: number;
+  hp: number;
+  flash: number;
+  width: number;
+  height: number;
+  bonus: number;
+  linked: boolean;
 };
 
 export type Boss = {
@@ -59,6 +74,17 @@ export type Boss = {
   burstLeft: number;
   burstTimer: number;
   streamTimer: number;
+  // 레이저형: 남은 레이저 시간(0이면 꺼짐)과 2단계에서 내 비행기를 겨누는 쪽 줄(-1 왼쪽, 1 오른쪽)
+  laserTimer: number;
+  laserSide: number;
+  // 따로 맞는 부품 (모함형 포대, 분열형 조각). 없으면 빈 배열
+  parts: BossPart[];
+  // 모함형: 다음 발진까지 남은 시간, 격납고 문이 열려 있는 시간
+  launchTimer: number;
+  hangarOpen: number;
+  // 모함형 보호막: 총알을 막아 밝게 번쩍이는 남은 시간, 안내를 다시 띄우기까지 막힌 총알 수
+  shieldFlash: number;
+  blockedHits: number;
 };
 
 export type Bullet = { x: number; y: number; vx: number; vy: number };
@@ -107,6 +133,12 @@ export type SkyShooterEvent =
   | { type: 'eliteDown' }
   | { type: 'bossWarning' }
   | { type: 'bossRage' }
+  | { type: 'laserCharge' }
+  | { type: 'laserFire' }
+  // 보스 부품이 부서짐 (모함형 포대, 분열형 조각)
+  | { type: 'bossPartDown' }
+  // 모함형 안내 ("포대를 먼저 부수세요"): 자리를 잡을 때, 보호막을 계속 쏠 때
+  | { type: 'carrierHint' }
   | { type: 'hit'; hearts: number }
   | { type: 'score'; score: number }
   | { type: 'clear'; hits: number; score: number }

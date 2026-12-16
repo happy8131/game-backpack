@@ -23,6 +23,17 @@ module.exports = {
         samples: tone({ freq: i % 2 === 0 ? 880 : 660, duration: 0.26, type: 'square', volume: 0.16, release: 0.05 }),
       }))),
 
+    // 레이저 모으기: 점점 높아지는 떨리는 음
+    laserCharge: () =>
+      tone({ freq: 300, toFreq: 1300, duration: 0.85, type: 'square', volume: 0.08, attack: 0.05, release: 0.08 }),
+
+    // 레이저 발사: 낮게 웅웅거리는 소리와 지글거리는 잡음
+    laserFire: () =>
+      mix(0.7, [
+        { at: 0, samples: tone({ freq: 95, toFreq: 70, duration: 0.7, type: 'saw', volume: 0.22, attack: 0.01, release: 0.2 }) },
+        { at: 0, samples: tone({ duration: 0.7, type: 'noise', lowpass: 0.35, volume: 0.25, attack: 0.01, release: 0.25, seed: 21 }) },
+      ]),
+
     // 적 격추, 보스 처치
     explosion: () =>
       mix(0.6, [

@@ -103,6 +103,7 @@ export const zhHant: Messages = {
   'skyShooter.failed': '被擊落了！',
   'skyShooter.failedHint': '被擊中三次了，再挑戰一次吧。',
   'skyShooter.warning': '警告！頭目來襲',
+  'skyShooter.carrierHint': '護盾！先擊毀兩側的砲台',
   'skyShooter.resultDetail': '分數 {score} · 被擊中 {count} 次',
   'skyShooter.score': '分數 {score}',
   'skyShooter.retries': '重試 {count} 次',

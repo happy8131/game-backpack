@@ -1,7 +1,7 @@
 import type { DrawContext } from '../action/drawing';
 import { drawParticles } from '../action/particles';
 import { drawRings } from '../action/rings';
-import { drawBoss } from './draw-boss';
+import { drawBoss } from './bosses/draw';
 import { drawBullets } from './draw-bullets';
 import { drawBossWarning, drawTopBar } from './draw-effects';
 import { drawEnemies } from './draw-enemies';

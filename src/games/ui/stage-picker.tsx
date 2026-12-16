@@ -25,6 +25,8 @@ type StagePickerProps<TConfig> = {
   getAccessibilityLabel: (stage: StageDefinition<TConfig, unknown>, number: number, stars: StarCount | 0) => string;
   // 스테이지마다 받을 수 있는 별 수 (보통 3, 비행기 슈팅 5)
   maxStars?: number;
+  // 모든 스테이지를 연다 (개발 중 확인용)
+  unlockAll?: boolean;
 };
 
 // 스테이지 탭 줄 (스테이지 게임 공통): 왼쪽에 모은 별 합계(고정), 오른쪽에 가로로 밀리는 스테이지 탭.
@@ -38,6 +40,7 @@ export function StagePicker<TConfig>({
   getLabel,
   getAccessibilityLabel,
   maxStars = DEFAULT_MAX_STARS,
+  unlockAll = false,
 }: StagePickerProps<TConfig>) {
   const theme = useTheme();
   const { t } = useI18n();
@@ -55,7 +58,7 @@ export function StagePicker<TConfig>({
         contentContainerStyle={styles.list}>
         {stages.map((stage, index) => {
           const selected = stage.id === stageId;
-          const unlocked = isStageUnlocked(stages, bestResults, stage.id);
+          const unlocked = unlockAll || isStageUnlocked(stages, bestResults, stage.id);
           const stars = bestResults.get(stage.id)?.stars ?? 0;
           const number = index + 1;
           const label = getLabel(stage, number);

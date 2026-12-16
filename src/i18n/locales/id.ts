@@ -103,6 +103,7 @@ export const id: Messages = {
   'skyShooter.failed': 'Tertembak jatuh!',
   'skyShooter.failedHint': 'Kamu terkena tiga kali. Coba sekali lagi.',
   'skyShooter.warning': 'AWAS! BOS DATANG',
+  'skyShooter.carrierHint': 'Perisai! Hancurkan kedua meriam dulu',
   'skyShooter.resultDetail': 'Skor {score} · Terkena tembakan: {count}',
   'skyShooter.score': 'Skor {score}',
   'skyShooter.retries': 'Ulang: {count}',

@@ -1,6 +1,6 @@
 import { updateEnemyBehavior } from './enemy-behaviors';
 import { updateEnemyFire } from './enemy-fire';
-import { ENEMY_KINDS, SKY_WORLD_SIZE } from './physics';
+import { ENEMY_KINDS, SHIELD_HP, SKY_WORLD_SIZE, type EnemyKind } from './physics';
 import type { Spawn } from './waves';
 import type { Enemy, SkyShooterWorld } from './world';
 
@@ -11,6 +11,7 @@ const SWOOP_TOTAL_TURN = Math.PI / 2 + 0.35;
 const LOOP_TOTAL_TURN = Math.PI * 2;
 // 화면 밖으로 이만큼 나가면 지운다
 const OFFSCREEN_MARGIN = 70;
+const SWAYING_KINDS: readonly EnemyKind[] = ['elite', 'shield', 'mine'];
 
 // 등장 정보로 적 하나를 내보낸다
 function pushEnemy(world: SkyShooterWorld, spawn: Spawn): void {
@@ -21,8 +22,8 @@ function pushEnemy(world: SkyShooterWorld, spawn: Spawn): void {
     x: spawn.x,
     y: spawn.y,
     heading: spawn.heading,
-    // 중간 보스는 흔들리는 쪽을 번갈아 (이웃끼리 부딪혀 보이지 않게)
-    dir: spawn.kind === 'elite' ? (world.enemies.length % 2 === 0 ? 1 : -1) : spawn.dir,
+    // 제자리에서 흔들리는 적(중간 보스·방패기·기뢰)은 흔들리는 쪽을 번갈아 (이웃끼리 부딪혀 보이지 않게)
+    dir: SWAYING_KINDS.includes(spawn.kind) ? (world.enemies.length % 2 === 0 ? 1 : -1) : spawn.dir,
     turnLeft: spawn.path === 'swoop' ? SWOOP_TOTAL_TURN : spawn.path === 'loop' ? LOOP_TOTAL_TURN : 0,
     hp: ENEMY_KINDS[spawn.kind].hp,
     age: 0,
@@ -35,7 +36,17 @@ function pushEnemy(world: SkyShooterWorld, spawn: Spawn): void {
     aimX: spawn.x,
     aimY: spawn.y,
     shots: 0,
+    shieldHp: spawn.kind === 'shield' ? SHIELD_HP : 0,
   });
+}
+
+// 보스가 직접 내보내는 적 (모함형 격납고). 곧게 날아가며 돌진기는 holdY에서 조준을 시작한다
+export function launchEnemy(
+  world: SkyShooterWorld,
+  launch: { kind: EnemyKind; x: number; y: number; heading: number; holdY: number }
+): void {
+  'worklet';
+  pushEnemy(world, { time: 0, path: 'straight', dir: 1, ...launch });
 }
 
 // 시각이 된 적을 내보낸다 (보스 전 무리)
@@ -79,7 +90,8 @@ export function updateEnemies(world: SkyShooterWorld, dt: number): void {
     enemy.flash = Math.max(0, enemy.flash - dt);
     updateEnemyBehavior(world, enemy, dt);
     updateEnemyFire(world, enemy, dt);
-    if (!isOffscreen(enemy)) alive.push(enemy);
+    // 저절로 터진 기뢰는 hp가 0이 되어 빠진다 (점수 없음)
+    if (enemy.hp > 0 && !isOffscreen(enemy)) alive.push(enemy);
   }
   world.enemies = alive;
 }

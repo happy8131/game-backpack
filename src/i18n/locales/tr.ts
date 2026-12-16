@@ -103,6 +103,7 @@ export const tr: Messages = {
   'skyShooter.failed': 'Düşürüldün!',
   'skyShooter.failedHint': 'Üç kez vuruldun. Bir daha dene.',
   'skyShooter.warning': 'DİKKAT! BOSS',
+  'skyShooter.carrierHint': 'Kalkan! Önce iki yandaki tareti yok et',
   'skyShooter.resultDetail': 'Puan {score} · İsabet alınan: {count}',
   'skyShooter.score': 'Puan {score}',
   'skyShooter.retries': 'Tekrar: {count}',
