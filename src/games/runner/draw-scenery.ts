@@ -1,24 +1,21 @@
-import { fillBackground, fillBox, fillCircle, type DrawContext } from '../action/drawing';
+import { fillBox, fillCircle, type DrawContext } from '../action/drawing';
+import { drawNightSky, drawSkyBands, drawSnowfall, drawSnowMountains, drawSunsetSun } from './draw-sky-extras';
+import { groundTopAt } from './ground';
+import { courseToScreenX } from './obstacles';
 import { GROUND_Y, RUNNER_WORLD_SIZE } from './physics';
-import { courseToScreenX } from './step';
+import { SCENERY_PALETTES } from './scenery-themes';
 import type { RunnerWorld } from './world';
 
-// 배경 그리기: 하늘, 구름·언덕(천천히 흐름), 땅, 결승선 (도형으로, 나중에 그림 파일로 바꿀 때 이 파일만 고친다)
+// 배경 그리기: 하늘, 구름·언덕(천천히 흐름, 화면 고정), 결승선(세계 좌표). 땅은 draw-ground.ts. 색은 구간마다 다르다(scenery-themes.ts)
+// (도형으로, 나중에 그림 파일로 바꿀 때 이 파일들만 고친다)
 
 const COLORS = {
-  sky: '#bfe6ff',
-  cloud: '#ffffff',
-  hillFar: '#9fd38a',
-  hillNear: '#7cc464',
-  grass: '#5bb04a',
-  dirt: '#a0743f',
-  dirtStripe: '#8b5a2b',
   pole: '#5a5f6a',
   flagLight: '#ffffff',
   flagDark: '#1b2333',
 };
 
-const { width, height } = RUNNER_WORLD_SIZE;
+const { width } = RUNNER_WORLD_SIZE;
 
 // 일정 간격으로 되풀이되는 배경 조각의 가로 위치 (멀수록 느리게 흐른다)
 function repeatX(distance: number, speedRatio: number, spacing: number, index: number): number {
@@ -29,33 +26,26 @@ function repeatX(distance: number, speedRatio: number, spacing: number, index: n
 
 export function drawSky(ctx: DrawContext, world: RunnerWorld): void {
   'worklet';
-  fillBackground(ctx, width, height, COLORS.sky);
-  // 구름 (아주 천천히)
+  const palette = SCENERY_PALETTES[world.theme];
+  drawSkyBands(ctx, palette.skyTop, palette.skyBottom);
+  if (world.theme === 'sunset') drawSunsetSun(ctx);
+  if (world.theme === 'night') drawNightSky(ctx, world);
+  if (world.theme === 'snow') drawSnowMountains(ctx, world);
+  // 구름 (아주 천천히, 밤에는 옅게 1개 걸러 하나)
   for (let i = 0; i < 4; i++) {
+    if (world.theme === 'night' && i % 2 === 1) continue;
     const x = repeatX(world.distance, 0.1, 140, i);
     const y = 60 + (i % 2) * 40;
-    fillCircle(ctx, { x, y, radius: 16 }, COLORS.cloud);
-    fillCircle(ctx, { x: x + 18, y: y - 6, radius: 20 }, COLORS.cloud);
-    fillCircle(ctx, { x: x + 38, y, radius: 15 }, COLORS.cloud);
+    fillCircle(ctx, { x, y, radius: 16 }, palette.cloud);
+    fillCircle(ctx, { x: x + 18, y: y - 6, radius: 20 }, palette.cloud);
+    fillCircle(ctx, { x: x + 38, y, radius: 15 }, palette.cloud);
   }
   // 먼 언덕, 가까운 언덕
   for (let i = 0; i < 4; i++) {
-    fillCircle(ctx, { x: repeatX(world.distance, 0.25, 160, i), y: GROUND_Y + 30, radius: 90 }, COLORS.hillFar);
+    fillCircle(ctx, { x: repeatX(world.distance, 0.25, 160, i), y: GROUND_Y + 30, radius: 90 }, palette.hillFar);
   }
   for (let i = 0; i < 5; i++) {
-    fillCircle(ctx, { x: repeatX(world.distance, 0.5, 110, i) + 40, y: GROUND_Y + 20, radius: 55 }, COLORS.hillNear);
-  }
-}
-
-export function drawGround(ctx: DrawContext, world: RunnerWorld): void {
-  'worklet';
-  fillBox(ctx, { x: 0, y: GROUND_Y, width, height: height - GROUND_Y }, COLORS.dirt);
-  fillBox(ctx, { x: 0, y: GROUND_Y, width, height: 10 }, COLORS.grass);
-  // 땅 줄무늬가 달리는 속도로 흘러 속도감을 준다
-  for (let i = 0; i < 9; i++) {
-    const x = repeatX(world.distance, 1, 48, i);
-    fillBox(ctx, { x, y: GROUND_Y + 26, width: 22, height: 6 }, COLORS.dirtStripe);
-    fillBox(ctx, { x: x + 24, y: GROUND_Y + 50, width: 14, height: 6 }, COLORS.dirtStripe);
+    fillCircle(ctx, { x: repeatX(world.distance, 0.5, 110, i) + 40, y: GROUND_Y + 20, radius: 55 }, palette.hillNear);
   }
 }
 
@@ -64,7 +54,8 @@ export function drawFinish(ctx: DrawContext, world: RunnerWorld): void {
   'worklet';
   const x = courseToScreenX(world, world.courseLength);
   if (x < -60 || x > width + 10) return;
-  const poleTop = GROUND_Y - 150;
+  const ground = groundTopAt(world.ground, world.courseLength) ?? GROUND_Y;
+  const poleTop = ground - 150;
   fillBox(ctx, { x, y: poleTop, width: 6, height: 150 }, COLORS.pole);
   const cell = 10;
   for (let row = 0; row < 4; row++) {
@@ -79,6 +70,12 @@ export function drawFinish(ctx: DrawContext, world: RunnerWorld): void {
   }
   // 땅 위 결승 줄
   for (let i = 0; i < 2; i++) {
-    fillBox(ctx, { x: x + i * 8, y: GROUND_Y, width: 8, height: 10 }, i % 2 === 0 ? COLORS.flagDark : COLORS.flagLight);
+    fillBox(ctx, { x: x + i * 8, y: ground, width: 8, height: 10 }, i % 2 === 0 ? COLORS.flagDark : COLORS.flagLight);
   }
+}
+
+// 앞쪽 날씨 (눈 덮인 산의 내리는 눈). 사람·장애물 위에 그린다
+export function drawWeather(ctx: DrawContext, world: RunnerWorld): void {
+  'worklet';
+  if (world.theme === 'snow') drawSnowfall(ctx, world);
 }

@@ -16,6 +16,28 @@ module.exports = {
         { at: 0.06, samples: tone({ freq: 800, toFreq: 1500, duration: 0.12, type: 'square', volume: 0.14, release: 0.06 }) },
       ]),
 
+    // 스프링 발판: 위로 휘어 오르는 "뾰옹"
+    spring: () =>
+      tone({ freq: 220, toFreq: 1100, duration: 0.28, type: 'sine', volume: 0.3, release: 0.1 }),
+
+    // 물에 빠짐: 첨벙
+    splash: () =>
+      mix(0.4, [
+        { at: 0, samples: tone({ duration: 0.35, type: 'noise', lowpass: 0.35, volume: 0.4, attack: 0.005, release: 0.25, seed: 21 }) },
+        { at: 0, samples: tone({ freq: 400, toFreq: 120, duration: 0.25, type: 'sine', volume: 0.2, release: 0.15 }) },
+      ]),
+
+    // 동전 줍기: 짧고 밝은 두 음 (자주 나므로 작게)
+    coin: () =>
+      mix(0.12, [
+        { at: 0, samples: tone({ freq: 1320, duration: 0.05, type: 'square', volume: 0.09, release: 0.02 }) },
+        { at: 0.045, samples: tone({ freq: 1760, duration: 0.07, type: 'square', volume: 0.08, release: 0.04 }) },
+      ]),
+
+    // 숙이기: 바닥을 쓸며 미끄러지는 소리
+    slide: () =>
+      tone({ duration: 0.22, type: 'noise', lowpass: 0.25, volume: 0.25, attack: 0.01, release: 0.12, seed: 9 }),
+
     // 장애물에 부딪힘
     hit: () =>
       mix(0.16, [

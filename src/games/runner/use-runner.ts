@@ -1,12 +1,12 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSharedValue } from 'react-native-reanimated';
 
 import { createTouchInput } from '../action/touch-input';
 import { useGameLoop } from '../action/use-game-loop';
 import { usePause } from '../action/use-pause';
 import { getStageResults, recordStageResult, useStageResults } from '../stage-progress';
+import { calculateScoreStars } from '../score-stars';
 import {
-  calculateStars,
   getNextStage,
   getStageNumber,
   getStartStage,
@@ -14,8 +14,10 @@ import {
   type StarCount,
 } from '../stages';
 import { playRunnerFeedback } from './feedback';
+import { createCourse } from './course';
 import { MAX_HEARTS } from './physics';
-import { findRunnerStage, RUNNER_GAME_ID, RUNNER_STAGES } from './stages';
+import { getRunnerBaseScore } from './scoring';
+import { DEV_UNLOCK_ALL_STAGES, findRunnerStage, RUNNER_GAME_ID, RUNNER_STAGES } from './stages';
 import { stepRunner } from './step';
 import { createRunnerWorld, type RunnerEvent, type RunnerPhase } from './world';
 
@@ -26,12 +28,15 @@ type RoundState = {
   number: number;
   phase: RunnerPhase;
   hearts: number;
-  // 클리어했을 때의 부딪힌 횟수와 별
-  result: { hits: number; stars: StarCount } | null;
+  score: number;
+  // 실패 이유 (구덩이·물에 빠짐 / 하트를 다 잃음)
+  failReason: 'pit' | 'water' | 'hearts' | null;
+  // 클리어했을 때의 점수, 주운 동전, 부딪힌 횟수와 별
+  result: { score: number; coins: number; hits: number; stars: StarCount } | null;
 };
 
 function createRoundState(stageId: string, number: number): RoundState {
-  return { stageId, number, phase: 'ready', hearts: MAX_HEARTS, result: null };
+  return { stageId, number, phase: 'ready', hearts: MAX_HEARTS, score: 0, failReason: null, result: null };
 }
 
 // 러너 진행 상태: 스테이지 차례대로 열기, 게임 반복, 사건(점프·부딪힘·클리어·실패) 처리, 일시정지, 다시 하기
@@ -42,6 +47,9 @@ export function useRunner() {
     createRoundState(getStartStage(RUNNER_STAGES, getStageResults(RUNNER_GAME_ID)).id, 0)
   );
   const stage = findRunnerStage(round.stageId);
+  // 만점 기준: 이 코스의 동전을 모두 주웠을 때
+  const course = useMemo(() => createCourse(stage), [stage]);
+  const baseScore = getRunnerBaseScore(course);
   const world = useSharedValue(createRunnerWorld(stage));
   const input = useSharedValue(createTouchInput());
   const { paused, pause, resume } = usePause();
@@ -58,16 +66,21 @@ export function useRunner() {
           resume();
           setRound((current) => ({ ...current, phase: 'running' }));
           break;
+        case 'coin':
+          setRound((current) => ({ ...current, score: event.score }));
+          break;
         case 'hit':
-          setRound((current) => ({ ...current, hearts: event.hearts }));
+          setRound((current) => ({ ...current, hearts: event.hearts, score: event.score }));
           break;
         case 'fail':
-          setRound((current) => ({ ...current, phase: 'failed', hearts: 0 }));
+          setRound((current) => ({ ...current, phase: 'failed', hearts: 0, failReason: event.reason }));
           break;
         case 'clear': {
-          const stars = calculateStars(event.hits, stage.stars);
-          recordStageResult(RUNNER_GAME_ID, { stageId: stage.id, stars, score: event.hits });
-          setRound((current) => ({ ...current, phase: 'cleared', result: { hits: event.hits, stars } }));
+          const stars = calculateScoreStars(event.score, baseScore, stage.stars);
+          // 점수가 높을수록 좋은 기록
+          recordStageResult(RUNNER_GAME_ID, { stageId: stage.id, stars, score: event.score }, true);
+          const result = { score: event.score, coins: event.coins, hits: event.hits, stars };
+          setRound((current) => ({ ...current, phase: 'cleared', score: event.score, result }));
           break;
         }
       }
@@ -85,7 +98,7 @@ export function useRunner() {
   };
 
   const selectStage = (stageId: string) => {
-    if (!isStageUnlocked(RUNNER_STAGES, bestResults, stageId)) return;
+    if (!DEV_UNLOCK_ALL_STAGES && !isStageUnlocked(RUNNER_STAGES, bestResults, stageId)) return;
     startStage(stageId);
   };
 
@@ -100,6 +113,9 @@ export function useRunner() {
     roundNumber: round.number,
     phase: round.phase,
     hearts: round.hearts,
+    score: round.score,
+    totalCoins: course.coins.length,
+    failReason: round.failReason,
     result: round.result,
     paused: effectivePaused,
     pause,

@@ -1,3 +1,4 @@
+import { SCORE_MAX_STARS, SCORE_STARS, type ScoreStars } from '../score-stars';
 import type { StageDefinition } from '../stages';
 import type { BossKind, EnemyKind } from './physics';
 
@@ -36,10 +37,8 @@ export type SkyShooterConfig = {
 };
 
 // 하트 3개는 그대로 두고 3번 맞으면 실패. 별은 맞은 횟수 대신 점수로 매긴다 (scoring.ts)
-// 별 기준: 기본 점수 대비 비율 (2026-12-16 결정: 95% 이상 5개, 85% 4개, 65% 3개, 45% 2개, 클리어 1개)
-export type ScoreStars = { five: number; four: number; three: number; two: number };
-const SCORE_STARS: ScoreStars = { five: 0.95, four: 0.85, three: 0.65, two: 0.45 };
-export const SKY_SHOOTER_MAX_STARS = 5;
+// 별 기준: 기본 점수 대비 비율 (공통 규칙은 ../score-stars.ts)
+export const SKY_SHOOTER_MAX_STARS = SCORE_MAX_STARS;
 
 // 개발 확인용: true로 바꾸면 개발 중(Expo Go)에만 모든 스테이지가 열린다 (__DEV__는 출시 빌드에서 false).
 // 평소에는 false로 둔다 (15-1 확인 끝, 2026-12-17)

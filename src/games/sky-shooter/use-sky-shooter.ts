@@ -15,7 +15,8 @@ import {
 import { playSkyShooterFeedback } from './feedback';
 import { MAX_HEARTS } from './physics';
 import { consumeRetry, getRetriesLeft, refillRetries, useRetriesLeft } from './retries';
-import { calculateScoreStars, getBaseScore } from './scoring';
+import { calculateScoreStars } from '../score-stars';
+import { getBaseScore } from './scoring';
 import { DEV_UNLOCK_ALL_STAGES, findSkyShooterStage, SKY_SHOOTER_GAME_ID, SKY_SHOOTER_STAGES } from './stages';
 import { stepSkyShooter } from './step';
 import { createSkyShooterWorld, type SkyShooterEvent, type SkyShooterPhase } from './world';

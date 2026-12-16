@@ -1,8 +1,9 @@
 import { fillBox, fillCircle, type DrawContext } from '../action/drawing';
-import { GROUND_Y, PLAYER_SIZE, PLAYER_X } from './physics';
+import { PLAYER_SIZE, PLAYER_X, SLIDE_HEIGHT } from './physics';
+import { isSliding } from './player';
 import type { RunnerWorld } from './world';
 
-// 달리는 사람 그리기 (도형): 몸, 머리, 눈, 팔다리. 달리는 동안 팔다리가 번갈아 움직인다.
+// 달리는 사람 그리기 (도형): 몸, 머리, 눈, 팔다리. 달리는 동안 팔다리가 번갈아 움직이고, 숙이면 눕듯이 미끄러진다.
 
 const COLORS = {
   body: '#3c87f7',
@@ -16,15 +17,34 @@ const COLORS = {
 // 다리가 한 번 오가는 데 달리는 거리
 const STRIDE = 34;
 
+// 숙인 자세: 몸을 앞으로 눕혀 미끄러진다 (머리가 앞, 다리가 뒤로 뻗음)
+function drawSlide(ctx: DrawContext, world: RunnerWorld): void {
+  'worklet';
+  const feetY = world.player.y;
+  const top = feetY - SLIDE_HEIGHT;
+  const left = PLAYER_X;
+  fillBox(ctx, { x: left - 6, y: feetY - 8, width: 16, height: 6 }, COLORS.bodyDark, 2);
+  fillBox(ctx, { x: left - 10, y: feetY - 7, width: 6, height: 6 }, COLORS.shoe, 2);
+  fillBox(ctx, { x: left + 4, y: top + 6, width: PLAYER_SIZE.width - 6, height: 14 }, COLORS.body, 5);
+  fillCircle(ctx, { x: left + PLAYER_SIZE.width + 1, y: top + 9, radius: 9 }, COLORS.skin);
+  fillCircle(ctx, { x: left + PLAYER_SIZE.width + 5, y: top + 8, radius: 2 }, COLORS.eye);
+  // 미끄러지며 튀는 먼지
+  if (Math.floor(world.time * 20) % 2 === 0) fillCircle(ctx, { x: left - 14, y: feetY - 3, radius: 3 }, '#c49a6c');
+}
+
 export function drawRunner(ctx: DrawContext, world: RunnerWorld): void {
   'worklet';
   // 부딪힌 뒤 무적 동안 깜빡인다
   if (world.invincible > 0 && Math.floor(world.invincible * 12) % 2 === 0) return;
+  if (isSliding(world) && world.phase !== 'failed') {
+    drawSlide(ctx, world);
+    return;
+  }
 
   const failed = world.phase === 'failed';
   const bodyColor = failed ? COLORS.failed : COLORS.body;
   const feetY = world.player.y;
-  const onGround = feetY >= GROUND_Y - 0.5;
+  const onGround = world.player.grounded;
   const running = onGround && (world.phase === 'running' || world.phase === 'cleared');
   // 준비 중에는 숨쉬듯 살짝 위아래로
   const bob = world.phase === 'ready' ? Math.sin(world.time * 4) * 1.5 : 0;

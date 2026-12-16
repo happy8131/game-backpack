@@ -18,6 +18,18 @@ export function playRunnerFeedback(event: RunnerEvent): void {
       runnerSounds.play('doubleJump');
       vibrate('light');
       break;
+    case 'slide':
+      runnerSounds.play('slide');
+      vibrate('selection');
+      break;
+    case 'spring':
+      runnerSounds.play('spring');
+      vibrate('light');
+      break;
+    case 'coin':
+      // 자주 나므로 진동 없이 소리만
+      runnerSounds.play('coin');
+      break;
     case 'hit':
       runnerSounds.play('hit');
       vibrate('heavy');
@@ -27,7 +39,7 @@ export function playRunnerFeedback(event: RunnerEvent): void {
       vibrate('success');
       break;
     case 'fail':
-      runnerSounds.play('hit');
+      runnerSounds.play(event.reason === 'water' ? 'splash' : 'hit');
       commonSounds.play('fail');
       vibrate('error');
       break;

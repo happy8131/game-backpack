@@ -1,9 +1,8 @@
-import type { StarCount } from '../stages';
 import type { BossKind, EnemyKind } from './physics';
 import { CARRIER_TURRET_BONUS, CARRIER_TURRET_COUNT, CARRIER_TURRET_HP } from './bosses/carrier';
 import { SPLITTER_HALF_BONUS, SPLITTER_HALF_COUNT } from './bosses/splitter';
 import { ENEMY_KINDS, SHIELD_HP } from './physics';
-import type { ScoreStars, SkyShooterStage } from './stages';
+import type { SkyShooterStage } from './stages';
 import { createMinionSpawns, createSpawns } from './waves';
 
 // 점수 규칙 (2026-12-16 결정): 적을 잡아야 높은 점수.
@@ -60,14 +59,4 @@ export function getBaseScore(stage: SkyShooterStage): number {
     .reduce((sum, spawn) => sum + enemyValue(spawn.kind), 0);
   const { kind, hp } = stage.config.boss;
   return waves + bossFightElites + hp * HIT_POINTS + bossBonus(kind) + bossPartsValue(kind);
-}
-
-// 기본 점수 대비 비율로 별 1~5개
-export function calculateScoreStars(score: number, baseScore: number, stars: ScoreStars): StarCount {
-  const ratio = baseScore > 0 ? score / baseScore : 0;
-  if (ratio >= stars.five) return 5;
-  if (ratio >= stars.four) return 4;
-  if (ratio >= stars.three) return 3;
-  if (ratio >= stars.two) return 2;
-  return 1;
 }

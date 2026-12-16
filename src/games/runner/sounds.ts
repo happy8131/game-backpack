@@ -8,6 +8,10 @@ export const runnerSounds = createSoundSet({
   jump: require('@/assets/sounds/games/runner/jump.wav'),
   doubleJump: require('@/assets/sounds/games/runner/doubleJump.wav'),
   hit: require('@/assets/sounds/games/runner/hit.wav'),
+  coin: require('@/assets/sounds/games/runner/coin.wav'),
+  slide: require('@/assets/sounds/games/runner/slide.wav'),
+  spring: require('@/assets/sounds/games/runner/spring.wav'),
+  splash: require('@/assets/sounds/games/runner/splash.wav'),
 });
 
 export const RUNNER_MUSIC: AudioSource = require('@/assets/sounds/games/runner/bgm.wav');
