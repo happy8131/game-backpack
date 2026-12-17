@@ -177,3 +177,5 @@
 - 16번 완료: 따로 된 스테이지 선택 화면은 사용자가 별로라 해서 지우고 탭 줄 유지. 불 끄기는 무료로, 맛보기는 catalog trialStages(러너 5, 비행기 슈팅 4), 판단은 access.ts canEnterGame·canPlayStage.
 - 게임 화면이 StageSession(stage-session.tsx)으로 등급을 넘기고, 탭(stage-picker)·게임 훅 selectStage·시작 스테이지(stage-start.ts)가 확인. 막히면 구독 안내 창(components/subscribe-guide-modal.tsx, 닫기만, 29번에서 결제 연결).
 - 다음: 17번(기기에 진행 기록 저장).
+- 17번 완료: 스테이지 기록을 기기에 저장(stage-progress-storage.ts, 키 progress.<게임 id>, 손상된 값은 버림), 비행기 슈팅 다시하기 횟수도 저장(skyShooter.retriesLeft). 저장소는 7번의 src/storage(expo-sqlite kv-store) 그대로.
+- PC에서 저장 → 새로 실행 → 읽기, 게임 오버 초기화, 손상 데이터 무시를 확인. 아이폰에서 껐다 켜도 남는 것 확인. 다음: 18번(아이폰 전체 확인).
