@@ -1,6 +1,7 @@
 import type { AudioSource } from 'expo-audio';
 import type { ReactElement } from 'react';
 
+import { BUBBLE_OTTER_MUSIC, BubbleOtterGame } from './bubble-otter';
 import { LightsOffGame } from './lights-off';
 import { MemoryMatchGame } from './memory-match';
 import { RUNNER_MUSIC, RunnerGame } from './runner';
@@ -21,6 +22,7 @@ const GAME_MODULES: Record<string, GameModule> = {
   'lights-off': { render: () => <LightsOffGame />, music: null },
   runner: { render: () => <RunnerGame />, music: RUNNER_MUSIC },
   'sky-shooter': { render: () => <SkyShooterGame />, music: SKY_SHOOTER_MUSIC },
+  'bubble-otter': { render: () => <BubbleOtterGame />, music: BUBBLE_OTTER_MUSIC },
 };
 
 // 게임 화면을 그린다. 등록되지 않은 게임이면 null.

@@ -180,3 +180,14 @@
 - 17번 완료: 스테이지 기록을 기기에 저장(stage-progress-storage.ts, 키 progress.<게임 id>, 손상된 값은 버림), 비행기 슈팅 다시하기 횟수도 저장(skyShooter.retriesLeft). 저장소는 7번의 src/storage(expo-sqlite kv-store) 그대로.
 - PC에서 저장 → 새로 실행 → 읽기, 게임 오버 초기화, 손상 데이터 무시를 확인. 아이폰에서 껐다 켜도 남는 것 확인. 다음: 18번(아이폰 전체 확인).
 - 18번 완료: 아이폰 Expo Go에서 다섯 게임, 소리·진동, 맛보기 잠금(러너 5·비행기 슈팅 4), 기록 저장, 12개 언어를 확인 목록대로 확인. 다음: 18-1 방울 게임 기획(스테이지 수·무료 스테이지 수 질문 필요).
+- 18-1 완료: 버블 해달(가칭) 기획을 SPEC에 정리(해달, 버튼 4개, 20스테이지·5마다 보스, 1~5 무료). 18-2를 a~e 다섯 단계로 나눔. 다음: 18-2a.
+- 18-2a(진행 중): 버블 해달 바탕. bubble-otter/ 폴더(physics·levels·tiles·world·otter·step·draw-*·control-pad·use-bubble-otter), 공통 버튼 action/ui/hold-button.tsx(버튼마다 제스처라 동시 누르기 가능), TouchInput에 left·right·jumpPresses·shootPresses 추가. 아이폰 확인함.
+- 18-2b 완료: 방울 bubbles.ts(쏘기 4칸 날아가다 떠오름, 7초 뒤 저절로 터짐, 최대 8개, 간격 0.28초)·bubble-touch.ts(위에서 밟으면 튀어 오름, 몸에 닿으면 터짐, 쏜 뒤 0.35초는 안 터짐)·draw-bubbles.ts. 아이폰 확인함.
+- 18-2c 완료: 꽃게·해파리(enemies.ts), 가두기·잡기·연쇄·빠져나오기(capture.ts), 간식(treats.ts), 맞기(damage.ts), 클리어(round.ts), 몸 물리 공통(body.ts), 점수(scoring.ts: 가두기10·잡기100/150·간식50/80·연쇄·맞음-50), 확인용 1스테이지(stages.ts). 아이폰 확인함.
+- 18-2d 완료: 해변 1~5(levels.ts 판 5개, stages.ts), 대왕 소라게 보스(boss.ts·spikes.ts·boss-combat.ts·draw-boss.ts: 체력 10, 공격 전 0.5초 떨며 예고, 가시는 떨어질 때만 아픔, 해달이 바닥에 있을 때만 덮치기, 절반 아래 빨라지고 꽃게 소환), 물살 경고 45초(round.ts·hurry-banner.tsx), 소리(scripts/sounds/games/bubble-otter.js·sounds.ts·feedback.ts). 아이폰 확인함.
+- 버블 해달 좌우 이동을 ◀▶ 버튼에서 좌우 조이스틱으로 바꿈(action/ui/joystick.tsx 공통: 손가락 댄 자리가 가운데, 10px 넘게 밀면 그 방향, 떼면 멈춤). 문구 bubbleOtter.left/right → bubbleOtter.move.
+- 18-2e 완료: 6~20스테이지(levels.ts 판 15개 추가, stages.ts), 구간 배경·블록 색(themes.ts, draw-background.ts, draw-tiles.ts), 새 적 3종(enemy-swimmers.ts, draw-swimmers.ts: 복어·돌진 물고기·갈매기, 꽃게는 enemy-crab.ts로 분리), 보스 4종을 bosses/ 폴더로 나눔(hermit·octopus·manta·whale + draw-*), 보스 공격(spikes.ts: 가시·먹물·물방울). 아이폰 확인함.
+- 버블 해달 개발용 스테이지 잠금 해제는 확인 뒤 다시 끔(stages.ts DEV_UNLOCK_ALL_STAGES). 다음: 18-3(레이싱 기획).
+- 복어가 안 잡힘: 발판 사이 높이를 헤엄쳐 방울이 닿지 않았음. 복어·돌진 물고기는 발판에서 쏜 방울 높이(발 위 13)를 헤엄치게 하고(enemies.ts spawnY, tiles.ts nearestShotLane), 빠져나오거나 부하로 나와도 가까운 방울 높이로 옮겨 감. 출렁임 12→6.
+- 아이템 추가(사용자 결정): 물대포(items.ts·water-cannon.ts·draw-items.ts, 연쇄 2마리 이상이면 떨어짐, 5발, 적 바로 잡기, 보스 2), 하트(하트 3개 미만일 때 잡으면 20%, 한 판 하나). 쏘기 버튼이 물대포 동안 💦, 점수 줄에 남은 발 수. 효과음 powerUp·jet·heal.
+- 물대포 떨어지는 조건: 연쇄 2마리 → 잡을 때마다 15% (연쇄 2마리 이상은 그대로 꼭). 한 판 하나.

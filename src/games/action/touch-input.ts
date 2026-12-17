@@ -12,16 +12,35 @@ export type TouchInput = {
   // 마지막 손가락 위치
   x: number;
   y: number;
+  // 화면 버튼 (버블 해달 등 버튼으로 조작하는 게임, action/ui/hold-button.tsx)
+  // ← → 는 누르고 있는 동안 true, 점프·쏘기는 누른 횟수 (게임 반복이 읽어 가면 0으로 돌린다)
+  left: boolean;
+  right: boolean;
+  jumpPresses: number;
+  shootPresses: number;
 };
 
 export function createTouchInput(): TouchInput {
-  return { presses: 0, dragX: 0, dragY: 0, holding: false, x: 0, y: 0 };
+  return {
+    presses: 0,
+    dragX: 0,
+    dragY: 0,
+    holding: false,
+    x: 0,
+    y: 0,
+    left: false,
+    right: false,
+    jumpPresses: 0,
+    shootPresses: 0,
+  };
 }
 
-// 한 프레임 동안 쌓인 누름 횟수와 이동량을 비운다 (닿아 있는지, 위치는 그대로)
+// 한 프레임 동안 쌓인 누름 횟수와 이동량을 비운다 (닿아 있는지, 위치, ← → 누르고 있음은 그대로)
 export function clearTouchFrame(input: TouchInput): void {
   'worklet';
   input.presses = 0;
+  input.jumpPresses = 0;
+  input.shootPresses = 0;
   input.dragX = 0;
   input.dragY = 0;
 }
