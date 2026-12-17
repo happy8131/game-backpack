@@ -69,6 +69,12 @@ export const ko: Messages = {
   'memoryMatch.timeUpHint': '시간 안에 모든 짝을 맞춰 보세요.',
   'stages.retry': '다시 도전',
   'stages.stageLocked': '스테이지 {number}, 잠김. 앞 스테이지를 먼저 깨세요.',
+  'stages.tierLocked': '스테이지 {number}, {tier} 구독에서 열려요',
+  'gameCard.trial': '맛보기',
+  'gameCard.trialLabel': '{title}, {count}스테이지까지 무료',
+  'subscribe.title': '모든 스테이지를 즐겨 보세요',
+  'subscribe.body': '무료로는 {count}스테이지까지 할 수 있어요. {tier} 구독에서 모든 스테이지가 열려요.',
+  'subscribe.close': '닫기',
 
   'lightsOff.stageOption': '스테이지 {number}, {size}×{size}, 최고 별 {stars}개',
   'lightsOff.moves': '누른 횟수 {count}',

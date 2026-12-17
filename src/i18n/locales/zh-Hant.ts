@@ -69,6 +69,12 @@ export const zhHant: Messages = {
   'memoryMatch.timeUpHint': '請在時間內配對所有卡片。',
   'stages.retry': '再挑戰一次',
   'stages.stageLocked': '第 {number} 關，已鎖定。請先通過前一關。',
+  'stages.tierLocked': '第 {number} 關，{tier}方案解鎖',
+  'gameCard.trial': '試玩',
+  'gameCard.trialLabel': '{title}，免費玩到第 {count} 關',
+  'subscribe.title': '暢玩所有關卡',
+  'subscribe.body': '免費可玩到第 {count} 關。訂閱{tier}即可開啟所有關卡。',
+  'subscribe.close': '關閉',
 
   'lightsOff.stageOption': '第 {number} 關，{size}×{size}，最佳 {stars} 顆星',
   'lightsOff.moves': '已按 {count} 次',

@@ -5,10 +5,11 @@ import { createTouchInput } from '../action/touch-input';
 import { useGameLoop } from '../action/use-game-loop';
 import { usePause } from '../action/use-pause';
 import { getStageResults, recordStageResult, resetStageResults, useStageResults } from '../stage-progress';
+import { useStageSession } from '../stage-session';
+import { getSessionStartStage } from '../stage-start';
 import {
   getNextStage,
   getStageNumber,
-  getStartStage,
   isStageUnlocked,
   type StarCount,
 } from '../stages';
@@ -61,9 +62,10 @@ function createRoundState(stageId: string, number: number): RoundState {
 export function useSkyShooter() {
   const bestResults = useStageResults(SKY_SHOOTER_GAME_ID);
   const retriesLeft = useRetriesLeft();
+  const session = useStageSession();
   // 처음 열면 아직 못 깬 첫 스테이지부터
   const [round, setRound] = useState<RoundState>(() =>
-    createRoundState(getStartStage(SKY_SHOOTER_STAGES, getStageResults(SKY_SHOOTER_GAME_ID)).id, 0)
+    createRoundState(getSessionStartStage(SKY_SHOOTER_STAGES, getStageResults(SKY_SHOOTER_GAME_ID), session).id, 0)
   );
   const stage = findSkyShooterStage(round.stageId);
   const baseScore = useMemo(() => getBaseScore(stage), [stage]);
@@ -134,6 +136,11 @@ export function useSkyShooter() {
   };
 
   const selectStage = (stageId: string) => {
+    // 등급이 모자란 스테이지(무료 맛보기 밖)는 구독 안내를 띄운다
+    if (!session.canPlayStage(SKY_SHOOTER_STAGES.findIndex((stage) => stage.id === stageId))) {
+      session.showSubscribeGuide();
+      return;
+    }
     if (!DEV_UNLOCK_ALL_STAGES && !isStageUnlocked(SKY_SHOOTER_STAGES, bestResults, stageId)) return;
     startStage(stageId);
   };

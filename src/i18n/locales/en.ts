@@ -68,6 +68,12 @@ export const en = {
   'memoryMatch.timeUpHint': 'Match all pairs before time runs out.',
   'stages.retry': 'Try again',
   'stages.stageLocked': 'Stage {number}, locked. Clear the previous stage first.',
+  'stages.tierLocked': 'Stage {number}, unlocks with {tier}',
+  'gameCard.trial': 'Try',
+  'gameCard.trialLabel': '{title}, free up to stage {count}',
+  'subscribe.title': 'Enjoy every stage',
+  'subscribe.body': 'Free players can play up to stage {count}. Every stage opens with {tier}.',
+  'subscribe.close': 'Close',
 
   'lightsOff.stageOption': 'Stage {number}, {size} by {size}, best {stars} of 3 stars',
   'lightsOff.moves': 'Moves: {count}',

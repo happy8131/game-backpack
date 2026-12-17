@@ -69,6 +69,12 @@ export const pt: Messages = {
   'memoryMatch.timeUpHint': 'Encontre todos os pares antes que o tempo acabe.',
   'stages.retry': 'Tentar de novo',
   'stages.stageLocked': 'Fase {number}, bloqueada. Conclua a fase anterior primeiro.',
+  'stages.tierLocked': 'Fase {number}, libera com {tier}',
+  'gameCard.trial': 'Teste',
+  'gameCard.trialLabel': '{title}, grátis até a fase {count}',
+  'subscribe.title': 'Aproveite todas as fases',
+  'subscribe.body': 'Grátis, você pode jogar até a fase {count}. Todas as fases abrem com {tier}.',
+  'subscribe.close': 'Fechar',
 
   'lightsOff.stageOption': 'Fase {number}, {size} por {size}, recorde {stars} de 3 estrelas',
   'lightsOff.moves': 'Jogadas: {count}',

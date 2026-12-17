@@ -69,6 +69,12 @@ export const th: Messages = {
   'memoryMatch.timeUpHint': 'จับคู่ให้ครบก่อนหมดเวลา',
   'stages.retry': 'ลองอีกครั้ง',
   'stages.stageLocked': 'ด่าน {number} ถูกล็อก ผ่านด่านก่อนหน้าก่อน',
+  'stages.tierLocked': 'ด่าน {number}, ปลดล็อกด้วย {tier}',
+  'gameCard.trial': 'ทดลอง',
+  'gameCard.trialLabel': '{title}, เล่นฟรีถึงด่าน {count}',
+  'subscribe.title': 'สนุกกับทุกด่าน',
+  'subscribe.body': 'ผู้เล่นฟรีเล่นได้ถึงด่าน {count} สมัคร {tier} เพื่อเปิดทุกด่าน',
+  'subscribe.close': 'ปิด',
 
   'lightsOff.stageOption': 'ด่าน {number}, {size} x {size}, ดีที่สุด {stars} จาก 3 ดาว',
   'lightsOff.moves': 'จำนวนแตะ: {count}',

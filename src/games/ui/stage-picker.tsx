@@ -6,6 +6,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
 
 import type { StageResults } from '../stage-progress';
+import { useStageSession } from '../stage-session';
 import { DEFAULT_MAX_STARS, getStarTotals, isStageUnlocked, type StageDefinition, type StarCount } from '../stages';
 import { StageStars } from './stage-stars';
 import { StarTotal } from './star-total';
@@ -31,7 +32,8 @@ type StagePickerProps<TConfig> = {
 
 // 스테이지 탭 줄 (스테이지 게임 공통): 왼쪽에 모은 별 합계(고정), 오른쪽에 가로로 밀리는 스테이지 탭.
 // 탭마다 최고 별을 보여 주고, 깬 스테이지와 바로 다음 스테이지만 누를 수 있다 (나머지는 🔒).
-// (스테이지 선택 화면은 16번 작업)
+// 구독 등급이 모자란 스테이지(무료 맛보기 밖)는 "🔒 베이직"으로 보이고, 누르면 구독 안내를 띄운다.
+// (따로 된 스테이지 선택 화면은 16번에서 써 보고 탭 줄로 되돌림)
 export function StagePicker<TConfig>({
   stages,
   stageId,
@@ -44,6 +46,7 @@ export function StagePicker<TConfig>({
 }: StagePickerProps<TConfig>) {
   const theme = useTheme();
   const { t } = useI18n();
+  const session = useStageSession();
   const totals = getStarTotals(stages, bestResults, maxStars);
   return (
     <View style={styles.row}>
@@ -58,19 +61,25 @@ export function StagePicker<TConfig>({
         contentContainerStyle={styles.list}>
         {stages.map((stage, index) => {
           const selected = stage.id === stageId;
-          const unlocked = unlockAll || isStageUnlocked(stages, bestResults, stage.id);
+          const tierLocked = !session.canPlayStage(index);
+          const unlocked = !tierLocked && (unlockAll || isStageUnlocked(stages, bestResults, stage.id));
           const stars = bestResults.get(stage.id)?.stars ?? 0;
           const number = index + 1;
           const label = getLabel(stage, number);
           return (
             <Pressable
               key={stage.id}
-              onPress={() => onSelect(stage.id)}
-              disabled={!unlocked}
+              onPress={() => (tierLocked ? session.showSubscribeGuide() : onSelect(stage.id))}
+              // 앞 스테이지 잠금은 누를 수 없다. 등급 잠금은 눌러서 구독 안내를 본다
+              disabled={!unlocked && !tierLocked}
               accessibilityRole="button"
               accessibilityState={{ selected, disabled: !unlocked }}
               accessibilityLabel={
-                unlocked ? getAccessibilityLabel(stage, number, stars) : t('stages.stageLocked', { number })
+                tierLocked
+                  ? t('stages.tierLocked', { number, tier: session.lockedTierLabel })
+                  : unlocked
+                    ? getAccessibilityLabel(stage, number, stars)
+                    : t('stages.stageLocked', { number })
               }
               style={[
                 styles.chip,
@@ -80,6 +89,11 @@ export function StagePicker<TConfig>({
               <ThemedText type="smallBold" themeColor={selected ? 'text' : 'textSecondary'}>
                 {unlocked ? label : `🔒 ${label}`}
               </ThemedText>
+              {tierLocked && (
+                <ThemedText type="small" themeColor="textSecondary" style={styles.tierText}>
+                  {session.lockedTierLabel}
+                </ThemedText>
+              )}
               {unlocked && <StageStars stars={stars} max={maxStars} />}
             </Pressable>
           );
@@ -113,5 +127,9 @@ const styles = StyleSheet.create({
   },
   lockedChip: {
     opacity: 0.5,
+  },
+  tierText: {
+    fontSize: 10,
+    lineHeight: 13,
   },
 });

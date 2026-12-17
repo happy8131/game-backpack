@@ -1,11 +1,12 @@
 import { useState } from 'react';
 
 import { getStageResults, recordStageResult, useStageResults } from '../stage-progress';
+import { useStageSession } from '../stage-session';
+import { getSessionStartStage } from '../stage-start';
 import {
   calculateStars,
   getNextStage,
   getStageNumber,
-  getStartStage,
   isStageUnlocked,
   type StarCount,
 } from '../stages';
@@ -29,9 +30,10 @@ function createRound(stageId: string, number: number): Round {
 export function useLightsOff() {
   // 스테이지별 최고 기록 (기록이 있으면 클리어한 스테이지)
   const bestResults = useStageResults(LIGHTS_OFF_GAME_ID);
+  const session = useStageSession();
   // 처음 열면 아직 못 깬 첫 스테이지부터
   const [round, setRound] = useState<Round>(() =>
-    createRound(getStartStage(LIGHTS_OFF_STAGES, getStageResults(LIGHTS_OFF_GAME_ID)).id, 0)
+    createRound(getSessionStartStage(LIGHTS_OFF_STAGES, getStageResults(LIGHTS_OFF_GAME_ID), session).id, 0)
   );
   const { board } = round;
   const stage = findStage(round.stageId);
@@ -54,6 +56,11 @@ export function useLightsOff() {
   };
 
   const selectStage = (stageId: string) => {
+    // 등급이 모자란 스테이지(무료 맛보기 밖)는 구독 안내를 띄운다
+    if (!session.canPlayStage(LIGHTS_OFF_STAGES.findIndex((stage) => stage.id === stageId))) {
+      session.showSubscribeGuide();
+      return;
+    }
     if (!isStageUnlocked(LIGHTS_OFF_STAGES, bestResults, stageId)) return;
     setRound((current) => createRound(stageId, current.number + 1));
   };

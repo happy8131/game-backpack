@@ -1,7 +1,8 @@
 import type { GameInfo } from './types';
 
 // 앱에 들어 있는 게임 목록 (런처 표시 순서)
-// 등급은 SPEC.md 1차 요금 구조 기준: 출시 게임 5개 중 무료 2개(틱택토, 짝 맞추기), 나머지 3개는 베이직.
+// 등급은 SPEC.md 1차 요금 구조 기준: 출시 게임 5개 중 무료 3개(틱택토, 짝 맞추기, 불 끄기), 나머지 2개는 베이직.
+// 베이직 게임도 무료 사용자가 앞 스테이지는 할 수 있다(trialStages: 러너 5, 비행기 슈팅 4).
 // RPG는 출시 후 프리미엄으로 추가할 게임이라 지금은 숨긴다(hidden).
 // id는 진행 기록 저장에도 쓰이므로 정한 뒤에는 바꾸지 않는다.
 export const GAME_CATALOG: GameInfo[] = [
@@ -24,10 +25,11 @@ export const GAME_CATALOG: GameInfo[] = [
     titleKey: 'games.lightsOff.title',
     descriptionKey: 'games.lightsOff.description',
     emoji: '💡',
-    minTier: 'basic',
+    minTier: 'free',
   },
   {
     id: 'runner',
+    trialStages: 5,
     titleKey: 'games.runner.title',
     descriptionKey: 'games.runner.description',
     emoji: '🏃',
@@ -35,6 +37,7 @@ export const GAME_CATALOG: GameInfo[] = [
   },
   {
     id: 'sky-shooter',
+    trialStages: 4,
     titleKey: 'games.skyShooter.title',
     descriptionKey: 'games.skyShooter.description',
     emoji: '✈️',

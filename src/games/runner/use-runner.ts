@@ -5,11 +5,12 @@ import { createTouchInput } from '../action/touch-input';
 import { useGameLoop } from '../action/use-game-loop';
 import { usePause } from '../action/use-pause';
 import { getStageResults, recordStageResult, useStageResults } from '../stage-progress';
+import { useStageSession } from '../stage-session';
+import { getSessionStartStage } from '../stage-start';
 import { calculateScoreStars } from '../score-stars';
 import {
   getNextStage,
   getStageNumber,
-  getStartStage,
   isStageUnlocked,
   type StarCount,
 } from '../stages';
@@ -42,9 +43,10 @@ function createRoundState(stageId: string, number: number): RoundState {
 // 러너 진행 상태: 스테이지 차례대로 열기, 게임 반복, 사건(점프·부딪힘·클리어·실패) 처리, 일시정지, 다시 하기
 export function useRunner() {
   const bestResults = useStageResults(RUNNER_GAME_ID);
+  const session = useStageSession();
   // 처음 열면 아직 못 깬 첫 코스부터
   const [round, setRound] = useState<RoundState>(() =>
-    createRoundState(getStartStage(RUNNER_STAGES, getStageResults(RUNNER_GAME_ID)).id, 0)
+    createRoundState(getSessionStartStage(RUNNER_STAGES, getStageResults(RUNNER_GAME_ID), session).id, 0)
   );
   const stage = findRunnerStage(round.stageId);
   // 만점 기준: 이 코스의 동전을 모두 주웠을 때
@@ -98,6 +100,11 @@ export function useRunner() {
   };
 
   const selectStage = (stageId: string) => {
+    // 등급이 모자란 스테이지(무료 맛보기 밖)는 구독 안내를 띄운다
+    if (!session.canPlayStage(RUNNER_STAGES.findIndex((stage) => stage.id === stageId))) {
+      session.showSubscribeGuide();
+      return;
+    }
     if (!DEV_UNLOCK_ALL_STAGES && !isStageUnlocked(RUNNER_STAGES, bestResults, stageId)) return;
     startStage(stageId);
   };

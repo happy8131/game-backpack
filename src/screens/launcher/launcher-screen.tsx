@@ -9,7 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { TrialBadge } from '@/components/trial-badge';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
-import { canPlayGame } from '@/games/access';
+import { canEnterGame, isTrialOnly } from '@/games/access';
 import { VISIBLE_GAMES } from '@/games/catalog';
 import { useTrialStatus } from '@/hooks/use-trial-status';
 import { useUserTier } from '@/hooks/use-user-tier';
@@ -60,7 +60,8 @@ export function LauncherScreen() {
           renderItem={({ item }) => (
             <GameCard
               game={item}
-              locked={!canPlayGame(userTier, item)}
+              locked={!canEnterGame(userTier, item)}
+              trial={isTrialOnly(userTier, item)}
               requiredTier={item.minTier}
               // 잠긴 게임도 게임 화면으로 보내고, 게임 화면에서 잠금 안내를 보여준다
               onPress={() => router.push({ pathname: '/game/[id]', params: { id: item.id } })}

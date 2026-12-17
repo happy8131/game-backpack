@@ -69,6 +69,12 @@ export const tr: Messages = {
   'memoryMatch.timeUpHint': 'Süre bitmeden tüm eşleri bul.',
   'stages.retry': 'Tekrar dene',
   'stages.stageLocked': 'Bölüm {number}, kilitli. Önce önceki bölümü tamamla.',
+  'stages.tierLocked': 'Bölüm {number}, {tier} ile açılır',
+  'gameCard.trial': 'Dene',
+  'gameCard.trialLabel': '{title}, {count}. bölüme kadar ücretsiz',
+  'subscribe.title': 'Tüm bölümlerin tadını çıkar',
+  'subscribe.body': 'Ücretsiz oyuncular {count}. bölüme kadar oynayabilir. Tüm bölümler {tier} ile açılır.',
+  'subscribe.close': 'Kapat',
 
   'lightsOff.stageOption': 'Bölüm {number}, {size} x {size}, en iyi 3 yıldızdan {stars}',
   'lightsOff.moves': 'Hamle: {count}',

@@ -69,6 +69,12 @@ export const id: Messages = {
   'memoryMatch.timeUpHint': 'Cocokkan semua pasangan sebelum waktu habis.',
   'stages.retry': 'Coba lagi',
   'stages.stageLocked': 'Tahap {number}, terkunci. Selesaikan tahap sebelumnya dulu.',
+  'stages.tierLocked': 'Tahap {number}, terbuka dengan {tier}',
+  'gameCard.trial': 'Coba',
+  'gameCard.trialLabel': '{title}, gratis sampai tahap {count}',
+  'subscribe.title': 'Nikmati semua tahap',
+  'subscribe.body': 'Pemain gratis bisa bermain sampai tahap {count}. Semua tahap terbuka dengan {tier}.',
+  'subscribe.close': 'Tutup',
 
   'lightsOff.stageOption': 'Tahap {number}, {size} x {size}, terbaik {stars} dari 3 bintang',
   'lightsOff.moves': 'Langkah: {count}',

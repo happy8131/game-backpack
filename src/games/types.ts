@@ -20,6 +20,8 @@ export type GameInfo = {
   emoji: string;
   // 이 게임을 열 수 있는 최소 구독 등급
   minTier: Tier;
+  // 등급이 모자라도 앞에서부터 이만큼의 스테이지는 맛보기로 할 수 있다 (러너 5, 비행기 슈팅 4)
+  trialStages?: number;
   // true면 아직 공개하지 않은 게임: 런처에 보이지 않고 주소로 들어와도 열리지 않는다
   hidden?: boolean;
 };

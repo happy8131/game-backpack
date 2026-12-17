@@ -69,6 +69,12 @@ export const fr: Messages = {
   'memoryMatch.timeUpHint': 'Trouvez toutes les paires avant la fin du temps.',
   'stages.retry': 'Réessayer',
   'stages.stageLocked': "Niveau {number}, verrouillé. Terminez d'abord le niveau précédent.",
+  'stages.tierLocked': 'Niveau {number}, débloqué avec {tier}',
+  'gameCard.trial': 'Essai',
+  'gameCard.trialLabel': "{title}, gratuit jusqu'au niveau {count}",
+  'subscribe.title': 'Profitez de tous les niveaux',
+  'subscribe.body': "En gratuit, vous pouvez jouer jusqu'au niveau {count}. Tous les niveaux s'ouvrent avec {tier}.",
+  'subscribe.close': 'Fermer',
 
   'lightsOff.stageOption': 'Niveau {number}, {size} sur {size}, meilleur score {stars} étoiles sur 3',
   'lightsOff.moves': 'Coups : {count}',

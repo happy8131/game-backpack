@@ -69,6 +69,12 @@ export const ja: Messages = {
   'memoryMatch.timeUpHint': '時間内にすべてのペアをそろえよう。',
   'stages.retry': 'もう一度挑戦',
   'stages.stageLocked': 'ステージ {number}、ロック中。前のステージをクリアしてください。',
+  'stages.tierLocked': 'ステージ {number}、{tier}で解放',
+  'gameCard.trial': 'おためし',
+  'gameCard.trialLabel': '{title}、ステージ{count}まで無料',
+  'subscribe.title': 'すべてのステージを楽しもう',
+  'subscribe.body': '無料ではステージ{count}まで遊べます。{tier}ですべてのステージが開きます。',
+  'subscribe.close': '閉じる',
 
   'lightsOff.stageOption': 'ステージ {number}、{size}×{size}、最高 星{stars}つ',
   'lightsOff.moves': '{count}手',

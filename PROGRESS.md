@@ -174,3 +174,6 @@
 - 러너 구간 하나 짧게: 구름 최대 3~4개, 흙기둥 최대 4개(구간 3~7초, 전엔 최대 10초). 늘어난 땅 시간은 장애물·하늘 과일로 채워짐. 난이도 보정으로 타이밍 여유 16코스 70%→60%(jumpWindow).
 - 러너 사탕만 먹어도 고득점 문제: 사탕 간격은 그대로, 장애물을 늘림(쉬는 시간 -30%, 조합 확률 +0.15, 계단·비탈 확률 -40%). 과일 무시 봇 60~91%(대부분 별 3개).
 - 러너 개편(14-1) 마무리: SPEC·TASKS 갱신, 개발용 코스 잠금 해제 끔(DEV_UNLOCK_ALL_STAGES). 다음은 16번(스테이지 선택 화면과 무료 1스테이지 맛보기).
+- 16번 완료: 따로 된 스테이지 선택 화면은 사용자가 별로라 해서 지우고 탭 줄 유지. 불 끄기는 무료로, 맛보기는 catalog trialStages(러너 5, 비행기 슈팅 4), 판단은 access.ts canEnterGame·canPlayStage.
+- 게임 화면이 StageSession(stage-session.tsx)으로 등급을 넘기고, 탭(stage-picker)·게임 훅 selectStage·시작 스테이지(stage-start.ts)가 확인. 막히면 구독 안내 창(components/subscribe-guide-modal.tsx, 닫기만, 29번에서 결제 연결).
+- 다음: 17번(기기에 진행 기록 저장).

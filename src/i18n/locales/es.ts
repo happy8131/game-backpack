@@ -69,6 +69,12 @@ export const es: Messages = {
   'memoryMatch.timeUpHint': 'Encuentra todas las parejas antes de que se acabe el tiempo.',
   'stages.retry': 'Reintentar',
   'stages.stageLocked': 'Nivel {number}, bloqueado. Supera primero el nivel anterior.',
+  'stages.tierLocked': 'Nivel {number}, se desbloquea con {tier}',
+  'gameCard.trial': 'Prueba',
+  'gameCard.trialLabel': '{title}, gratis hasta el nivel {count}',
+  'subscribe.title': 'Disfruta de todos los niveles',
+  'subscribe.body': 'Gratis puedes jugar hasta el nivel {count}. Todos los niveles se abren con {tier}.',
+  'subscribe.close': 'Cerrar',
 
   'lightsOff.stageOption': 'Nivel {number}, {size} por {size}, récord {stars} de 3 estrellas',
   'lightsOff.moves': 'Movimientos: {count}',

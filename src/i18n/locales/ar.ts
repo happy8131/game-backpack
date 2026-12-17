@@ -69,6 +69,12 @@ export const ar: Messages = {
   'memoryMatch.timeUpHint': 'طابق كل الأزواج قبل انتهاء الوقت.',
   'stages.retry': 'حاول مجددًا',
   'stages.stageLocked': 'المرحلة {number}، مقفلة. أكمل المرحلة السابقة أولًا.',
+  'stages.tierLocked': 'المرحلة {number}، تُفتح مع {tier}',
+  'gameCard.trial': 'تجربة',
+  'gameCard.trialLabel': '{title}، مجانًا حتى المرحلة {count}',
+  'subscribe.title': 'استمتع بكل المراحل',
+  'subscribe.body': 'يمكن للمستخدم المجاني اللعب حتى المرحلة {count}. تُفتح كل المراحل مع {tier}.',
+  'subscribe.close': 'إغلاق',
 
   'lightsOff.stageOption': 'المرحلة {number}، {size} × {size}، الأفضل {stars} من 3 نجوم',
   'lightsOff.moves': 'الحركات: {count}',

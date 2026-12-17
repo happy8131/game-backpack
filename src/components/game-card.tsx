@@ -9,16 +9,23 @@ import { useI18n } from '@/i18n';
 type GameCardProps = {
   game: GameInfo;
   locked: boolean;
+  // 등급은 모자라지만 맛보기 스테이지로 들어갈 수 있음 (자물쇠 대신 "맛보기" 표시)
+  trial?: boolean;
   requiredTier: Tier;
   onPress?: () => void;
 };
 
 // 런처에 표시하는 게임 카드. 잠긴 게임은 흐리게 하고 자물쇠와 필요한 등급을 보여준다.
-export function GameCard({ game, locked, requiredTier, onPress }: GameCardProps) {
+// 맛보기로만 들어갈 수 있는 게임(무료 사용자의 베이직 게임)은 흐리게 하지 않고 "맛보기" 표시를 단다.
+export function GameCard({ game, locked, trial = false, requiredTier, onPress }: GameCardProps) {
   const { t } = useI18n();
   const title = t(game.titleKey);
   const tierLabel = t(TIER_LABEL_KEYS[requiredTier]);
-  const accessibilityLabel = locked ? t('gameCard.lockedLabel', { title, tier: tierLabel }) : title;
+  const accessibilityLabel = locked
+    ? t('gameCard.lockedLabel', { title, tier: tierLabel })
+    : trial
+      ? t('gameCard.trialLabel', { title, count: game.trialStages ?? 0 })
+      : title;
 
   return (
     <Pressable
@@ -38,6 +45,11 @@ export function GameCard({ game, locked, requiredTier, onPress }: GameCardProps)
         {locked && (
           <ThemedView type="backgroundSelected" style={styles.lockBadge}>
             <ThemedText type="small">🔒 {tierLabel}</ThemedText>
+          </ThemedView>
+        )}
+        {!locked && trial && (
+          <ThemedView type="backgroundSelected" style={styles.lockBadge}>
+            <ThemedText type="small">🎟️ {t('gameCard.trial')}</ThemedText>
           </ThemedView>
         )}
       </ThemedView>
