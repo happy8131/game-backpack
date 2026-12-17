@@ -75,6 +75,14 @@ export function getNextStage<T>(
 // 클리어한 스테이지 id 모음 (Set, 또는 스테이지 id를 키로 쓰는 기록 Map)
 export type ClearedStages = { has: (stageId: string) => boolean };
 
+// 별을 minStars개 넘게 받은 스테이지만 "깬 것"으로 본다 (로드 레이서: 3위 안 = 별 3개 이상이어야 다음 코스, 2026-12-18 결정)
+export function passedStages(
+  results: { get: (stageId: string) => { stars: number } | undefined },
+  minStars: number
+): ClearedStages {
+  return { has: (stageId) => (results.get(stageId)?.stars ?? 0) >= minStars };
+}
+
 // 스테이지는 차례대로 연다: 첫 스테이지는 항상 열림, 나머지는 바로 앞 스테이지를 깨야 열림
 export function isStageUnlocked<T>(
   stages: readonly AnyStage<T>[],

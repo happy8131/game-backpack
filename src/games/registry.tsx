@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { BUBBLE_OTTER_MUSIC, BubbleOtterGame } from './bubble-otter';
 import { LightsOffGame } from './lights-off';
 import { MemoryMatchGame } from './memory-match';
+import { ROAD_RACER_MUSIC, RoadRacerGame } from './road-racer';
 import { RUNNER_MUSIC, RunnerGame } from './runner';
 import { SKY_SHOOTER_MUSIC, SkyShooterGame } from './sky-shooter';
 import { TicTacToeGame } from './tic-tac-toe';
@@ -23,6 +24,7 @@ const GAME_MODULES: Record<string, GameModule> = {
   runner: { render: () => <RunnerGame />, music: RUNNER_MUSIC },
   'sky-shooter': { render: () => <SkyShooterGame />, music: SKY_SHOOTER_MUSIC },
   'bubble-otter': { render: () => <BubbleOtterGame />, music: BUBBLE_OTTER_MUSIC },
+  'road-racer': { render: () => <RoadRacerGame />, music: ROAD_RACER_MUSIC },
 };
 
 // 게임 화면을 그린다. 등록되지 않은 게임이면 null.

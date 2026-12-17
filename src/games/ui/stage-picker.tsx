@@ -7,7 +7,7 @@ import { useI18n } from '@/i18n';
 
 import type { StageResults } from '../stage-progress';
 import { useStageSession } from '../stage-session';
-import { DEFAULT_MAX_STARS, getStarTotals, isStageUnlocked, type StageDefinition, type StarCount } from '../stages';
+import { DEFAULT_MAX_STARS, getStarTotals, isStageUnlocked, passedStages, type StageDefinition, type StarCount } from '../stages';
 import { StageStars } from './stage-stars';
 import { StarTotal } from './star-total';
 
@@ -28,6 +28,8 @@ type StagePickerProps<TConfig> = {
   maxStars?: number;
   // 모든 스테이지를 연다 (개발 중 확인용)
   unlockAll?: boolean;
+  // 다음 스테이지가 열리려면 앞 스테이지에서 받아야 하는 별 수 (기본 1: 깨기만 하면 열림)
+  minStarsToUnlock?: number;
 };
 
 // 스테이지 탭 줄 (스테이지 게임 공통): 왼쪽에 모은 별 합계(고정), 오른쪽에 가로로 밀리는 스테이지 탭.
@@ -43,11 +45,13 @@ export function StagePicker<TConfig>({
   getAccessibilityLabel,
   maxStars = DEFAULT_MAX_STARS,
   unlockAll = false,
+  minStarsToUnlock = 1,
 }: StagePickerProps<TConfig>) {
   const theme = useTheme();
   const { t } = useI18n();
   const session = useStageSession();
   const totals = getStarTotals(stages, bestResults, maxStars);
+  const cleared = minStarsToUnlock > 1 ? passedStages(bestResults, minStarsToUnlock) : bestResults;
   return (
     <View style={styles.row}>
       <StarTotal earned={totals.earned} max={totals.max} />
@@ -62,7 +66,7 @@ export function StagePicker<TConfig>({
         {stages.map((stage, index) => {
           const selected = stage.id === stageId;
           const tierLocked = !session.canPlayStage(index);
-          const unlocked = !tierLocked && (unlockAll || isStageUnlocked(stages, bestResults, stage.id));
+          const unlocked = !tierLocked && (unlockAll || isStageUnlocked(stages, cleared, stage.id));
           const stars = bestResults.get(stage.id)?.stars ?? 0;
           const number = index + 1;
           const label = getLabel(stage, number);
