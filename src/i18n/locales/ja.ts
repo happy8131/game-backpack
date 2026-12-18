@@ -142,7 +142,9 @@ export const ja: Messages = {
 
   'skyShooter.stageOption': 'ステージ {number}、最高 星{stars}つ',
   'skyShooter.tapToStart': 'タッチでスタート！',
-  'skyShooter.controls': 'ドラッグで移動・自動で発射・最後にボスを倒そう',
+  'skyShooter.controls': 'ドラッグで移動・自動で発射・アイテムで攻撃強化・ゲージが満タンで💥必殺技',
+  'skyShooter.specialReady': '必殺技を使う',
+  'skyShooter.specialCharging': '必殺技ゲージをためています',
   'skyShooter.heartsLabel': '残りハート {count}個',
   'skyShooter.failed': '撃墜された！',
   'skyShooter.failedHint': '3回当たりました。もう一度挑戦しよう。',

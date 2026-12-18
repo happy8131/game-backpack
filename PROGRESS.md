@@ -213,3 +213,14 @@
 - 액션 게임 첫 진입 빈 화면: GameCanvas가 판 크기를 안 뒤에만 Skia 캔버스를 만들게 함(소리 지연은 해 보고 걷어냄).
 - 액션 게임 로딩 화면(screens/game/game-loading.tsx): 0.5초 뒤 게임을 띄우며 걷음(registry loading: true). 앞서 넣은 지연·확인용 기록은 걷어냄(캔버스는 크기를 안 뒤에만 만듦은 유지).
 - 첫 진입 빈 판 진짜 원인(iOS): Skia 캔버스 번호가 JS를 불러올 때마다 1000부터 다시 매겨지는데 휴대폰 쪽 목록은 Reload해도 남아, 지난번 캔버스가 뒤늦게 정리되며 같은 번호 등록을 지움(SkiaUIView.mm dealloc). action/skia-view-ids.ts로 번호를 매번 다르게 시작. 다시 그리기 꼼수는 뺌. 로딩 화면은 게임이 뜨면 바로 걷음. 안드로이드 에뮬레이터는 재현 안 됨(iOS 전용 코드), 아이폰 확인 필요.
+- 비행기 슈팅 공격 단계·아이템·필살기(사용자 요청): 1단계 시작, 파워업 먹으면 3단계까지(1줄 0.24초 / 2줄 0.15초 / 3줄 0.15초), 맞으면 한 단계 내려감. 하트 드롭(버블 해달 규칙). 필살기 게이지(한 번만 저장, 맞으면 +30)와 오른쪽 아래 💥 버튼. 새 파일 items·special·special-gauge·draw-items·draw-hud·special-button, 소리 4개.
+- 막힌 점: 없음. 실기 미확인(드롭률·게이지 속도·1단계 보스전 난이도는 손맛 보고 조정 필요).
+- 다음: 수치는 sky-shooter/physics.ts의 POWER_DROP_*·HEART_DROP_CHANCE·SPECIAL_* 에서 조정. 필살기 버튼은 input.shootPresses로 들어감.
+- 하트 드롭 줄임(사용자 의견: 맞자마자 떨어져 무적 같음): 확률 12% → 4%, 맞은 뒤 25초 동안 안 떨어짐(heartCooldown), 한 판에 최대 하나.
+- 난이도 올림(사용자 의견: 3단계라 쉬움): enemy-fire.ts FIRE_INTERVAL_SCALE 0.8·갈래 수 늘림, 적 체력(physics ENEMY_KINDS), 보스 체력 1.3배·적 총알 속도 +5%(stages.ts). 별 기준 점수는 체력에서 자동 계산.
+- DEV_UNLOCK_ALL_STAGES 다시 켬(개발 중만, 출시 빌드는 __DEV__로 꺼짐). 확인 끝나면 false로 돌릴 것.
+- 공격 단계 유지: 깬 뒤 다음 스테이지(또는 다시 하기)는 그 단계로 시작(createSkyShooterWorld의 power 인자), 실패 뒤는 1단계. 적 체력 한 번 더 올림(정찰기도 2), 필살기 적 피해 12 → 20(중간 보스 16도 한 번에).
+- 보스 체력 다시 1.3배(처음 대비 약 1.7배, 1스테이지 80 → 105, 최종 415 → 540), 모함형 포대 30 → 40. 단계 나누기는 모두 비율이라 그대로 동작.
+- 잡몹 무리 간격 ×0.8(stages.ts waveGap), 대포형·회전형·쌍포형 발 수 늘림(bosses/cannon·spinner·twin.ts), 1~7스테이지 보스 fireInterval 줄임(1: 1.4→1.2, 2: 1.9→1.6, 3: 1.2→1.05, 4: 1.15→1.05, 5: 1.6→1.45, 7: 1.4→1.3).
+- 정찰기 체력 2 → 1로 되돌림(사용자 요청).
+- 하트 이어 가기: 깬 뒤 다음 스테이지는 남은 하트 그대로(createSkyShooterWorld·createRoundState의 hearts 인자), 실패 뒤 다시 도전은 3개.

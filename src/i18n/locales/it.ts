@@ -142,7 +142,9 @@ export const it: Messages = {
 
   'skyShooter.stageOption': 'Livello {number}, record {stars} stelle su 5',
   'skyShooter.tapToStart': 'Tocca per iniziare!',
-  'skyShooter.controls': 'Trascina per muoverti · Sparo automatico · Sconfiggi il boss alla fine',
+  'skyShooter.controls': 'Trascina per muoverti · Sparo automatico · Raccogli oggetti per potenziarti · 💥 speciale con la barra piena',
+  'skyShooter.specialReady': 'Usa l’attacco speciale',
+  'skyShooter.specialCharging': 'Barra speciale in carica',
   'skyShooter.heartsLabel': 'Cuori rimasti: {count}',
   'skyShooter.failed': 'Abbattuto!',
   'skyShooter.failedHint': 'Sei stato colpito tre volte. Riprova.',

@@ -142,7 +142,9 @@ export const id: Messages = {
 
   'skyShooter.stageOption': 'Tahap {number}, terbaik {stars} dari 5 bintang',
   'skyShooter.tapToStart': 'Sentuh untuk mulai!',
-  'skyShooter.controls': 'Seret untuk bergerak · Menembak otomatis · Kalahkan bos di akhir',
+  'skyShooter.controls': 'Seret untuk bergerak · Menembak otomatis · Ambil item untuk memperkuat · 💥 jurus spesial saat pengukur penuh',
+  'skyShooter.specialReady': 'Gunakan jurus spesial',
+  'skyShooter.specialCharging': 'Pengukur jurus spesial terisi',
   'skyShooter.heartsLabel': 'Sisa hati: {count}',
   'skyShooter.failed': 'Tertembak jatuh!',
   'skyShooter.failedHint': 'Kamu terkena tiga kali. Coba sekali lagi.',

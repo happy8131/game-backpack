@@ -142,7 +142,9 @@ export const fr: Messages = {
 
   'skyShooter.stageOption': 'Niveau {number}, meilleur score {stars} étoiles sur 5',
   'skyShooter.tapToStart': 'Touchez pour commencer !',
-  'skyShooter.controls': 'Glissez pour bouger · Tir automatique · Battez le boss à la fin',
+  'skyShooter.controls': 'Glissez pour bouger · Tir automatique · Ramassez des bonus pour vous renforcer · 💥 spécial quand la jauge est pleine',
+  'skyShooter.specialReady': 'Lancer l’attaque spéciale',
+  'skyShooter.specialCharging': 'Jauge spéciale en charge',
   'skyShooter.heartsLabel': 'Cœurs restants : {count}',
   'skyShooter.failed': 'Abattu !',
   'skyShooter.failedHint': 'Vous avez été touché trois fois. Réessayez.',

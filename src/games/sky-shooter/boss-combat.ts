@@ -35,6 +35,7 @@ function defeatBoss(world: SkyShooterWorld, events: SkyShooterEvent[]): void {
   world.boss = null;
   world.enemies = [];
   world.enemyBullets = [];
+  world.items = [];
   world.shake = SHAKE_SECONDS * 2;
   world.phase = 'cleared';
   spawnConfetti(world.particles, SKY_WORLD_SIZE.width, CONFETTI_COLORS);
@@ -77,6 +78,33 @@ export function hitBossWithBullet(world: SkyShooterWorld, bullet: Bullet, box: B
   }
   if (boss.hp <= 0) defeatBoss(world, events);
   return true;
+}
+
+// 필살기가 보스에 준 피해 (special.ts): 남은 부품마다 partDamage, 몸체가 열려 있으면 bodyDamage.
+// 모함형 보호막이 켜져 있으면 몸체는 막히고 포대만 맞는다. 피해 1마다 때린 점수를 준다
+export function blastBoss(world: SkyShooterWorld, bodyDamage: number, partDamage: number, events: SkyShooterEvent[]): void {
+  'worklet';
+  const boss = world.boss;
+  if (!boss || boss.entering || world.phase !== 'running') return;
+  for (const part of boss.parts) {
+    if (part.hp <= 0) continue;
+    const damage = Math.min(part.hp, partDamage);
+    part.hp -= damage;
+    part.flash = FLASH_SECONDS;
+    world.score += damage * HIT_POINTS;
+    if (part.linked) boss.hp -= damage;
+    if (part.hp <= 0) destroyPart(world, part, events);
+  }
+  // 몸체 가운데에 작은 상자를 대 보고 몸체가 맞는 곳인지 본다 (갈라진 분열형은 몸체가 없음)
+  const body = bossBox(boss);
+  const probe = { x: boss.x - 4, y: boss.y - 4, width: 8, height: 8 };
+  if (bossHitTarget(boss, probe, body) === BOSS_BODY) {
+    const damage = Math.min(boss.hp, bodyDamage);
+    boss.hp -= damage;
+    boss.flash = FLASH_SECONDS;
+    world.score += damage * HIT_POINTS;
+  }
+  if (boss.hp <= 0) defeatBoss(world, events);
 }
 
 // 내 비행기가 보스 몸체(분열형 조각, 레이저형 광선 포함)에 닿았는지

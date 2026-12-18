@@ -11,6 +11,10 @@ export const skyShooterSounds = createSoundSet({
   bossWarning: require('@/assets/sounds/games/sky-shooter/bossWarning.wav'),
   laserCharge: require('@/assets/sounds/games/sky-shooter/laserCharge.wav'),
   laserFire: require('@/assets/sounds/games/sky-shooter/laserFire.wav'),
+  powerUp: require('@/assets/sounds/games/sky-shooter/powerUp.wav'),
+  heal: require('@/assets/sounds/games/sky-shooter/heal.wav'),
+  specialReady: require('@/assets/sounds/games/sky-shooter/specialReady.wav'),
+  special: require('@/assets/sounds/games/sky-shooter/special.wav'),
 });
 
 export const SKY_SHOOTER_MUSIC: AudioSource = require('@/assets/sounds/games/sky-shooter/bgm.wav');

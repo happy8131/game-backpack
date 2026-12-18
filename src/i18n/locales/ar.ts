@@ -142,7 +142,9 @@ export const ar: Messages = {
 
   'skyShooter.stageOption': 'المرحلة {number}، الأفضل {stars} من 5 نجوم',
   'skyShooter.tapToStart': 'المس للبدء!',
-  'skyShooter.controls': 'اسحب للتحرك · إطلاق تلقائي · اهزم الزعيم في النهاية',
+  'skyShooter.controls': 'اسحب للتحرك · إطلاق تلقائي · اجمع العناصر لتقوية الهجوم · 💥 الضربة الخاصة عند امتلاء المقياس',
+  'skyShooter.specialReady': 'استخدم الضربة الخاصة',
+  'skyShooter.specialCharging': 'مقياس الضربة الخاصة يمتلئ',
   'skyShooter.heartsLabel': 'القلوب المتبقية: {count}',
   'skyShooter.failed': 'تم إسقاطك!',
   'skyShooter.failedHint': 'أُصبت ثلاث مرات. حاول مرة أخرى.',

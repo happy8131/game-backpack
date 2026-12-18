@@ -142,7 +142,9 @@ export const ko: Messages = {
 
   'skyShooter.stageOption': '스테이지 {number}, 최고 별 {stars}개',
   'skyShooter.tapToStart': '화면을 눌러 시작!',
-  'skyShooter.controls': '끌어서 이동 · 자동 발사 · 마지막에 보스를 물리치세요',
+  'skyShooter.controls': '끌어서 이동 · 자동 발사 · 아이템을 먹어 공격 강화 · 게이지가 차면 💥 필살기',
+  'skyShooter.specialReady': '필살기 쓰기',
+  'skyShooter.specialCharging': '필살기 게이지 모으는 중',
   'skyShooter.heartsLabel': '남은 하트 {count}개',
   'skyShooter.failed': '격추됐어요!',
   'skyShooter.failedHint': '세 번 맞았어요. 다시 도전해 보세요.',

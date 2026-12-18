@@ -15,7 +15,8 @@ import { BOSS_BLOCKED, BOSS_BODY, BOSS_MISS, makePart, partBox, partsLeft, type 
 export const CARRIER_SPEC: BossSpec = { sway: { amplitude: 60, speed: 0.45 }, stages: 2 };
 
 export const CARRIER_TURRET_COUNT = 2;
-export const CARRIER_TURRET_HP = 30;
+// 2026-12-18: 보스를 더 단단하게 30 → 40
+export const CARRIER_TURRET_HP = 40;
 // 포대 하나를 부쉈을 때 보너스 점수
 export const CARRIER_TURRET_BONUS = 300;
 // 포대 위치(보스 가운데 기준)와 크기

@@ -142,7 +142,9 @@ export const tr: Messages = {
 
   'skyShooter.stageOption': 'Bölüm {number}, en iyi 5 yıldızdan {stars}',
   'skyShooter.tapToStart': 'Başlamak için dokun!',
-  'skyShooter.controls': 'Hareket için sürükle · Otomatik ateş · Sonda boss’u yen',
+  'skyShooter.controls': 'Hareket için sürükle · Otomatik ateş · Güçlenmek için eşyaları topla · 💥 gösterge dolunca özel saldırı',
+  'skyShooter.specialReady': 'Özel saldırıyı kullan',
+  'skyShooter.specialCharging': 'Özel saldırı göstergesi doluyor',
   'skyShooter.heartsLabel': 'Kalan kalp: {count}',
   'skyShooter.failed': 'Düşürüldün!',
   'skyShooter.failedHint': 'Üç kez vuruldun. Bir daha dene.',

@@ -46,6 +46,23 @@ export function playSkyShooterFeedback(event: SkyShooterEvent): void {
       skyShooterSounds.play('hit');
       vibrate('heavy');
       break;
+    case 'powerUp':
+      skyShooterSounds.play('powerUp');
+      vibrate('light');
+      break;
+    case 'heal':
+      skyShooterSounds.play('heal');
+      vibrate('light');
+      break;
+    case 'specialReady':
+      // 필살기 게이지가 다 참
+      skyShooterSounds.play('specialReady');
+      vibrate('selection');
+      break;
+    case 'special':
+      skyShooterSounds.play('special');
+      vibrate('heavy');
+      break;
     case 'clear':
       skyShooterSounds.play('explosion');
       commonSounds.play('clear');

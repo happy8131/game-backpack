@@ -5,8 +5,10 @@ import { createBoss, updateBoss } from './boss';
 import { moveBullets } from './bullets';
 import { checkPlayerBullets, checkPlayerHit } from './combat';
 import { spawnEnemies, spawnMinions, updateEnemies, wavesFinished } from './enemies';
+import { updateItems } from './items';
 import { BOSS_WARNING_SECONDS } from './physics';
 import { autoFire, movePlayer } from './player';
+import { triggerSpecial } from './special';
 import type { SkyShooterEvent, SkyShooterWorld } from './world';
 
 // 클리어 뒤 내 비행기가 위로 날아 나가는 속도
@@ -41,6 +43,9 @@ export function stepSkyShooter(
   world.muzzle = Math.max(0, world.muzzle - dt);
   world.shake = Math.max(0, world.shake - dt);
   world.invincible = Math.max(0, world.invincible - dt);
+  world.specialFlash = Math.max(0, world.specialFlash - dt);
+  world.specialGuard = Math.max(0, world.specialGuard - dt);
+  world.heartCooldown = Math.max(0, world.heartCooldown - dt);
 
   switch (world.phase) {
     case 'ready':
@@ -63,6 +68,9 @@ export function stepSkyShooter(
       world.playerBullets = moveBullets(world.playerBullets, dt);
       world.enemyBullets = moveBullets(world.enemyBullets, dt);
       checkPlayerBullets(world, events);
+      // 필살기 버튼은 쏘기 버튼 자리(shootPresses)로 들어온다
+      triggerSpecial(world, touch.shootPresses, events);
+      updateItems(world, dt, events);
       checkPlayerHit(world, events);
       if (world.score !== world.reportedScore) {
         world.reportedScore = world.score;

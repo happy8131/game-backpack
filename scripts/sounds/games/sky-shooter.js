@@ -34,6 +34,36 @@ module.exports = {
         { at: 0, samples: tone({ duration: 0.7, type: 'noise', lowpass: 0.35, volume: 0.25, attack: 0.01, release: 0.25, seed: 21 }) },
       ]),
 
+    // 파워업 먹기: 빠르게 오르는 네 음
+    powerUp: () =>
+      mix(0.4, [523, 659, 784, 1047].map((freq, i) => ({
+        at: i * 0.06,
+        samples: tone({ freq, duration: 0.12, type: 'square', volume: 0.12, release: 0.06 }),
+      }))),
+
+    // 하트 먹기: 따뜻하게 오르는 화음
+    heal: () =>
+      mix(0.5, [
+        { at: 0, samples: tone({ freq: 660, duration: 0.18, type: 'triangle', volume: 0.2, release: 0.1 }) },
+        { at: 0.1, samples: tone({ freq: 880, duration: 0.18, type: 'triangle', volume: 0.2, release: 0.1 }) },
+        { at: 0.2, samples: tone({ freq: 1320, duration: 0.28, type: 'triangle', volume: 0.18, release: 0.16 }) },
+      ]),
+
+    // 필살기 게이지가 다 참: 높은 띵-띵
+    specialReady: () =>
+      mix(0.35, [
+        { at: 0, samples: tone({ freq: 1175, duration: 0.12, type: 'triangle', volume: 0.18, release: 0.08 }) },
+        { at: 0.12, samples: tone({ freq: 1568, duration: 0.2, type: 'triangle', volume: 0.18, release: 0.12 }) },
+      ]),
+
+    // 필살기: 위로 쓸어 올리는 소리 뒤 크게 터지는 폭발
+    special: () =>
+      mix(1.1, [
+        { at: 0, samples: tone({ freq: 200, toFreq: 1600, duration: 0.25, type: 'saw', volume: 0.12, attack: 0.01, release: 0.05 }) },
+        { at: 0.22, samples: tone({ duration: 0.85, type: 'noise', lowpass: 0.15, volume: 0.85, attack: 0.002, release: 0.7, seed: 41 }) },
+        { at: 0.22, samples: tone({ freq: 90, toFreq: 30, duration: 0.7, type: 'sine', volume: 0.5, release: 0.5 }) },
+      ]),
+
     // 적 격추, 보스 처치
     explosion: () =>
       mix(0.6, [

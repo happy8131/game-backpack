@@ -1,6 +1,7 @@
 import type { Particle } from '../action/particles';
 import type { Ring } from '../action/rings';
-import { MAX_HEARTS, PLAYER_START, type BossKind, type EnemyKind } from './physics';
+import type { Item } from './items';
+import { MAX_HEARTS, MIN_POWER, PLAYER_START, type BossKind, type EnemyKind } from './physics';
 import type { SkyShooterConfig, SkyShooterStage } from './stages';
 import { createMinionSpawns, createSpawns, type EnemyPath, type Spawn } from './waves';
 
@@ -114,6 +115,19 @@ export type SkyShooterWorld = {
   bossWarning: number;
   hearts: number;
   hits: number;
+  // 공격 단계 (1~3): 파워업을 먹으면 오르고 맞으면 내려간다
+  power: number;
+  // 떨어진 아이템(파워업·하트), 하트를 이번 판에 이미 떨어뜨렸는지, 파워업이 마지막으로 나온 뒤 잡은 적 수
+  items: Item[];
+  heartDropped: boolean;
+  // 맞은 뒤 하트가 떨어질 수 있게 되기까지 남은 시간
+  heartCooldown: number;
+  killsSincePower: number;
+  // 필살기 게이지 (0 ~ SPECIAL_MAX, 가득 차면 쓸 수 있음), 화면이 하얗게 번쩍이는 남은 시간,
+  // 쓴 뒤 무적 보호막이 남은 시간
+  special: number;
+  specialFlash: number;
+  specialGuard: number;
   // 점수와 화면에 마지막으로 알린 점수 (바뀌면 score 사건을 보낸다)
   score: number;
   reportedScore: number;
@@ -139,12 +153,20 @@ export type SkyShooterEvent =
   | { type: 'bossPartDown' }
   // 모함형 안내 ("포대를 먼저 부수세요"): 자리를 잡을 때, 보호막을 계속 쏠 때
   | { type: 'carrierHint' }
-  | { type: 'hit'; hearts: number }
+  | { type: 'hit'; hearts: number; power: number }
+  // 아이템 먹기: 파워업(오른 단계, 이미 3단계면 보너스), 하트
+  | { type: 'powerUp'; power: number }
+  | { type: 'heal'; hearts: number }
+  // 필살기 게이지가 다 참 / 필살기 사용
+  | { type: 'specialReady' }
+  | { type: 'special' }
   | { type: 'score'; score: number }
   | { type: 'clear'; hits: number; score: number }
   | { type: 'fail' };
 
-export function createSkyShooterWorld(stage: SkyShooterStage): SkyShooterWorld {
+// power, hearts: 시작 공격 단계와 하트. 스테이지를 깨고 이어서 시작하면 그때 값을 그대로 가져온다
+// (2026-12-18 결정: 하트는 스테이지가 바뀌어도 다시 채우지 않고 드롭으로만 채운다)
+export function createSkyShooterWorld(stage: SkyShooterStage, power = MIN_POWER, hearts = MAX_HEARTS): SkyShooterWorld {
   return {
     phase: 'ready',
     config: stage.config,
@@ -163,8 +185,16 @@ export function createSkyShooterWorld(stage: SkyShooterStage): SkyShooterWorld {
     enemies: [],
     boss: null,
     bossWarning: 0,
-    hearts: MAX_HEARTS,
+    hearts,
     hits: 0,
+    power,
+    items: [],
+    heartDropped: false,
+    heartCooldown: 0,
+    killsSincePower: 0,
+    special: 0,
+    specialFlash: 0,
+    specialGuard: 0,
     score: 0,
     reportedScore: 0,
     invincible: 0,

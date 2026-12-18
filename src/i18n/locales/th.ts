@@ -142,7 +142,9 @@ export const th: Messages = {
 
   'skyShooter.stageOption': 'ด่าน {number}, ดีที่สุด {stars} จาก 5 ดาว',
   'skyShooter.tapToStart': 'แตะเพื่อเริ่ม!',
-  'skyShooter.controls': 'ลากเพื่อเคลื่อนที่ · ยิงอัตโนมัติ · ปราบบอสตอนท้าย',
+  'skyShooter.controls': 'ลากเพื่อเคลื่อนที่ · ยิงอัตโนมัติ · เก็บไอเทมเพื่อเพิ่มพลัง · 💥 ท่าพิเศษเมื่อเกจเต็ม',
+  'skyShooter.specialReady': 'ใช้ท่าพิเศษ',
+  'skyShooter.specialCharging': 'กำลังสะสมเกจท่าพิเศษ',
   'skyShooter.heartsLabel': 'หัวใจที่เหลือ: {count}',
   'skyShooter.failed': 'ถูกยิงตก!',
   'skyShooter.failedHint': 'โดนยิงสามครั้งแล้ว ลองอีกครั้งนะ',

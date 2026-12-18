@@ -1,8 +1,8 @@
-import { fillBox, fillCircle, fillPolygon, type DrawContext } from '../action/drawing';
-import { PLAYER_BULLET_OFFSET_X, PLAYER_SIZE } from './physics';
+import { fillBox, fillCircle, fillPolygon, strokeCircle, type DrawContext } from '../action/drawing';
+import { PLAYER_BULLET_OFFSET_X, PLAYER_SIZE, SIDE_BULLET_OFFSET_X, SPECIAL_INVINCIBLE_SECONDS } from './physics';
 import type { SkyShooterWorld } from './world';
 
-// 내 비행기 그리기 (도형): 날개, 몸통, 조종석, 꼬리 불꽃, 총구 불꽃. 위쪽을 향한다.
+// 내 비행기 그리기 (도형): 날개, 몸통, 조종석, 꼬리 불꽃, 총구 불꽃(공격 단계만큼), 필살기 보호막. 위쪽을 향한다.
 
 const COLORS = {
   body: '#3c87f7',
@@ -11,14 +11,17 @@ const COLORS = {
   flame: '#ffb224',
   flameCore: '#fff3c4',
   muzzle: '#fff3c4',
+  guard: '#ffe066',
+  guardOuter: '#ffffff',
 };
 
 export function drawPlayer(ctx: DrawContext, world: SkyShooterWorld): void {
   'worklet';
   // 격추되면 그리지 않는다 (폭발 조각만 남음)
   if (world.phase === 'failed') return;
-  // 맞은 뒤 무적 동안 깜빡인다
-  if (world.invincible > 0 && Math.floor(world.invincible * 12) % 2 === 0) return;
+  // 맞은 뒤 무적 동안 깜빡인다 (필살기 무적은 깜빡이지 않고 보호막을 두른다)
+  const guarded = world.specialGuard > 0;
+  if (!guarded && world.invincible > 0 && Math.floor(world.invincible * 12) % 2 === 0) return;
 
   const { x, y } = world.player;
   // 꼬리 불꽃이 흔들린다
@@ -38,10 +41,26 @@ export function drawPlayer(ctx: DrawContext, world: SkyShooterWorld): void {
   fillBox(ctx, { x: x - 6, y: y - 20, width: 12, height: 36 }, COLORS.body, 6);
   fillCircle(ctx, { x, y: y - 8, radius: 4 }, COLORS.cockpit);
 
-  // 쏜 순간 양쪽 총구가 번쩍인다
+  // 쏜 순간 총구가 번쩍인다 (1단계 가운데, 2단계 양쪽, 3단계 가운데와 양쪽)
   if (world.muzzle > 0 && world.phase === 'running') {
     const muzzleY = y - PLAYER_SIZE.height / 2;
-    fillCircle(ctx, { x: x - PLAYER_BULLET_OFFSET_X, y: muzzleY, radius: 5 }, COLORS.muzzle);
-    fillCircle(ctx, { x: x + PLAYER_BULLET_OFFSET_X, y: muzzleY, radius: 5 }, COLORS.muzzle);
+    if (world.power === 2) {
+      fillCircle(ctx, { x: x - PLAYER_BULLET_OFFSET_X, y: muzzleY, radius: 5 }, COLORS.muzzle);
+      fillCircle(ctx, { x: x + PLAYER_BULLET_OFFSET_X, y: muzzleY, radius: 5 }, COLORS.muzzle);
+    } else {
+      fillCircle(ctx, { x, y: muzzleY - 2, radius: 5 }, COLORS.muzzle);
+      if (world.power >= 3) {
+        fillCircle(ctx, { x: x - SIDE_BULLET_OFFSET_X, y: muzzleY, radius: 4 }, COLORS.muzzle);
+        fillCircle(ctx, { x: x + SIDE_BULLET_OFFSET_X, y: muzzleY, radius: 4 }, COLORS.muzzle);
+      }
+    }
+  }
+
+  // 필살기 보호막: 끝나 갈수록 옅어지는 두 겹 고리
+  if (guarded) {
+    const alpha = Math.min(1, world.specialGuard / SPECIAL_INVINCIBLE_SECONDS + 0.25);
+    const pulse = Math.sin(world.time * 12) * 2;
+    strokeCircle(ctx, { x, y, radius: 28 + pulse }, COLORS.guard, 3, alpha);
+    strokeCircle(ctx, { x, y, radius: 33 + pulse }, COLORS.guardOuter, 2, alpha * 0.6);
   }
 }

@@ -4,18 +4,26 @@ import { spawnRing } from '../action/rings';
 import { bossTouches, hitBossWithBullet } from './boss-combat';
 import { enemyBulletCircle, fireRing } from './bullets';
 import { explode, spark } from './combat-effects';
+import { maybeDropItem } from './items';
 import { HIT_PENALTY, HIT_POINTS, killBonus } from './scoring';
 import {
   ENEMY_KINDS,
   FLASH_SECONDS,
+  HEART_DROP_COOLDOWN_SECONDS,
   INVINCIBLE_SECONDS,
   MINE_BULLET_RATIO,
   MINE_KILL_BURST,
+  MIN_POWER,
   PLAYER_BULLET_SIZE,
   PLAYER_HIT_RADIUS,
   SHAKE_SECONDS,
   SHIELD_HALF_WIDTH,
+  SPECIAL_PER_ELITE,
+  SPECIAL_PER_HIT,
+  SPECIAL_PER_HURT,
+  SPECIAL_PER_KILL,
 } from './physics';
+import { chargeSpecial } from './special-gauge';
 import type { Bullet, Enemy, SkyShooterEvent, SkyShooterWorld } from './world';
 
 // 충돌 처리와 점수: 내 총알 → 적·보스, 적 총알·적 몸체·보스 몸체 → 내 비행기 (worklet).
@@ -38,10 +46,12 @@ function bulletBox(bullet: Bullet): Box {
   return { x: bullet.x - width / 2, y: bullet.y - height / 2, width, height };
 }
 
-// 적 격추: 크기에 맞는 폭발. 중간 보스는 큰 폭발과 흔들림
+// 적 격추: 크기에 맞는 폭발. 중간 보스는 큰 폭발과 흔들림. 가끔 아이템을 떨어뜨리고 필살기 게이지가 찬다
 function destroyEnemy(world: SkyShooterWorld, enemy: Enemy, events: SkyShooterEvent[]): void {
   'worklet';
   world.score += killBonus(enemy.kind);
+  maybeDropItem(world, enemy.kind, enemy.x, enemy.y);
+  chargeSpecial(world, enemy.kind === 'elite' ? SPECIAL_PER_ELITE : SPECIAL_PER_KILL, events);
   const color = ENEMY_KINDS[enemy.kind].color;
   if (enemy.kind === 'elite') {
     explode(world, enemy.x, enemy.y, color, 2.5);
@@ -56,6 +66,17 @@ function destroyEnemy(world: SkyShooterWorld, enemy: Enemy, events: SkyShooterEv
     fireRing(world.enemyBullets, enemy.x, enemy.y, MINE_KILL_BURST, world.config.enemyBulletSpeed * MINE_BULLET_RATIO, enemy.age);
   }
   events.push({ type: 'kill' });
+}
+
+// 적에게 한꺼번에 큰 피해 (필살기, special.ts). 방패는 무시하고 피해 1마다 때린 점수를 준다
+export function damageEnemy(world: SkyShooterWorld, enemy: Enemy, damage: number, events: SkyShooterEvent[]): void {
+  'worklet';
+  const dealt = Math.min(enemy.hp, damage);
+  world.score += dealt * HIT_POINTS;
+  enemy.hp -= dealt;
+  enemy.flash = FLASH_SECONDS;
+  enemy.shieldHp = 0;
+  if (enemy.hp <= 0) destroyEnemy(world, enemy, events);
 }
 
 // 방패기 방패가 이 총알을 막는지: 방패가 남아 있고 총알이 가운데 범위로 왔을 때
@@ -77,6 +98,7 @@ export function checkPlayerBullets(world: SkyShooterWorld, events: SkyShooterEve
       if (enemy.hp <= 0 || !boxesOverlap(box, enemyBox(enemy))) continue;
       used = true;
       world.score += HIT_POINTS;
+      chargeSpecial(world, SPECIAL_PER_HIT, events);
       if (shieldBlocks(enemy, bullet)) {
         // 방패가 대신 맞는다. 다 깎이면 깨지는 고리
         enemy.shieldHp -= 1;
@@ -94,7 +116,10 @@ export function checkPlayerBullets(world: SkyShooterWorld, events: SkyShooterEve
       break;
     }
 
-    if (!used) used = hitBossWithBullet(world, bullet, box, events);
+    if (!used && hitBossWithBullet(world, bullet, box, events)) {
+      used = true;
+      chargeSpecial(world, SPECIAL_PER_HIT, events);
+    }
 
     if (!used) remaining.push(bullet);
   }
@@ -103,13 +128,17 @@ export function checkPlayerBullets(world: SkyShooterWorld, events: SkyShooterEve
   world.playerBullets = world.phase === 'cleared' ? [] : remaining;
 }
 
-// 내 비행기가 맞았다: 하트와 점수를 줄이고, 화면의 적 총알을 지워 숨 돌릴 틈을 준다
+// 내 비행기가 맞았다: 하트와 점수, 공격 단계를 하나씩 줄이고(1단계 아래로는 안 내려감),
+// 반격할 수 있게 필살기 게이지를 크게 채운다. 화면의 적 총알을 지워 숨 돌릴 틈을 준다
 function hurtPlayer(world: SkyShooterWorld, events: SkyShooterEvent[]): void {
   'worklet';
   const { x, y } = world.player;
   world.hits += 1;
   world.hearts -= 1;
   world.score = Math.max(0, world.score - HIT_PENALTY);
+  world.power = Math.max(MIN_POWER, world.power - 1);
+  world.heartCooldown = HEART_DROP_COOLDOWN_SECONDS;
+  if (world.hearts > 0) chargeSpecial(world, SPECIAL_PER_HURT, events);
   world.invincible = INVINCIBLE_SECONDS;
   world.shake = SHAKE_SECONDS;
   world.enemyBullets = [];
@@ -120,10 +149,11 @@ function hurtPlayer(world: SkyShooterWorld, events: SkyShooterEvent[]): void {
   if (world.hearts <= 0) {
     world.phase = 'failed';
     world.playerBullets = [];
+    world.items = [];
     explode(world, x, y, '#3c87f7', 3);
     events.push({ type: 'fail' });
   } else {
-    events.push({ type: 'hit', hearts: world.hearts });
+    events.push({ type: 'hit', hearts: world.hearts, power: world.power });
   }
 }
 

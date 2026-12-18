@@ -142,7 +142,9 @@ export const zhHant: Messages = {
 
   'skyShooter.stageOption': '第 {number} 關，最佳 {stars} 顆星',
   'skyShooter.tapToStart': '點擊畫面開始！',
-  'skyShooter.controls': '拖曳移動・自動射擊・最後打倒頭目',
+  'skyShooter.controls': '拖曳移動・自動射擊・吃道具強化攻擊・量表滿了就用💥必殺技',
+  'skyShooter.specialReady': '使用必殺技',
+  'skyShooter.specialCharging': '必殺技量表累積中',
   'skyShooter.heartsLabel': '剩餘愛心 {count} 顆',
   'skyShooter.failed': '被擊落了！',
   'skyShooter.failedHint': '被擊中三次了，再挑戰一次吧。',

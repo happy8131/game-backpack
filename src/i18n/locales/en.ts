@@ -141,7 +141,9 @@ export const en = {
 
   'skyShooter.stageOption': 'Stage {number}, best {stars} of 5 stars',
   'skyShooter.tapToStart': 'Touch to start!',
-  'skyShooter.controls': 'Drag to move · Fires automatically · Defeat the boss at the end',
+  'skyShooter.controls': 'Drag to move · Fires automatically · Grab items to power up · 💥 special when the gauge is full',
+  'skyShooter.specialReady': 'Use special attack',
+  'skyShooter.specialCharging': 'Special gauge charging',
   'skyShooter.heartsLabel': 'Hearts left: {count}',
   'skyShooter.failed': 'Shot down!',
   'skyShooter.failedHint': 'You were hit three times. Give it another try.',

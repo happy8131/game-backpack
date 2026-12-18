@@ -5,6 +5,8 @@ import { drawBoss } from './bosses/draw';
 import { drawBullets } from './draw-bullets';
 import { drawBossWarning, drawTopBar } from './draw-effects';
 import { drawEnemies } from './draw-enemies';
+import { drawHud, drawSpecialFlash } from './draw-hud';
+import { drawItems } from './draw-items';
 import { drawPlayer } from './draw-player';
 import { drawSky } from './draw-scenery';
 import { SHAKE_SECONDS } from './physics';
@@ -13,7 +15,8 @@ import type { SkyShooterWorld } from './world';
 // 흔들림 세기 (세계 단위)
 const SHAKE_STRENGTH = 7;
 
-// 비행기 슈팅 화면 전체를 그린다: 배경 → 적 → 보스 → 내 비행기 → 총알 → 충격파 → 조각 → 경고 → 위쪽 막대
+// 비행기 슈팅 화면 전체를 그린다: 배경 → 적 → 보스 → 아이템 → 내 비행기 → 총알 → 충격파 → 조각 → 경고
+// → 필살기 번쩍임 → 위쪽 막대·아래쪽 상태(공격 단계, 필살기 게이지)
 export function drawSkyShooterWorld(ctx: DrawContext, world: SkyShooterWorld): void {
   'worklet';
   const { canvas } = ctx;
@@ -26,11 +29,14 @@ export function drawSkyShooterWorld(ctx: DrawContext, world: SkyShooterWorld): v
   drawSky(ctx, world);
   drawEnemies(ctx, world);
   drawBoss(ctx, world);
+  drawItems(ctx, world);
   drawPlayer(ctx, world);
   drawBullets(ctx, world);
   drawRings(ctx, world.rings);
   drawParticles(ctx, world.particles);
   drawBossWarning(ctx, world);
+  drawSpecialFlash(ctx, world);
   canvas.restore();
   drawTopBar(ctx, world);
+  drawHud(ctx, world);
 }

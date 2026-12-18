@@ -17,6 +17,7 @@ import { drawSkyShooterWorld } from './draw';
 import { MAX_HEARTS, SKY_WORLD_SIZE } from './physics';
 import { skyShooterSounds } from './sounds';
 import { ScoreBar } from './score-bar';
+import { SpecialButton } from './special-button';
 import { DEV_UNLOCK_ALL_STAGES, SKY_SHOOTER_MAX_STARS, SKY_SHOOTER_STAGES } from './stages';
 import { useSkyShooter } from './use-sky-shooter';
 
@@ -61,6 +62,7 @@ export function SkyShooterGame() {
           draw={drawSkyShooterWorld}
           touchEnabled={!game.paused && (game.phase === 'ready' || game.phase === 'running')}
         />
+        {game.phase === 'running' && !game.paused && <SpecialButton input={game.input} ready={game.specialReady} />}
         {game.phase === 'ready' && (
           <StartHint
             key={game.roundNumber}
