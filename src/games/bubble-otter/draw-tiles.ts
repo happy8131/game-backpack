@@ -1,4 +1,7 @@
+import type { SkImage } from '@shopify/react-native-skia';
+
 import { fillBox, fillCircle, type DrawContext } from '../action/drawing';
+import { drawTileSprites } from './draw-sprites';
 import type { LevelMap } from './levels';
 import { COLUMNS, ROWS, TILE } from './physics';
 import { TILE_PALETTES, type BubbleTheme, type TilePalette } from './themes';
@@ -18,8 +21,13 @@ function drawBlock(ctx: DrawContext, map: LevelMap, palette: TilePalette, column
   if (!isBlock(map, column, row - 1)) fillBox(ctx, { x, y, width: TILE, height: 5 }, palette.top);
 }
 
-export function drawTiles(ctx: DrawContext, map: LevelMap, theme: BubbleTheme): void {
+// 블록 그림(윗면·속)이 있으면 그림으로, 없으면 도형으로
+export function drawTiles(ctx: DrawContext, map: LevelMap, theme: BubbleTheme, top: SkImage | null, inner: SkImage | null): void {
   'worklet';
+  if (top && inner) {
+    drawTileSprites(ctx, map, top, inner);
+    return;
+  }
   const palette = TILE_PALETTES[theme];
   for (let row = 0; row < ROWS; row += 1) {
     for (let column = 0; column < COLUMNS; column += 1) {

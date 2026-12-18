@@ -1,7 +1,9 @@
+import type { SkImage } from '@shopify/react-native-skia';
+
 import { fillBox, fillCircle, fillPolygon, strokeLine, type DrawContext } from '../../action/drawing';
 import { SKY_WORLD_SIZE } from '../physics';
 import type { Boss } from '../world';
-import { coreColor, flashed } from './draw-shared';
+import { coreColor, drawBossSprite, flashed } from './draw-shared';
 import {
   LASER_FIRE_SECONDS,
   LASER_GROW_SECONDS,
@@ -56,9 +58,13 @@ export function drawLaserBeams(ctx: DrawContext, boss: Boss): void {
 }
 
 // 넓은 보라 전함, 아래에 분홍 수정 발사구(1단계 가운데 1개, 2단계 양쪽 2개)
-export function drawLaserBoss(ctx: DrawContext, boss: Boss, flash: boolean): void {
+export function drawLaserBoss(ctx: DrawContext, boss: Boss, flash: boolean, image: SkImage | null): void {
   'worklet';
   drawLaserBeams(ctx, boss);
+  if (image) {
+    drawBossSprite(ctx, boss, image, flash);
+    return;
+  }
   const { x, y } = boss;
   const dark = flashed(flash, COLORS.dark);
   const crystal = flashed(flash, COLORS.crystal);

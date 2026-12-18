@@ -11,6 +11,9 @@ export const GAME_CATALOG: GameInfo[] = [
     titleKey: 'games.ticTacToe.title',
     descriptionKey: 'games.ticTacToe.description',
     emoji: '⭕',
+    genre: 'puzzle',
+    color: '#e5484d',
+    thumbnail: require('@/assets/images/thumbnails/tic-tac-toe.jpg'),
     minTier: 'free',
   },
   {
@@ -18,6 +21,9 @@ export const GAME_CATALOG: GameInfo[] = [
     titleKey: 'games.memoryMatch.title',
     descriptionKey: 'games.memoryMatch.description',
     emoji: '🃏',
+    genre: 'puzzle',
+    color: '#8e4ec6',
+    thumbnail: require('@/assets/images/thumbnails/memory-match.jpg'),
     minTier: 'free',
   },
   {
@@ -25,6 +31,9 @@ export const GAME_CATALOG: GameInfo[] = [
     titleKey: 'games.lightsOff.title',
     descriptionKey: 'games.lightsOff.description',
     emoji: '💡',
+    genre: 'puzzle',
+    color: '#f5a524',
+    thumbnail: require('@/assets/images/thumbnails/lights-off.jpg'),
     minTier: 'free',
   },
   {
@@ -33,6 +42,9 @@ export const GAME_CATALOG: GameInfo[] = [
     titleKey: 'games.runner.title',
     descriptionKey: 'games.runner.description',
     emoji: '🏃',
+    genre: 'action',
+    color: '#3c87f7',
+    thumbnail: require('@/assets/images/thumbnails/runner.jpg'),
     minTier: 'basic',
   },
   {
@@ -41,6 +53,9 @@ export const GAME_CATALOG: GameInfo[] = [
     titleKey: 'games.skyShooter.title',
     descriptionKey: 'games.skyShooter.description',
     emoji: '✈️',
+    genre: 'action',
+    color: '#1d3a8a',
+    thumbnail: require('@/assets/images/thumbnails/sky-shooter.jpg'),
     minTier: 'basic',
   },
   {
@@ -49,6 +64,9 @@ export const GAME_CATALOG: GameInfo[] = [
     titleKey: 'games.bubbleOtter.title',
     descriptionKey: 'games.bubbleOtter.description',
     emoji: '🦦',
+    genre: 'action',
+    color: '#0e9fb8',
+    thumbnail: require('@/assets/images/thumbnails/bubble-otter.jpg'),
     minTier: 'basic',
   },
   {
@@ -57,6 +75,9 @@ export const GAME_CATALOG: GameInfo[] = [
     titleKey: 'games.roadRacer.title',
     descriptionKey: 'games.roadRacer.description',
     emoji: '🏎️',
+    genre: 'action',
+    color: '#f76b15',
+    thumbnail: require('@/assets/images/thumbnails/road-racer.jpg'),
     minTier: 'basic',
   },
   {
@@ -64,6 +85,8 @@ export const GAME_CATALOG: GameInfo[] = [
     titleKey: 'games.rpg.title',
     descriptionKey: 'games.rpg.description',
     emoji: '🗡️',
+    genre: 'action',
+    color: '#46a758',
     minTier: 'premium',
     hidden: true,
   },

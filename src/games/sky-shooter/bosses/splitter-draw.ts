@@ -1,6 +1,8 @@
+import type { SkImage } from '@shopify/react-native-skia';
+
 import { fillBox, fillCircle, strokeLine, type DrawContext } from '../../action/drawing';
 import type { Boss, BossPart } from '../world';
-import { coreColor, flashed } from './draw-shared';
+import { bossSpriteRect, coreColor, drawBossSprite, flashed } from './draw-shared';
 import { SPLITTER_LOBE_OFFSET, splitterIsSplit } from './splitter';
 
 // 분열형 그리기: 청록·주황 두 덩어리가 붙은 세포. 체력이 줄수록 가운데 금이 벌어지고 빛이 새어 나온다.
@@ -58,8 +60,31 @@ function drawHalf(ctx: DrawContext, boss: Boss, part: BossPart, index: number): 
   drawLobe(ctx, boss, part.x, part.y, 27, index, part.flash > 0);
 }
 
-export function drawSplitter(ctx: DrawContext, boss: Boss, flash: boolean): void {
+// 그림 분열형: 붙어 있을 때는 그림 전체와 가운데 금, 갈라지면 그림의 왼쪽·오른쪽 절반을 각 조각 자리에
+function drawSplitterSprite(ctx: DrawContext, boss: Boss, flash: boolean, image: SkImage): void {
   'worklet';
+  if (!splitterIsSplit(boss)) {
+    drawBossSprite(ctx, boss, image, flash);
+    drawSeam(ctx, boss);
+    return;
+  }
+  const whole = bossSpriteRect(boss, image);
+  const halfWidth = image.width() / 2;
+  for (let i = 0; i < boss.parts.length; i++) {
+    const part = boss.parts[i];
+    if (part.hp <= 0) continue;
+    const source = { x: i === 0 ? 0 : halfWidth, y: 0, width: halfWidth, height: image.height() };
+    const at = { x: part.x, y: part.y + (whole.y - boss.y), width: whole.width / 2, height: whole.height };
+    drawBossSprite(ctx, boss, image, part.flash > 0, { at, source });
+  }
+}
+
+export function drawSplitter(ctx: DrawContext, boss: Boss, flash: boolean, image: SkImage | null): void {
+  'worklet';
+  if (image) {
+    drawSplitterSprite(ctx, boss, flash, image);
+    return;
+  }
   if (splitterIsSplit(boss)) {
     for (let i = 0; i < boss.parts.length; i++) drawHalf(ctx, boss, boss.parts[i], i);
     return;

@@ -11,13 +11,22 @@ export const TIER_LABEL_KEYS: Record<Tier, MessageKey> = {
 };
 
 // 런처에 보여줄 게임 기본 정보
+// 게임 장르 (홈 화면 카드에 표시)
+export type GameGenre = 'action' | 'puzzle';
+
 export type GameInfo = {
   id: string;
   // 게임 이름, 설명의 번역 키 (실제 문구는 src/i18n/locales)
   titleKey: MessageKey;
   descriptionKey: MessageKey;
-  // 카드에 표시할 아이콘 (이미지가 준비되기 전까지 이모지 사용)
+  // 카드에 표시할 아이콘 (썸네일 그림이 없을 때 카드에 크게 그림)
   emoji: string;
+  // 장르: 큰 추천 카드는 액션 게임에서 고르고, 카드에 장르 이름을 보여 준다
+  genre: GameGenre;
+  // 카드 바탕색 (썸네일 그림이 없을 때, 그림 테두리 빛)
+  color: string;
+  // 카드 썸네일 그림 (앱 안 그림, require 값. 가로 16:9). 없으면 바탕색 + 아이콘
+  thumbnail?: number;
   // 이 게임을 열 수 있는 최소 구독 등급
   minTier: Tier;
   // 등급이 모자라도 앞에서부터 이만큼의 스테이지는 맛보기로 할 수 있다 (러너 5, 비행기 슈팅 4)

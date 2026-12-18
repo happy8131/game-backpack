@@ -4,7 +4,9 @@ import { drawHermit } from './bosses/draw-hermit';
 import { drawManta } from './bosses/draw-manta';
 import { drawOctopus } from './bosses/draw-octopus';
 import { drawWhale } from './bosses/draw-whale';
+import { drawBossSprite } from './draw-sprites';
 import { BUBBLE_WORLD_SIZE, SPIKE_RADIUS, TILE } from './physics';
+import type { BubbleSprites } from './sprites';
 import type { Spike } from './spikes';
 
 // 보스·보스가 쏜 것 그리기 (worklet), 화면 위쪽 보스 체력 막대. 보스 모양은 bosses/draw-*.ts
@@ -18,13 +20,18 @@ const BAR_BACK = 'rgba(0, 0, 0, 0.45)';
 const BAR_FILL = '#ff6b6b';
 const BAR_FILL_ANGRY = '#ff3b3b';
 
-export function drawBoss(ctx: DrawContext, boss: Boss | null): void {
+export function drawBoss(ctx: DrawContext, boss: Boss | null, sprites: BubbleSprites): void {
   'worklet';
   if (boss === null || boss.hp <= 0) return;
   const flash = boss.flash > 0;
   const angry = isBossAngry(boss);
   // 공격 예고 중에는 좌우로 떤다
   const shake = boss.windup > 0 ? Math.sin(boss.windup * 70) * 2.5 : 0;
+  const image = sprites[`boss-${boss.kind}`];
+  if (image) {
+    drawBossSprite(ctx, image, sprites, boss, flash, angry, shake);
+    return;
+  }
   if (boss.kind === 'octopus') drawOctopus(ctx, boss, flash, angry, shake);
   else if (boss.kind === 'manta') drawManta(ctx, boss, flash, angry, shake);
   else if (boss.kind === 'whale') drawWhale(ctx, boss, flash, angry, shake);

@@ -1,6 +1,7 @@
-import { Stack } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { StatusBar } from 'expo-status-bar';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SubscribeGuideModal } from '@/components/subscribe-guide-modal';
 import { ThemedText } from '@/components/themed-text';
@@ -9,17 +10,15 @@ import { Spacing } from '@/constants/theme';
 import { useBackgroundMusic } from '@/feedback';
 import { canEnterGame, canPlayStage } from '@/games/access';
 import { findGame } from '@/games/catalog';
-import { getGameMusic, needsGameLoading, renderGame } from '@/games/registry';
+import { getGameLoading, getGameMusic, renderGame } from '@/games/registry';
 import { StageSessionProvider, type StageSession } from '@/games/stage-session';
 import { TIER_LABEL_KEYS, type GameInfo } from '@/games/types';
+import { GameTopBar } from '@/games/ui/game-top-bar';
+import { GAME_TOP_BAR_HEIGHT } from '@/games/ui/top-bar-colors';
 import { useUserTier } from '@/hooks/use-user-tier';
 import { useI18n } from '@/i18n';
 
 import { GameLoading } from './game-loading';
-
-// 로딩 화면: 화면이 열리는 움직임이 끝난 뒤 게임을 띄운다. 게임이 뜨면 바로 걷는다
-// (덮어 둔 채로 두면 뒤에서 게임이 먼저 시작돼 보이지 않는 사이에 맞을 수 있음)
-const MOUNT_GAME_MS = 500;
 
 type GameScreenProps = {
   gameId: string;
@@ -36,23 +35,25 @@ export function GameScreen({ gameId }: GameScreenProps) {
 
   // 등급을 확인했고 들어갈 수 있을 때만 게임을 띄운다
   const canEnter = game !== undefined && userTier !== null && canEnterGame(userTier, game);
-  // 액션 게임은 로딩 화면을 먼저 보여 주고 (2026-12-18 사용자 요청), 그 뒤에서 게임을 띄운다
-  const loading = canEnter && needsGameLoading(game.id);
-  const [gameMounted, setGameMounted] = useState(false);
-  useEffect(() => {
-    if (!loading) return;
-    const timer = setTimeout(() => setGameMounted(true), MOUNT_GAME_MS);
-    return () => clearTimeout(timer);
-  }, [loading]);
+  // 액션 게임은 게임별 로딩 화면을 먼저 보여 주고, 누르면 게임을 띄운다 (2026-12-18 사용자 결정).
+  // 게임은 누른 뒤에 띄운다: 뜨자마자 시작하는 게임(버블 해달, 로드 레이서)이 가려진 채 시작되지 않게
+  const loadingInfo = canEnter ? getGameLoading(game.id) : null;
+  const [started, setStarted] = useState(false);
+  const showLoading = loadingInfo !== null && !started;
   // 게임마다 자기 배경음을 튼다 (잠긴 화면·확인 중·로딩 중에는 틀지 않음)
-  useBackgroundMusic(canEnter && (!loading || gameMounted) ? getGameMusic(game.id) : null);
+  useBackgroundMusic(canEnter && !showLoading ? getGameMusic(game.id) : null);
 
   return (
     <ThemedView style={styles.container}>
-      <Stack.Screen options={{ title: game ? t(game.titleKey) : t('game.fallbackTitle') }} />
+      {/* 게임 중에는 휴대폰 상태 표시줄(시계·배터리)을 숨긴다 (2026-12-18 전체화면 개편) */}
+      <StatusBar hidden />
       {/* 스크롤은 게임 안(GameLayout의 판 영역)에서만 일어난다 */}
       {renderBody()}
-      {loading && !gameMounted && game && <GameLoading emoji={game.emoji} title={t(game.titleKey)} />}
+      {showLoading && game && (
+        <GameLoading info={loadingInfo} thumbnail={game.thumbnail} emoji={game.emoji} title={t(game.titleKey)} onStart={() => setStarted(true)} />
+      )}
+      {/* 로딩 화면에서도 나가기·소리 버튼 */}
+      {showLoading && <GameTopBar />}
       {game && (
         <SubscribeGuideModal
           visible={guideVisible}
@@ -75,8 +76,8 @@ export function GameScreen({ gameId }: GameScreenProps) {
       showSubscribeGuide: () => setGuideVisible(true),
       lockedTierLabel: t(TIER_LABEL_KEYS[game.minTier]),
     };
-    // 로딩 화면 뒤에서 게임을 띄울 때까지 기다린다
-    if (loading && !gameMounted) return null;
+    // 로딩 화면을 누를 때까지 게임을 띄우지 않는다
+    if (showLoading) return null;
     return (
       <StageSessionProvider value={session}>
         {renderGame(game.id) ?? <Message text={t('game.comingSoon')} />}
@@ -89,25 +90,41 @@ export function GameScreen({ gameId }: GameScreenProps) {
 function TierLocked({ game }: { game: GameInfo }) {
   const { t } = useI18n();
   return (
-    <View style={[styles.message, styles.locked]}>
+    <Notice gap>
       <ThemedText style={styles.lockIcon}>🔒</ThemedText>
       <ThemedText type="default">{t('game.locked', { tier: t(TIER_LABEL_KEYS[game.minTier]) })}</ThemedText>
-    </View>
+    </Notice>
   );
 }
 
 function Message({ text }: { text: string }) {
   return (
-    <View style={styles.message}>
+    <Notice>
       <ThemedText type="default" themeColor="textSecondary">
         {text}
       </ThemedText>
+    </Notice>
+  );
+}
+
+// 안내 화면 틀: 머리말이 없으니 위 막대(나가기)를 겹치고 그 아래에 안내를 둔다
+function Notice({ children, gap = false }: { children: ReactNode; gap?: boolean }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={styles.notice}>
+      <View style={[styles.message, gap && styles.locked, { paddingTop: insets.top + GAME_TOP_BAR_HEIGHT + Spacing.four }]}>
+        {children}
+      </View>
+      <GameTopBar />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
+  },
+  notice: {
     flex: 1,
   },
   // 안내 문구(없음, 확인 중, 잠김, 준비 중)는 위쪽 가운데에 둔다

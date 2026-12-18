@@ -1,7 +1,7 @@
 import type { Particle } from '../action/particles';
 import type { Ring } from '../action/rings';
 import type { Item } from './items';
-import { MAX_HEARTS, MIN_POWER, PLAYER_START, type BossKind, type EnemyKind } from './physics';
+import { MAX_HEARTS, MIN_POWER, PLAYER_START, type BossKind, type BulletTier, type EnemyKind } from './physics';
 import type { SkyShooterConfig, SkyShooterStage } from './stages';
 import { createMinionSpawns, createSpawns, type EnemyPath, type Spawn } from './waves';
 
@@ -88,7 +88,8 @@ export type Boss = {
   blockedHits: number;
 };
 
-export type Bullet = { x: number; y: number; vx: number; vy: number };
+// tier: 적 총알 등급 (없으면 잡몹 총알, physics.ts BULLET_TIER). 내 총알은 쓰지 않는다
+export type Bullet = { x: number; y: number; vx: number; vy: number; tier?: BulletTier };
 
 export type SkyShooterWorld = {
   phase: SkyShooterPhase;
@@ -166,7 +167,13 @@ export type SkyShooterEvent =
 
 // power, hearts: 시작 공격 단계와 하트. 스테이지를 깨고 이어서 시작하면 그때 값을 그대로 가져온다
 // (2026-12-18 결정: 하트는 스테이지가 바뀌어도 다시 채우지 않고 드롭으로만 채운다)
-export function createSkyShooterWorld(stage: SkyShooterStage, power = MIN_POWER, hearts = MAX_HEARTS): SkyShooterWorld {
+// special: 시작 필살기 게이지. 깨고 이어 가면 그대로, 격추된 뒤 다시 도전하면 가득 (2026-12-18 결정)
+export function createSkyShooterWorld(
+  stage: SkyShooterStage,
+  power = MIN_POWER,
+  hearts = MAX_HEARTS,
+  special = 0
+): SkyShooterWorld {
   return {
     phase: 'ready',
     config: stage.config,
@@ -192,7 +199,7 @@ export function createSkyShooterWorld(stage: SkyShooterStage, power = MIN_POWER,
     heartDropped: false,
     heartCooldown: 0,
     killsSincePower: 0,
-    special: 0,
+    special,
     specialFlash: 0,
     specialGuard: 0,
     score: 0,

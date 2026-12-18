@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Spacing } from '@/constants/theme';
+
+import { GameTopBar } from './ui/game-top-bar';
+import { GAME_TOP_BAR_HEIGHT } from './ui/top-bar-colors';
 
 type GameLayoutProps = {
   // 위에 고정되는 부분 (스테이지 탭, 상태 줄 등). 스크롤해도 움직이지 않는다.
@@ -12,10 +16,11 @@ type GameLayoutProps = {
   maxWidth: number;
 };
 
-// 게임 화면 공통 틀: 상단 고정 + 판 영역만 스크롤
+// 퍼즐 게임 화면 공통 틀: 맨 위 위 막대(나가기·소리, 2026-12-18 전체화면 개편) + 상단 고정 + 판 영역만 스크롤
 export function GameLayout({ top, children, maxWidth }: GameLayoutProps) {
+  const insets = useSafeAreaInsets();
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top + GAME_TOP_BAR_HEIGHT, paddingBottom: insets.bottom }]}>
       {top && (
         <View style={styles.top}>
           <View style={[styles.topInner, { maxWidth }]}>{top}</View>
@@ -30,6 +35,7 @@ export function GameLayout({ top, children, maxWidth }: GameLayoutProps) {
         overScrollMode="never">
         <View style={[styles.body, { maxWidth }]}>{children}</View>
       </ScrollView>
+      <GameTopBar />
     </View>
   );
 }

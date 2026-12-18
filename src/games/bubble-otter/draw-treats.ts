@@ -1,5 +1,7 @@
 import { fillBox, fillCircle, fillPolygon, type DrawContext } from '../action/drawing';
 import { TREAT_BLINK_SECONDS, TREAT_LIFE_SECONDS, TREAT_SIZE } from './physics';
+import { drawTreatSprite } from './draw-sprites';
+import { TREAT_SPRITES, type BubbleSprites } from './sprites';
 import type { Treat } from './treats';
 
 // 간식 그리기 (worklet): 꽃게 → 조개, 해파리 → 복숭아, 복어 → 딸기, 돌진 물고기 → 수박, 갈매기 → 생선. 사라지기 직전에는 깜빡인다
@@ -106,11 +108,16 @@ function drawFish(ctx: DrawContext, x: number, bottom: number): void {
   fillCircle(ctx, { x: x + 4, y: cy - 1, radius: 1.2 }, '#1f1a17');
 }
 
-export function drawTreats(ctx: DrawContext, treats: readonly Treat[]): void {
+export function drawTreats(ctx: DrawContext, treats: readonly Treat[], sprites: BubbleSprites): void {
   'worklet';
   for (const treat of treats) {
     const left = TREAT_LIFE_SECONDS - treat.age;
     if (left < TREAT_BLINK_SECONDS && Math.sin(treat.age * 22) > 0.2) continue;
+    const image = sprites[TREAT_SPRITES[treat.kind]];
+    if (image) {
+      drawTreatSprite(ctx, image, treat.x, treat.y);
+      continue;
+    }
     if (treat.kind === 'crab') drawShell(ctx, treat.x, treat.y);
     else if (treat.kind === 'jelly') drawPeach(ctx, treat.x, treat.y);
     else if (treat.kind === 'puffer') drawStrawberry(ctx, treat.x, treat.y);

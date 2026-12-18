@@ -1,5 +1,8 @@
+import type { SkImage } from '@shopify/react-native-skia';
+
 import { fillBackground, fillBox, fillCircle, fillPolygon, type DrawContext } from '../action/drawing';
 import { BUBBLE_WORLD_SIZE } from './physics';
+import { drawBackgroundSprite } from './draw-sprites';
 import type { BubbleTheme } from './themes';
 
 // 구간별 배경 (worklet): 해변·동굴·산호초·폭풍 바다
@@ -90,6 +93,25 @@ function drawCoral(ctx: DrawContext, time: number): void {
   }
 }
 
+// 폭풍 비 줄기 (도형 배경과 그림 배경 위에 함께 쓴다)
+function drawRain(ctx: DrawContext, time: number): void {
+  'worklet';
+  for (let index = 0; index < 26; index += 1) {
+    const x = ((index * 29 + time * 160) % (width + 60)) - 30;
+    const y = (index * 71 + time * 420) % height;
+    fillPolygon(
+      ctx,
+      [
+        [x, y],
+        [x + 1.5, y],
+        [x - 5.5, y + 14],
+        [x - 7, y + 14],
+      ],
+      'rgba(200, 215, 235, 0.45)'
+    );
+  }
+}
+
 // 폭풍 바다: 먹구름 하늘, 비스듬한 빗줄기, 가끔 번쩍이는 번개, 거친 물결
 function drawStorm(ctx: DrawContext, time: number): void {
   'worklet';
@@ -118,24 +140,23 @@ function drawStorm(ctx: DrawContext, time: number): void {
       '#5b7590'
     );
   }
-  for (let index = 0; index < 26; index += 1) {
-    const x = ((index * 29 + time * 160) % (width + 60)) - 30;
-    const y = (index * 71 + time * 420) % height;
-    fillPolygon(
-      ctx,
-      [
-        [x, y],
-        [x + 1.5, y],
-        [x - 5.5, y + 14],
-        [x - 7, y + 14],
-      ],
-      'rgba(200, 215, 235, 0.45)'
-    );
-  }
+  drawRain(ctx, time);
 }
 
-export function drawBackground(ctx: DrawContext, theme: BubbleTheme, time: number): void {
+// 배경 그림이 있으면 그림으로 (폭풍은 그 위에 번개 번쩍임과 비), 없으면 도형으로
+export function drawBackground(ctx: DrawContext, theme: BubbleTheme, time: number, image: SkImage | null): void {
   'worklet';
+  if (image) {
+    drawBackgroundSprite(ctx, image);
+    if (theme === 'storm') {
+      const flashPhase = time % 6.2;
+      if (flashPhase < 0.12 || (flashPhase > 0.2 && flashPhase < 0.26)) {
+        fillBackground(ctx, width, height, 'rgba(220, 230, 255, 0.35)');
+      }
+      drawRain(ctx, time);
+    }
+    return;
+  }
   if (theme === 'cave') drawCave(ctx, time);
   else if (theme === 'coral') drawCoral(ctx, time);
   else if (theme === 'storm') drawStorm(ctx, time);

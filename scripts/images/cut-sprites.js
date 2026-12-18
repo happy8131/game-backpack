@@ -1,0 +1,304 @@
+#!/usr/bin/env node
+
+/**
+ * 게임 그림의 단색 배경을 투명하게 따내고 여백을 잘라 PNG로 저장한다.
+ * 생성 그림(JPG)은 배경이 단색(비행기 슈팅 남색, 버블 해달 초록)이라, 가장자리에서 배경색과 비슷한 칸만 이어서 지운다
+ * (가운데 어두운 조종석 등은 남음). 초록 배경은 그림 테두리에 묻은 초록 기를 빼 준다.
+ * 배경 그림(bg-*)과 블록(tile-*)은 따내지 않고 크기만 줄여 JPG로 저장한다.
+ *
+ * 실행: npm run sprites
+ * - preview/<게임>/*.jpg → assets/images/games/<게임>/<이름>.png (배경·블록은 .jpg)
+ * 이미지 처리는 Expo가 이미 쓰는 jimp-compact를 쓴다 (새 라이브러리를 더하지 않음).
+ */
+
+const fs = require('fs');
+const path = require('path');
+const Jimp = require('jimp-compact');
+
+const ROOT = path.join(__dirname, '..', '..');
+const GAMES = ['sky-shooter', 'bubble-otter'];
+// 배경 판정 (색 거리):
+// - HARD 안쪽이면 배경
+// - 배경이 가장자리로 갈수록 조금씩 밝아지는 그림이 있어서, 이웃 배경 칸과 STEP 안쪽으로 비슷하고
+//   배경색과 MAX_DRIFT 안쪽이면 그것도 배경으로 이어 간다 (그림 테두리는 색이 확 바뀌어 여기서 멈춤)
+// - 배경과 닿은 그림 테두리 칸은 SOFT까지 반투명으로 부드럽게
+const HARD = 24;
+const STEP = 6;
+const MAX_DRIFT = 34;
+const SOFT = 42;
+// 잘라낸 뒤 긴 변 최대 크기 (보스는 크게 그려지므로 더 크게). 버블 해달은 화면에 작게 그려져 더 작게
+const MAX_SIDES = {
+  'sky-shooter': { normal: 256, boss: 384 },
+  'bubble-otter': { normal: 160, boss: 320 },
+};
+const PADDING = 2;
+// 배경 그림 가로 크기, 블록 한 변 크기
+const BACKGROUND_WIDTH = 720;
+const TILE_SIDE = 96;
+const JPG_QUALITY = 82;
+
+function colorDistance(data, index, color) {
+  const dr = data[index] - color[0];
+  const dg = data[index + 1] - color[1];
+  const db = data[index + 2] - color[2];
+  return Math.sqrt(dr * dr + dg * dg + db * db);
+}
+
+// 가장자리 칸들의 가운데 값(중앙값)을 배경색으로 본다
+function borderColor(image) {
+  const { width, height, data } = image.bitmap;
+  const channels = [[], [], []];
+  const add = (x, y) => {
+    const index = (y * width + x) * 4;
+    for (let c = 0; c < 3; c += 1) channels[c].push(data[index + c]);
+  };
+  for (let x = 0; x < width; x += 1) {
+    add(x, 0);
+    add(x, height - 1);
+  }
+  for (let y = 0; y < height; y += 1) {
+    add(0, y);
+    add(width - 1, y);
+  }
+  return channels.map((values) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)]);
+}
+
+// 가장자리에서 시작해 배경 칸을 이어서 지운다. 배경과 닿은 그림 테두리는 거리에 따라 반투명
+function removeBackground(image) {
+  const { width, height, data } = image.bitmap;
+  const background = borderColor(image);
+  const removed = new Uint8Array(width * height);
+  const queued = new Uint8Array(width * height);
+  // 칸 번호와 그 칸으로 이어 온 이웃 배경 칸 번호
+  const queue = new Int32Array(width * height);
+  const from = new Int32Array(width * height);
+  const edges = [];
+  let head = 0;
+  let tail = 0;
+  const push = (cell, parent) => {
+    if (queued[cell]) return;
+    queued[cell] = 1;
+    queue[tail] = cell;
+    from[tail] = parent;
+    tail += 1;
+  };
+  for (let x = 0; x < width; x += 1) {
+    push(x, -1);
+    push((height - 1) * width + x, -1);
+  }
+  for (let y = 0; y < height; y += 1) {
+    push(y * width, -1);
+    push(y * width + width - 1, -1);
+  }
+  while (head < tail) {
+    const cell = queue[head];
+    const parent = from[head];
+    head += 1;
+    const index = cell * 4;
+    const distance = colorDistance(data, index, background);
+    let isBackground = distance <= HARD;
+    if (!isBackground && parent >= 0 && distance <= MAX_DRIFT) {
+      const p = parent * 4;
+      isBackground = colorDistance(data, index, [data[p], data[p + 1], data[p + 2]]) <= STEP;
+    }
+    if (!isBackground) {
+      edges.push(cell);
+      continue;
+    }
+    removed[cell] = 1;
+    data[index + 3] = 0;
+    const x = cell % width;
+    const y = (cell - x) / width;
+    if (x > 0) push(cell - 1, cell);
+    if (x < width - 1) push(cell + 1, cell);
+    if (y > 0) push(cell - width, cell);
+    if (y < height - 1) push(cell + width, cell);
+  }
+  // 그림 테두리: 배경색에 가까울수록 투명하게
+  for (const cell of edges) {
+    const index = cell * 4;
+    const distance = colorDistance(data, index, background);
+    if (distance < SOFT) data[index + 3] = Math.round((255 * Math.max(0, distance - HARD)) / (SOFT - HARD));
+  }
+  if (isGreen(background)) {
+    removeGreenPockets(image, background, removed);
+    removeGreenSpill(image, edges, removed);
+    removeSpecks(image);
+  }
+}
+
+// 그림 안에 갇힌 초록 배경(다리 사이 등)도 지운다. 초록 배경은 그림에 같은 색이 없어 안전하다
+function removeGreenPockets(image, background, removed) {
+  const { width, height, data } = image.bitmap;
+  for (let cell = 0; cell < width * height; cell += 1) {
+    if (removed[cell]) continue;
+    const index = cell * 4;
+    if (colorDistance(data, index, background) <= HARD) {
+      data[index + 3] = 0;
+      removed[cell] = 1;
+    }
+  }
+}
+
+// 배경을 지우고 남은 작은 점(따로 떨어진 진한 칸 덩어리)을 지운다. 점이 남으면 자를 상자가 커져
+// 동작 그림마다 크기가 달라 보였다 (2026-12-19). 반짝이·물방울처럼 일부러 떨어진 조각은 이보다 크다.
+// 그림 생성기가 오른쪽 아래 구석에 찍는 작은 별 표시도 지운다 (구석 안에만 있고 가장 큰 덩어리의 3%보다 작은 것)
+const SPECK_MAX = 120;
+const CORNER = 0.84;
+const CORNER_MAX_SHARE = 0.03;
+
+function removeSpecks(image) {
+  const { width, height, data } = image.bitmap;
+  const label = new Int32Array(width * height);
+  const parts = [];
+  for (let start = 0; start < width * height; start += 1) {
+    if (label[start] !== 0 || data[start * 4 + 3] < 128) continue;
+    const id = parts.length + 1;
+    const cells = [start];
+    label[start] = id;
+    let minX = width;
+    let minY = height;
+    for (let read = 0; read < cells.length; read += 1) {
+      const cell = cells[read];
+      const x = cell % width;
+      const y = (cell - x) / width;
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      for (let dy = -1; dy <= 1; dy += 1) {
+        for (let dx = -1; dx <= 1; dx += 1) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+          const other = ny * width + nx;
+          if (label[other] !== 0 || data[other * 4 + 3] < 128) continue;
+          label[other] = id;
+          cells.push(other);
+        }
+      }
+    }
+    parts.push({ cells, minX, minY });
+  }
+  const largest = parts.reduce((most, part) => Math.max(most, part.cells.length), 0);
+  for (const part of parts) {
+    const small = part.cells.length <= SPECK_MAX;
+    const cornerMark =
+      part.minX > width * CORNER && part.minY > height * CORNER && part.cells.length < largest * CORNER_MAX_SHARE;
+    if (!small && !cornerMark) continue;
+    // 덩어리와 그 둘레의 옅은 칸을 함께 지운다
+    for (const cell of part.cells) {
+      const x = cell % width;
+      const y = (cell - x) / width;
+      for (let dy = -2; dy <= 2; dy += 1) {
+        for (let dx = -2; dx <= 2; dx += 1) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+          const other = ny * width + nx;
+          if (other === cell || data[other * 4 + 3] < 128) data[other * 4 + 3] = 0;
+        }
+      }
+    }
+  }
+}
+
+function isGreen(color) {
+  return color[1] > color[0] + 60 && color[1] > color[2] + 60;
+}
+
+// 초록 배경에서 따낸 그림: 테두리와 그 안쪽 두 칸까지 초록이 비쳐 있으면 초록을 빨강·파랑 중 큰 값까지 낮춘다
+const SPILL_DEPTH = 2;
+
+function removeGreenSpill(image, edges, removed) {
+  const { width, height, data } = image.bitmap;
+  const seen = new Uint8Array(width * height);
+  let ring = edges.filter((cell) => !removed[cell]);
+  for (let depth = 0; depth <= SPILL_DEPTH && ring.length > 0; depth += 1) {
+    const next = [];
+    for (const cell of ring) {
+      if (seen[cell]) continue;
+      seen[cell] = 1;
+      const index = cell * 4;
+      const cap = Math.max(data[index], data[index + 2]);
+      if (data[index + 1] > cap) data[index + 1] = cap;
+      const x = cell % width;
+      const y = (cell - x) / width;
+      if (x > 0 && !removed[cell - 1]) next.push(cell - 1);
+      if (x < width - 1 && !removed[cell + 1]) next.push(cell + 1);
+      if (y > 0 && !removed[cell - width]) next.push(cell - width);
+      if (y < height - 1 && !removed[cell + width]) next.push(cell + width);
+    }
+    ring = next;
+  }
+}
+
+// 보이는 칸을 감싸는 상자로 자른다. 지우다 남은 작은 점은 무시하도록, 진하게 보이는 칸이
+// MIN_COUNT개 이상인 줄만 센다. 상자 밖에 남은 점은 잘려 나간다
+const MIN_COUNT = 3;
+
+function cropToContent(image) {
+  const { width, height, data } = image.bitmap;
+  const columns = new Int32Array(width);
+  const rows = new Int32Array(height);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (data[(y * width + x) * 4 + 3] < 128) continue;
+      columns[x] += 1;
+      rows[y] += 1;
+    }
+  }
+  const first = (counts) => counts.findIndex((count) => count >= MIN_COUNT);
+  const last = (counts) => counts.length - 1 - [...counts].reverse().findIndex((count) => count >= MIN_COUNT);
+  const left = first(columns);
+  if (left < 0) return image;
+  const x0 = Math.max(0, left - PADDING);
+  const y0 = Math.max(0, first(rows) - PADDING);
+  const x1 = Math.min(width - 1, last(columns) + PADDING);
+  const y1 = Math.min(height - 1, last(rows) + PADDING);
+  return image.crop(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+}
+
+async function cutSprite(source, target, maxSide) {
+  const image = await Jimp.read(source);
+  removeBackground(image);
+  const cropped = cropToContent(image);
+  const { width, height } = cropped.bitmap;
+  const scale = Math.min(1, maxSide / Math.max(width, height));
+  if (scale < 1) cropped.resize(Math.round(width * scale), Math.round(height * scale), Jimp.RESIZE_BILINEAR);
+  await cropped.writeAsync(target);
+  return cropped.bitmap;
+}
+
+// 배경·블록: 배경을 따내지 않고 크기만 줄인다
+async function resizeOnly(source, target, width, height) {
+  const image = await Jimp.read(source);
+  image.resize(width, height, Jimp.RESIZE_BILINEAR).quality(JPG_QUALITY);
+  await image.writeAsync(target);
+  return image.bitmap;
+}
+
+async function main() {
+  for (const game of GAMES) {
+    const sourceDir = path.join(ROOT, 'preview', game);
+    const outputDir = path.join(ROOT, 'assets', 'images', 'games', game);
+    fs.mkdirSync(outputDir, { recursive: true });
+    for (const file of fs.readdirSync(sourceDir).filter((name) => name.endsWith('.jpg')).sort()) {
+      const name = path.basename(file, '.jpg');
+      const isBackground = name.startsWith('bg-');
+      const isTile = name.startsWith('tile-');
+      const target = path.join(outputDir, `${name}.${isBackground || isTile ? 'jpg' : 'png'}`);
+      const maxSide = MAX_SIDES[game][name.includes('boss') ? 'boss' : 'normal'];
+      const { width, height } = isBackground
+        ? await resizeOnly(path.join(sourceDir, file), target, BACKGROUND_WIDTH, Jimp.AUTO)
+        : isTile
+          ? await resizeOnly(path.join(sourceDir, file), target, TILE_SIDE, TILE_SIDE)
+          : await cutSprite(path.join(sourceDir, file), target, maxSide);
+      const kb = (fs.statSync(target).size / 1024).toFixed(1);
+      console.log(`${game}/${path.basename(target)}`.padEnd(40), `${width}x${height}`.padStart(9), `${kb}KB`.padStart(9));
+    }
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

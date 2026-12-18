@@ -13,7 +13,7 @@ import {
   SHOOT_COOLDOWN_SECONDS,
   TILE,
 } from './physics';
-import { fireJet } from './water-cannon';
+import { fireJet } from './jet-fire';
 import type { BubbleEvent, BubbleWorld } from './world';
 
 // 방울 (worklet): 쏘기, 날아가다 떠오르기, 천장 아래 머물기, 저절로 터지기

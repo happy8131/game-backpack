@@ -46,7 +46,9 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "sounds": "node scripts/generate-sounds.js"
+    "sounds": "node scripts/generate-sounds.js",
+    "sprites": "node scripts/images/cut-sprites.js",
+    "thumbnails": "node scripts/images/thumbnails.js"
   },
   "private": true
 }

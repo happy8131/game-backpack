@@ -35,7 +35,7 @@ export const QUALIFY_STARS = 3;
 export type RoadRacerStage = StageDefinition<RacerConfig, RankStars>;
 
 // 개발 중 확인용: true면 앞 코스를 안 깨도 모든 코스를 고를 수 있다 (출시 빌드에서는 늘 꺼짐)
-export const DEV_UNLOCK_ALL_STAGES = __DEV__ && false;
+export const DEV_UNLOCK_ALL_STAGES = __DEV__ && true;
 
 const straight = (length: number, width = 180): CourseSection => ({ length, shift: 0, width });
 const bend = (length: number, shift: number, width = 150): CourseSection => ({ length, shift, width });

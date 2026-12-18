@@ -2,7 +2,7 @@ import type { Particle } from '../action/particles';
 import { createBoss, type Boss } from './boss';
 import type { Bubble } from './bubbles';
 import type { Item } from './items';
-import type { Jet } from './water-cannon';
+import type { Jet } from './jet-fire';
 import { createEnemy, type Enemy } from './enemies';
 import type { LevelMap } from './levels';
 import { BUBBLE_WORLD_SIZE, MAX_HEARTS, OTTER_HEIGHT, TILE } from './physics';

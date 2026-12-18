@@ -4,26 +4,19 @@ import { bossBox } from './boss';
 import { damageBoss } from './boss-combat';
 import { enemyBox, type Enemy } from './enemies';
 import { maybeDropItems } from './items';
-import { BUBBLE_WORLD_SIZE, CANNON_DAMAGE, JET_HEIGHT, JET_LENGTH, JET_SPEED, OTTER_HEIGHT, TILE } from './physics';
+import type { Jet } from './jet-fire';
+import { BUBBLE_WORLD_SIZE, CANNON_DAMAGE, JET_HEIGHT, JET_LENGTH, TILE } from './physics';
 import { KILL_POINTS, TRAP_POINTS } from './scoring';
 import { spawnTreat } from './treats';
 import type { BubbleEvent, BubbleWorld } from './world';
 
 // 물대포 (worklet): 물대포가 남아 있으면 쏘기 버튼이 방울 대신 물대포를 쏜다.
-// 곧게 빠르게 날아가 처음 닿은 적을 바로 잡고(가두기 없이 간식으로), 보스에게는 체력 2를 깎는다. 벽에 닿으면 흩어진다
-export type Jet = { x: number; y: number; vx: number };
+// 곧게 빠르게 날아가 처음 닿은 적을 바로 잡고(가두기 없이 간식으로), 보스에게는 체력 2를 깎는다. 벽에 닿으면 흩어진다.
+// 발사(fireJet)는 jet-fire.ts에 있다
 
 const SPLASH_COLORS = ['#7fd3ff', '#d6f3ff', '#ffffff'];
 const MIN_X = TILE;
 const MAX_X = BUBBLE_WORLD_SIZE.width - TILE;
-
-export function fireJet(world: BubbleWorld, events: BubbleEvent[]): void {
-  'worklet';
-  const otter = world.otter;
-  world.jets.push({ x: otter.x + otter.facing * 12, y: otter.y - OTTER_HEIGHT / 2 - 2, vx: otter.facing * JET_SPEED });
-  world.cannonShots -= 1;
-  events.push({ type: 'jet', shots: world.cannonShots });
-}
 
 function splash(world: BubbleWorld, x: number, y: number): void {
   'worklet';

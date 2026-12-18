@@ -1,16 +1,17 @@
-import { fillBox, fillCircle, fillPolygon, strokeLine, type DrawContext } from '../action/drawing';
+import { fillBox, fillCircle, fillPolygon, type DrawContext } from '../action/drawing';
+import { drawEnemySprite, drawSniperAim } from './draw-enemy-sprites';
 import {
   DIVER_AIM_SECONDS,
   ENEMY_KINDS,
   MINE_FUSE_SECONDS,
   SHIELD_HALF_WIDTH,
   SHIELD_HP,
-  SNIPER_AIM_SECONDS,
-  SNIPER_LOCK_SECONDS,
 } from './physics';
+import type { SkyShooterSprites } from './sprites';
 import type { Enemy, SkyShooterWorld } from './world';
 
-// 적 그리기 (도형): 정찰기(빨간 삼각형), 지그재그기(보라 마름모), 포대기(주황 포대),
+// 적 그리기: 그림이 있으면 그림(draw-enemy-sprites.ts), 아직 못 불러왔으면 도형으로 그린다.
+// 도형: 정찰기(빨간 삼각형), 지그재그기(보라 마름모), 포대기(주황 포대),
 // 돌진기(청록 화살촉, 멈칫할 때 떨림), 저격기(분홍 날개, 조준선), 중간 보스(금색 큰 기체),
 // 방패기(파란 몸체와 아래쪽 방패), 기뢰(가시 달린 공, 터질 때가 다가오면 불빛이 빨라짐).
 // 기체는 나아가는 쪽을 향한다.
@@ -27,8 +28,6 @@ const COLORS = {
   mineSpike: '#5b6475',
   mineLight: '#ff4d4d',
   window: '#ffe8a3',
-  aimLine: 'rgba(255, 93, 143, 0.45)',
-  aimLineLocked: 'rgba(255, 59, 59, 0.9)',
   warn: '#ffffff',
   flash: '#ffffff',
 };
@@ -90,17 +89,7 @@ function drawDiver(ctx: DrawContext, enemy: Enemy, flash: boolean): void {
 function drawSniper(ctx: DrawContext, enemy: Enemy, flash: boolean): void {
   'worklet';
   const { x, y } = enemy;
-  // 조준선: 따라오는 동안은 옅게, 고정되면 진하고 굵게
-  if (enemy.state === 'aim') {
-    const locked = enemy.stateTime >= SNIPER_AIM_SECONDS - SNIPER_LOCK_SECONDS;
-    strokeLine(
-      ctx,
-      { x, y: y + 10 },
-      { x: enemy.aimX, y: enemy.aimY },
-      locked ? COLORS.aimLineLocked : COLORS.aimLine,
-      locked ? 2.5 : 1.2
-    );
-  }
+  drawSniperAim(ctx, enemy);
   const dark = flash ? COLORS.flash : COLORS.sniperDark;
   fillPolygon(ctx, [[x - 18, y - 10], [x - 6, y - 2], [x - 8, y + 6]], dark);
   fillPolygon(ctx, [[x + 18, y - 10], [x + 6, y - 2], [x + 8, y + 6]], dark);
@@ -157,10 +146,15 @@ function drawMine(ctx: DrawContext, enemy: Enemy, flash: boolean): void {
   if (blink) fillCircle(ctx, { x, y, radius: 4 + urgency * 2 }, COLORS.mineLight);
 }
 
-export function drawEnemies(ctx: DrawContext, world: SkyShooterWorld): void {
+export function drawEnemies(ctx: DrawContext, world: SkyShooterWorld, sprites: SkyShooterSprites): void {
   'worklet';
   for (const enemy of world.enemies) {
     const flash = enemy.flash > 0;
+    const image = sprites[enemy.kind];
+    if (image) {
+      drawEnemySprite(ctx, enemy, image, flash);
+      continue;
+    }
     switch (enemy.kind) {
       case 'scout':
         drawScout(ctx, enemy, flash);

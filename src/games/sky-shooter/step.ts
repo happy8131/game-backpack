@@ -2,11 +2,11 @@ import { updateParticles } from '../action/particles';
 import { updateRings } from '../action/rings';
 import type { TouchInput } from '../action/touch-input';
 import { createBoss, updateBoss } from './boss';
-import { moveBullets } from './bullets';
+import { markBulletTier, moveBullets } from './bullets';
 import { checkPlayerBullets, checkPlayerHit } from './combat';
 import { spawnEnemies, spawnMinions, updateEnemies, wavesFinished } from './enemies';
 import { updateItems } from './items';
-import { BOSS_WARNING_SECONDS } from './physics';
+import { BOSS_WARNING_SECONDS, BULLET_TIER } from './physics';
 import { autoFire, movePlayer } from './player';
 import { triggerSpecial } from './special';
 import type { SkyShooterEvent, SkyShooterWorld } from './world';
@@ -27,6 +27,16 @@ function updateBossEntry(world: SkyShooterWorld, dt: number, events: SkyShooterE
     world.bossWarning = BOSS_WARNING_SECONDS;
     events.push({ type: 'bossWarning' });
   }
+}
+
+// 보스를 움직이고 쏘게 한 뒤, 이번에 보스가 쏜 총알에 보스 등급을 붙인다
+// (보스가 단계를 올리며 화면 총알을 비웠으면 남은 총알이 모두 새로 쏜 것)
+function updateBossAndMark(world: SkyShooterWorld, dt: number, events: SkyShooterEvent[]): void {
+  'worklet';
+  const before = world.enemyBullets;
+  const count = before.length;
+  updateBoss(world, dt, events);
+  markBulletTier(world.enemyBullets, world.enemyBullets === before ? count : 0, BULLET_TIER.boss);
 }
 
 // 비행기 슈팅 한 프레임
@@ -64,7 +74,7 @@ export function stepSkyShooter(
       spawnMinions(world, dt);
       updateEnemies(world, dt);
       updateBossEntry(world, dt, events);
-      updateBoss(world, dt, events);
+      updateBossAndMark(world, dt, events);
       world.playerBullets = moveBullets(world.playerBullets, dt);
       world.enemyBullets = moveBullets(world.enemyBullets, dt);
       checkPlayerBullets(world, events);

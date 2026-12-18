@@ -24,7 +24,7 @@ export type BubbleOtterStage = StageDefinition<BubbleConfig, ScoreStars>;
 
 // 개발 중 확인용: true면 앞 스테이지를 안 깨도 모든 스테이지를 고를 수 있다 (출시 빌드에서는 늘 꺼짐).
 // 등급 잠금(무료 맛보기)은 그대로 적용된다
-export const DEV_UNLOCK_ALL_STAGES = __DEV__ && false;
+export const DEV_UNLOCK_ALL_STAGES = __DEV__ && true;
 
 // 별은 다른 액션 게임과 같은 점수 비율 (../score-stars.ts)
 export const BUBBLE_OTTER_MAX_STARS = SCORE_MAX_STARS;

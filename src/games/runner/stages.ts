@@ -38,7 +38,7 @@ export const RUNNER_MAX_STARS = SCORE_MAX_STARS;
 export type RunnerStage = StageDefinition<RunnerConfig, ScoreStars>;
 
 // 개발 확인용: true로 바꾸면 개발 중(Expo Go)에만 모든 코스를 연다 (__DEV__는 출시 빌드에서 false)
-export const DEV_UNLOCK_ALL_STAGES = __DEV__ && false;
+export const DEV_UNLOCK_ALL_STAGES = __DEV__ && true;
 
 // 장애물 종류 묶음 (구간마다 새 장애물이 하나씩 늘어난다)
 const DAY_1: readonly ObstacleKind[] = ['crate'];

@@ -34,7 +34,13 @@ export const SHOOT_SOUND_EVERY = 2;
 // 총구 불꽃이 보이는 시간
 export const MUZZLE_SECONDS = 0.05;
 
-export const ENEMY_BULLET_RADIUS = 5;
+// 적 총알 등급 (2026-12-18 결정: 중간 보스부터 강한 느낌이 나게 굵고 색이 다른 총알)
+// 0 잡몹(분홍), 1 중간 보스(주황), 2 보스(붉은 보라, 가장 굵고 빛남).
+// 그리는 크기만큼 맞는 범위를 키우면 너무 어려워서, 맞는 범위는 조금만 키운다
+export const BULLET_TIER = { normal: 0, elite: 1, boss: 2 } as const;
+export type BulletTier = (typeof BULLET_TIER)[keyof typeof BULLET_TIER];
+export const ENEMY_BULLET_DRAW_RADIUS: Record<BulletTier, number> = { 0: 5, 1: 7, 2: 9 };
+export const ENEMY_BULLET_HIT_RADIUS: Record<BulletTier, number> = { 0: 5, 1: 5.5, 2: 6.5 };
 
 // 하트와 맞은 뒤 잠깐 무적인 시간 (2026-12-15 결정: 러너처럼 하트 3개)
 export const MAX_HEARTS = 3;

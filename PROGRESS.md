@@ -224,3 +224,25 @@
 - 잡몹 무리 간격 ×0.8(stages.ts waveGap), 대포형·회전형·쌍포형 발 수 늘림(bosses/cannon·spinner·twin.ts), 1~7스테이지 보스 fireInterval 줄임(1: 1.4→1.2, 2: 1.9→1.6, 3: 1.2→1.05, 4: 1.15→1.05, 5: 1.6→1.45, 7: 1.4→1.3).
 - 정찰기 체력 2 → 1로 되돌림(사용자 요청).
 - 하트 이어 가기: 깬 뒤 다음 스테이지는 남은 하트 그대로(createSkyShooterWorld·createRoundState의 hearts 인자), 실패 뒤 다시 도전은 3개.
+- 비행기 슈팅 그림 넣기: preview/sky-shooter/*.jpg(사용자가 만든 그림) → npm run sprites(scripts/images/cut-sprites.js, 배경 남색을 이웃 비교로 따내고 작은 점 무시하고 자름) → assets/images/games/sky-shooter/*.png. sprites.ts·use-sprites.ts(useImage)·action/sprites.ts(drawSprite: 회전, 맞으면 하얗게). 판정 크기는 그대로, 그림을 못 불러오면 예전 도형. 보스 그림 자리는 bosses/draw-shared.ts BOSS_SPRITE_BOX(dy).
+- 막힌 점: 웹은 액션 게임 미지원이라 실기 확인 필요. 이미지 처리는 Expo가 이미 가진 jimp-compact를 씀(package.json에는 없음).
+- 4~7스테이지 보스 그림 따로(중포 순양함·톱날 원반·쌍동 전투선·불꽃 고리): stages.ts boss.sprite → 'boss-stage4'~'boss-stage7'. 공격은 그대로. cut-sprites.js MAX_DRIFT 70 → 34(남색 몸체가 배경으로 지워지던 것 고침).
+- 적 총알 등급(Bullet.tier): 중간 보스 주황(그림 7, 판정 5.5), 보스 붉은 보라+빛(그림 9, 판정 6.5), 잡몹 그대로(5). 보스 총알 표시는 step.ts updateBossAndMark, 중간 보스는 enemy-fire.ts.
+- 다시 도전하면 필살기 가득으로 시작(createSkyShooterWorld special 인자, 실패 뒤·비행 중 다시·게임 오버 뒤). 스테이지를 깨고 넘어갈 때는 0부터.
+- 필살기 가득은 격추 뒤 다시 도전만으로 좁힘(사용자 요청). 비행 중 처음부터·게임 오버 뒤는 0부터.
+- 필살기 게이지도 깨고 이어 가면 그대로(공격 단계·하트와 같이). 가득이면 💥 버튼도 켜진 채로 시작.
+- 액션 게임 로딩 화면: 게임별 정보 src/games/<게임>/loading.ts(GameLoadingInfo: 배경색·강조색·그림·팁 키), registry loading. 화면은 screens/game/game-loading·loading-progress·loading-tips. 1.6초 뒤 눌러서 시작, 누를 때 게임을 띄움. 그림은 비행기 슈팅만(내 비행기), 나머지는 아이콘.
+- 웹 오류 해결: 버블 해달 순환 import(boss-combat → bubbles → water-cannon → boss-combat)를 물대포 발사(fireJet·Jet)를 jet-fire.ts로 빼서 끊음. 웹에서 홈·로딩 화면 확인됨.
+- 비행기 슈팅 화면 이름을 스카이 스트라이커(Sky Striker)로 바꿈(12개 언어 games.skyShooter.title). 코드 id·폴더는 sky-shooter 그대로.
+- 홈 화면 개편: screens/launcher(launcher-layout 배치·날마다 추천, featured-card, game-tile, game-art, card-badge, launcher-header, launcher-colors). GameInfo에 genre·color·thumbnail 추가, 옛 components/game-card 삭제. 썸네일 7장 연결(catalog thumbnail, npm run thumbnails).
+- 로딩 화면을 게임 모음 앱처럼 바꿈: 그라데이션 배경(components/vertical-gradient, 띠 32장), 가운데 작은 썸네일(game.thumbnail), "거의 다 왔어요"(game.loadingAlmost). GameLoadingInfo는 backgroundTop·backgroundBottom·accentColor·tips. 웹에서 확인됨.
+- 썸네일 7장을 2D 플랫 카툰으로 교체(같은 파일 이름이라 코드 변경 없음, npm run thumbnails).
+- 게임 화면 전체화면: 게임 경로 headerShown false, 게임 중 StatusBar hidden. 공통 games/ui/game-top-bar(나가기·소리·일시정지), action/ui/action-screen·action-hud, 퍼즐은 game-layout에 위 막대. 옛 heart-hud·pause-button·score-bar·score-line·race-hud 삭제. 웹에서 Skia 그림 불러오기로 멈춰 sky-shooter/use-sprites.web.ts(그림 없음) 추가. 액션 게임 판 모습은 아이폰 확인 필요.
+- 버블 해달 그림 32장 연결: cut-sprites.js를 게임별 설정으로(초록 배경 따내기·안쪽 초록·초록 번짐 제거, bg-*·tile-*는 크기만 줄여 JPG, 버블 해달 최대 160/보스 320). 공통 action/use-skia-images(.web), sprites.ts flipX. bubble-otter/sprites.ts·draw-sprites.ts, 각 draw-*.ts는 그림 없으면 도형. 아이폰에서 크기 확인 필요(미리보기 합성으로만 확인).
+- 웹 스카이 스트라이커 'MakeImageFromEncoded' 오류: 그림 불러오기를 공통 action/use-skia-images 하나로 합침(sky-shooter/use-sprites.web.ts 삭제, Skia는 불러올 때만 건드리고 실패하면 null). 새 웹 번들에 웹용 훅만 들어간 것 확인. 개발 서버는 npx expo start -c로 다시 띄워야 반영됨.
+- 게임 열 때 잠깐 도형으로 보였다 그림으로 바뀌던 것: 로딩 화면에서 그림 미리 불러오기(GameLoadingInfo.preload, preloadSkiaImages 묶음 기억), 그림 다 불러와야 "눌러서 시작". 혹시 아직이면 게임판을 비워 둠(ready).
+- 몬스터 움직임: action/sprite-bands.ts(띠로 잘라 sway·flap·swim) → 해파리·복어·돌진 물고기·갈매기·문어·가오리·고래. 해달 5장·꽃게 2장·소라게 2장 동작 그림은 사용자가 만드는 중(문구 전달함).
+- 해달 동작 5장·꽃게·소라게 걷기 연결(draw-sprites drawOtterSprite·crabFrame·drawHermitSprite). cut-sprites에 작은 점·생성기 구석 별 표시 지우기 추가(이게 남아 그림마다 크기가 달랐음, 비행기 그림은 그대로).
+- 해달: 걷기 그림(생성기가 반대 발을 못 그림) 빼고 방울 든 처음 그림 + 뒤뚱 걷기(OTTER_WADDLE_*), 쏘기·점프 그림 유지. otter-idle·walk1·2 파일은 안 씀(assets·preview에 남아 있음).
+- 해달 점프 그림 뺌(사용자 요청): 공중에서도 방울 든 처음 그림.
+- 2026-12-19 마무리: 액션 게임 4개 DEV_UNLOCK_ALL_STAGES 모두 true(출시 전 false로). 다음: 러너·로드 레이서 이어서. 6b0d4f8 뒤로 커밋 안 함.

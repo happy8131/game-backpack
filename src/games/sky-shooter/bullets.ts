@@ -1,4 +1,4 @@
-import { ENEMY_BULLET_RADIUS, SKY_WORLD_SIZE } from './physics';
+import { ENEMY_BULLET_HIT_RADIUS, SKY_WORLD_SIZE, type BulletTier } from './physics';
 import type { Bullet } from './world';
 
 // 총알 만들기와 움직이기 (worklet)
@@ -58,7 +58,13 @@ export function moveBullets(bullets: Bullet[], dt: number): Bullet[] {
   return alive;
 }
 
+// 적 총알 등급을 붙인다: from번째부터 새로 쏜 총알 (중간 보스, 보스)
+export function markBulletTier(bullets: Bullet[], from: number, tier: BulletTier): void {
+  'worklet';
+  for (let i = from; i < bullets.length; i++) bullets[i].tier = tier;
+}
+
 export function enemyBulletCircle(bullet: Bullet) {
   'worklet';
-  return { x: bullet.x, y: bullet.y, radius: ENEMY_BULLET_RADIUS };
+  return { x: bullet.x, y: bullet.y, radius: ENEMY_BULLET_HIT_RADIUS[bullet.tier ?? 0] };
 }

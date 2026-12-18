@@ -1,11 +1,9 @@
-import { StyleSheet, View } from 'react-native';
-
-import { Spacing } from '@/constants/theme';
 import { useSoundSet } from '@/feedback';
 import { useI18n } from '@/i18n';
 
 import { GameCanvas } from '../action/game-canvas';
-import { HeartHud } from '../action/ui/heart-hud';
+import { ActionHud } from '../action/ui/action-hud';
+import { ActionScreen } from '../action/ui/action-screen';
 import { PauseOverlay } from '../action/ui/pause-overlay';
 import { StartHint } from '../action/ui/start-hint';
 import { ClearPanel } from '../ui/clear-panel';
@@ -14,7 +12,6 @@ import { StagePicker } from '../ui/stage-picker';
 import { drawRunnerWorld } from './draw';
 import { MAX_HEARTS, RUNNER_WORLD_SIZE } from './physics';
 import { runnerSounds } from './sounds';
-import { ScoreLine } from './score-line';
 import { DEV_UNLOCK_ALL_STAGES, RUNNER_MAX_STARS, RUNNER_STAGES } from './stages';
 import { useRunner } from './use-runner';
 
@@ -37,80 +34,67 @@ export function RunnerGame() {
   const { t } = useI18n();
 
   return (
-    <View style={styles.container}>
-      <View style={styles.top}>
-        <StagePicker
-          stages={RUNNER_STAGES}
-          stageId={game.stage.id}
-          bestResults={game.bestResults}
-          onSelect={game.selectStage}
-          maxStars={RUNNER_MAX_STARS}
-          unlockAll={DEV_UNLOCK_ALL_STAGES}
-          getLabel={(_, number) => `${number}`}
-          getAccessibilityLabel={(_, number, stars) => t('runner.stageOption', { number, stars })}
-        />
-        <HeartHud
-          stageNumber={game.stageNumber}
+    <ActionScreen
+      hud={
+        <ActionHud
+          title={t('stages.stage', { number: game.stageNumber })}
           hearts={game.hearts}
           maxHearts={MAX_HEARTS}
           heartsLabel={t('runner.heartsLabel', { count: game.hearts })}
-          onPause={game.phase === 'running' && !game.paused ? game.pause : null}
+          detail={t('runner.score', { score: game.score })}
         />
-        <ScoreLine score={game.score} />
-      </View>
-      <View style={styles.canvasArea}>
-        <GameCanvas
-          worldSize={RUNNER_WORLD_SIZE}
-          world={game.world}
-          input={game.input}
-          draw={drawRunnerWorld}
-          touchEnabled={!game.paused && (game.phase === 'ready' || game.phase === 'running')}
-        />
-        {game.phase === 'ready' && (
-          <StartHint key={game.roundNumber} title={t('runner.tapToStart')} controls={t('runner.controls')} />
-        )}
-        {game.phase === 'cleared' && game.result && (
-          <ClearPanel
-            stars={game.result.stars}
+      }
+      onPause={game.phase === 'running' && !game.paused ? game.pause : null}
+      stagePicker={
+        game.phase !== 'running' || game.paused ? (
+          <StagePicker
+            stages={RUNNER_STAGES}
+            stageId={game.stage.id}
+            bestResults={game.bestResults}
+            onSelect={game.selectStage}
             maxStars={RUNNER_MAX_STARS}
-            detail={t('runner.resultDetail', {
-              score: game.result.score,
-              coins: game.result.coins,
-              total: game.totalCoins,
-              count: game.result.hits,
-            })}
-            onRestart={game.restart}
-            onNextStage={game.goToNextStage}
-            delayMs={CLEAR_PANEL_DELAY_MS}
+            unlockAll={DEV_UNLOCK_ALL_STAGES}
+            getLabel={(_, number) => `${number}`}
+            getAccessibilityLabel={(_, number, stars) => t('runner.stageOption', { number, stars })}
           />
-        )}
-        {game.phase === 'failed' && (
-          <FailPanel
-            icon={FAIL_TEXTS[game.failReason ?? 'hearts'].icon}
-            title={t(FAIL_TEXTS[game.failReason ?? 'hearts'].title)}
-            hint={t(FAIL_TEXTS[game.failReason ?? 'hearts'].hint)}
-            onRetry={game.restart}
-            delayMs={FAIL_PANEL_DELAY_MS}
-          />
-        )}
-        {game.paused && <PauseOverlay onResume={game.resume} onRestart={game.restart} />}
-      </View>
-    </View>
+        ) : null
+      }
+    >
+      <GameCanvas
+        worldSize={RUNNER_WORLD_SIZE}
+        world={game.world}
+        input={game.input}
+        draw={drawRunnerWorld}
+        touchEnabled={!game.paused && (game.phase === 'ready' || game.phase === 'running')}
+      />
+      {game.phase === 'ready' && (
+        <StartHint key={game.roundNumber} title={t('runner.tapToStart')} controls={t('runner.controls')} />
+      )}
+      {game.phase === 'cleared' && game.result && (
+        <ClearPanel
+          stars={game.result.stars}
+          maxStars={RUNNER_MAX_STARS}
+          detail={t('runner.resultDetail', {
+            score: game.result.score,
+            coins: game.result.coins,
+            total: game.totalCoins,
+            count: game.result.hits,
+          })}
+          onRestart={game.restart}
+          onNextStage={game.goToNextStage}
+          delayMs={CLEAR_PANEL_DELAY_MS}
+        />
+      )}
+      {game.phase === 'failed' && (
+        <FailPanel
+          icon={FAIL_TEXTS[game.failReason ?? 'hearts'].icon}
+          title={t(FAIL_TEXTS[game.failReason ?? 'hearts'].title)}
+          hint={t(FAIL_TEXTS[game.failReason ?? 'hearts'].hint)}
+          onRetry={game.restart}
+          delayMs={FAIL_PANEL_DELAY_MS}
+        />
+      )}
+      {game.paused && <PauseOverlay onResume={game.resume} onRestart={game.restart} />}
+    </ActionScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: Spacing.three,
-    paddingBottom: Spacing.three,
-  },
-  top: {
-    paddingTop: Spacing.three,
-    paddingBottom: Spacing.two,
-    gap: Spacing.two,
-  },
-  canvasArea: {
-    flex: 1,
-  },
-});

@@ -14,7 +14,7 @@ import {
   type StarCount,
 } from '../stages';
 import { playSkyShooterFeedback } from './feedback';
-import { MAX_HEARTS, MIN_POWER } from './physics';
+import { MAX_HEARTS, MIN_POWER, SPECIAL_MAX } from './physics';
 import { consumeRetry, getRetriesLeft, refillRetries, useRetriesLeft } from './retries';
 import { calculateScoreStars } from '../score-stars';
 import { getBaseScore } from './scoring';
@@ -44,14 +44,14 @@ type RoundState = {
   result: { score: number; hits: number; stars: StarCount } | null;
 };
 
-function createRoundState(stageId: string, number: number, hearts = MAX_HEARTS): RoundState {
+function createRoundState(stageId: string, number: number, hearts = MAX_HEARTS, specialReady = false): RoundState {
   return {
     stageId,
     number,
     phase: 'ready',
     hearts,
     score: 0,
-    specialReady: false,
+    specialReady,
     retriesShown: 0,
     gameOver: false,
     warningCount: 0,
@@ -139,15 +139,19 @@ export function useSkyShooter() {
 
   useGameLoop({ world, input, step: stepSkyShooter, running: !effectivePaused, onEvents: handleEvents });
 
-  // 스테이지를 처음부터 새로 시작한다. 방금 스테이지를 깼으면 공격 단계와 남은 하트를 이어 가고
-  // (하트는 드롭으로만 채움), 그 밖(실패 뒤, 비행 중 다시 시작, 게임 오버)에는 1단계·하트 가득으로
+  // 스테이지를 처음부터 새로 시작한다. 방금 스테이지를 깼으면 공격 단계·남은 하트·필살기 게이지를 이어 가고
+  // (하트는 드롭으로만 채움), 그 밖(실패 뒤, 비행 중 다시 시작, 게임 오버)에는 1단계·하트 가득으로 (격추 뒤 다시 도전만 필살기 하나)
   const startStage = (stageId: string) => {
     const cleared = round.phase === 'cleared';
     const keptPower = cleared ? world.get().power : MIN_POWER;
     const keptHearts = cleared ? world.get().hearts : MAX_HEARTS;
-    world.set(createSkyShooterWorld(findSkyShooterStage(stageId), keptPower, keptHearts));
+    // 필살기 게이지: 깨고 이어 가면 모은 만큼 그대로, 격추된 뒤 다시 도전하면 가득,
+    // 그 밖(비행 중 처음부터, 게임 오버 뒤 1단계부터)은 0부터
+    const retrying = round.phase === 'failed' && !round.gameOver;
+    const special = cleared ? world.get().special : retrying ? SPECIAL_MAX : 0;
+    world.set(createSkyShooterWorld(findSkyShooterStage(stageId), keptPower, keptHearts, special));
     input.set(createTouchInput());
-    setRound((current) => createRoundState(stageId, current.number + 1, keptHearts));
+    setRound((current) => createRoundState(stageId, current.number + 1, keptHearts, special >= SPECIAL_MAX));
     resume();
   };
 

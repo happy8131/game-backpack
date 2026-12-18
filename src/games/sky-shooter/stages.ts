@@ -1,6 +1,7 @@
 import { SCORE_MAX_STARS, SCORE_STARS, type ScoreStars } from '../score-stars';
 import type { StageDefinition } from '../stages';
 import type { BossKind, EnemyKind } from './physics';
+import type { StageBossSprite } from './sprites';
 
 // 게임 id (catalog.ts와 같음). 진행 기록 저장 키로 쓴다.
 export const SKY_SHOOTER_GAME_ID = 'sky-shooter';
@@ -35,6 +36,8 @@ export type SkyShooterConfig = {
     minions: { kinds: readonly EnemyKind[]; interval: number } | null;
     // 보스가 자리를 잡은 뒤 at초에 중간 보스 count마리가 더 나온다. null이면 안 나옴 (8스테이지 1마리, 12스테이지 2마리)
     bossElites: { at: number; count: number } | null;
+    // 보스 그림을 따로 쓸 때 (4~7스테이지). 없으면 보스 종류의 그림
+    sprite?: StageBossSprite;
   };
 };
 
@@ -109,7 +112,7 @@ export const SKY_SHOOTER_STAGES: readonly SkyShooterStage[] = [
       waveCount: 15, waveGap: 1.7, kinds: ['scout', 'zigzag', 'diver', 'gunner'], enemySpeed: 1.12,
       enemyFireInterval: 1.5, enemyBulletSpeed: 250,
       boss: {
-        kind: 'cannon', hp: 200, fireInterval: 1.05, bulletSpeed: 235,
+        kind: 'cannon', hp: 200, sprite: 'boss-stage4', fireInterval: 1.05, bulletSpeed: 235,
         minions: { kinds: ['scout', 'zigzag', 'diver'], interval: 4.5 },
         bossElites: null,
       },
@@ -124,7 +127,7 @@ export const SKY_SHOOTER_STAGES: readonly SkyShooterStage[] = [
       waveCount: 16, waveGap: 1.7, kinds: ['scout', 'zigzag', 'diver', 'gunner', 'sniper'], enemySpeed: 1.15,
       enemyFireInterval: 1.4, enemyBulletSpeed: 260,
       boss: {
-        kind: 'spinner', hp: 235, fireInterval: 1.45, bulletSpeed: 195,
+        kind: 'spinner', hp: 235, sprite: 'boss-stage5', fireInterval: 1.45, bulletSpeed: 195,
         minions: { kinds: ['scout', 'zigzag', 'diver'], interval: 4.2 },
         bossElites: null,
       },
@@ -139,7 +142,7 @@ export const SKY_SHOOTER_STAGES: readonly SkyShooterStage[] = [
       waveCount: 17, waveGap: 1.6, kinds: ['scout', 'zigzag', 'diver', 'gunner', 'sniper'], enemySpeed: 1.2,
       enemyFireInterval: 1.3, enemyBulletSpeed: 275,
       boss: {
-        kind: 'twin', hp: 275, fireInterval: 1.0, bulletSpeed: 250,
+        kind: 'twin', hp: 275, sprite: 'boss-stage6', fireInterval: 1.0, bulletSpeed: 250,
         minions: { kinds: ['scout', 'zigzag', 'diver', 'sniper'], interval: 4 },
         bossElites: null,
       },
@@ -154,7 +157,7 @@ export const SKY_SHOOTER_STAGES: readonly SkyShooterStage[] = [
       waveCount: 18, waveGap: 1.55, kinds: ['scout', 'zigzag', 'diver', 'gunner', 'sniper'], enemySpeed: 1.25,
       enemyFireInterval: 1.2, enemyBulletSpeed: 285,
       boss: {
-        kind: 'spinner', hp: 305, fireInterval: 1.3, bulletSpeed: 210,
+        kind: 'spinner', hp: 305, sprite: 'boss-stage7', fireInterval: 1.3, bulletSpeed: 210,
         minions: { kinds: ['scout', 'zigzag', 'diver', 'sniper'], interval: 3.6 },
         bossElites: null,
       },

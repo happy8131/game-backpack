@@ -1,6 +1,8 @@
+import type { SkImage } from '@shopify/react-native-skia';
+
 import { fillBox, fillCircle, fillPolygon, type DrawContext } from '../../action/drawing';
 import type { Boss } from '../world';
-import { coreColor, drawSpikes, flashed } from './draw-shared';
+import { coreColor, drawBossSprite, drawSpikes, flashed } from './draw-shared';
 import { FORTRESS_GUN_OFFSET } from './fortress';
 
 // 요새 그리기: 넓은 날개, 양쪽 포대, 가운데 큰 핵. 3단계에서는 핵 둘레에 가시가 돈다
@@ -30,7 +32,11 @@ export function drawFortressHull(ctx: DrawContext, boss: Boss, flash: boolean, p
   fillCircle(ctx, { x, y: y - 4, radius: 16 }, coreColor(boss));
 }
 
-export function drawFortress(ctx: DrawContext, boss: Boss, flash: boolean): void {
+export function drawFortress(ctx: DrawContext, boss: Boss, flash: boolean, image: SkImage | null): void {
   'worklet';
+  if (image) {
+    drawBossSprite(ctx, boss, image, flash);
+    return;
+  }
   drawFortressHull(ctx, boss, flash, FORTRESS_PALETTE);
 }

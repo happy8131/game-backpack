@@ -1,7 +1,11 @@
+import type { SkImage } from '@shopify/react-native-skia';
+
 import { fillBox, fillCircle, fillPolygon, type DrawContext } from '../action/drawing';
 import type { Enemy, EnemyKind } from './enemies';
 import { drawDart, drawGull, drawPuffer } from './draw-swimmers';
+import { crabFrame, drawEnemySprite } from './draw-sprites';
 import { CRAB_HEIGHT, JELLY_RADIUS } from './physics';
+import type { BubbleSprites } from './sprites';
 
 // 적 그리기 (worklet). 화가 난 적(방울에서 빠져나온 적)은 더 진한 빨강·보라로 그린다.
 // drawEnemyShape는 방울 안에 갇힌 모습에도 쓴다 (scale로 작게)
@@ -84,9 +88,14 @@ export function drawEnemyShape(
   angry: boolean,
   phase: number,
   mode = 0,
-  dir = 1
+  dir = 1,
+  image: SkImage | null = null
 ): void {
   'worklet';
+  if (image) {
+    drawEnemySprite(ctx, image, kind, cx, cy, scale, angry, phase, mode, dir);
+    return;
+  }
   if (kind === 'crab') drawCrab(ctx, cx, cy, scale, angry, phase);
   else if (kind === 'jelly') drawJelly(ctx, cx, cy, scale, angry, phase);
   else if (kind === 'puffer') drawPuffer(ctx, cx, cy, scale, angry, phase, mode === 1, dir);
@@ -94,11 +103,13 @@ export function drawEnemyShape(
   else drawGull(ctx, cx, cy, scale, angry, phase, dir);
 }
 
-export function drawEnemies(ctx: DrawContext, enemies: readonly Enemy[]): void {
+export function drawEnemies(ctx: DrawContext, enemies: readonly Enemy[], sprites: BubbleSprites): void {
   'worklet';
   for (const enemy of enemies) {
     // 꽃게는 발 기준이라 몸 가운데로 옮겨 그린다
     const cy = enemy.kind === 'crab' ? enemy.y - CRAB_HEIGHT / 2 : enemy.y;
-    drawEnemyShape(ctx, enemy.kind, enemy.x, cy, 1, enemy.angry, enemy.phase, enemy.mode, enemy.dir);
+    // 꽃게는 걷기 그림 두 장을 번갈아
+    const image = enemy.kind === 'crab' ? crabFrame(sprites, enemy.phase) : sprites[`enemy-${enemy.kind}`];
+    drawEnemyShape(ctx, enemy.kind, enemy.x, cy, 1, enemy.angry, enemy.phase, enemy.mode, enemy.dir, image);
   }
 }

@@ -1,6 +1,8 @@
+import type { SkImage } from '@shopify/react-native-skia';
+
 import { fillBox, fillCircle, fillPolygon, type DrawContext } from '../../action/drawing';
 import type { Boss } from '../world';
-import { coreColor, flashed } from './draw-shared';
+import { coreColor, drawBossSprite, flashed } from './draw-shared';
 import { TWIN_GUN_OFFSET } from './twin';
 
 // 쌍포형 그리기: 남색 전함과 양쪽 포대
@@ -8,8 +10,12 @@ import { TWIN_GUN_OFFSET } from './twin';
 const BODY = '#3e4a9a';
 const DARK = '#232b66';
 
-export function drawTwin(ctx: DrawContext, boss: Boss, flash: boolean): void {
+export function drawTwin(ctx: DrawContext, boss: Boss, flash: boolean, image: SkImage | null): void {
   'worklet';
+  if (image) {
+    drawBossSprite(ctx, boss, image, flash);
+    return;
+  }
   const { x, y } = boss;
   const dark = flashed(flash, DARK);
   for (const side of [-1, 1]) {

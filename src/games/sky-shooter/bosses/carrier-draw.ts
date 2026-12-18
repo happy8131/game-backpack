@@ -1,7 +1,9 @@
+import type { SkImage } from '@shopify/react-native-skia';
+
 import { fillBox, fillCircle, fillPolygon, strokeCircle, strokeLine, type DrawContext } from '../../action/drawing';
 import type { Boss, BossPart } from '../world';
 import { CARRIER_HANGAR_Y, CARRIER_TURRET_SIZE, carrierStage } from './carrier';
-import { BOSS_FLASH_COLOR, coreColor, flashed } from './draw-shared';
+import { BOSS_FLASH_COLOR, coreColor, drawBossSprite, flashed } from './draw-shared';
 
 // 모함형 그리기: 올리브색 항공모함, 양쪽 포대(포신이 내 비행기를 향함), 보호막 방울, 포대 조준 표시, 격납고
 
@@ -73,8 +75,33 @@ function drawTurretTargets(ctx: DrawContext, boss: Boss): void {
   }
 }
 
-export function drawCarrier(ctx: DrawContext, boss: Boss, flash: boolean, target: { x: number; y: number }): void {
+// 그림 모함: 그림 선체 위에 격납고 불빛, 포대, 보호막·조준 표시를 겹친다
+function drawCarrierSprite(ctx: DrawContext, boss: Boss, flash: boolean, target: { x: number; y: number }, image: SkImage): void {
   'worklet';
+  drawBossSprite(ctx, boss, image, flash);
+  if (boss.hangarOpen > 0) {
+    fillCircle(ctx, { x: boss.x - 18, y: boss.y + CARRIER_HANGAR_Y - 10, radius: 3 }, COLORS.hangarLight);
+    fillCircle(ctx, { x: boss.x + 18, y: boss.y + CARRIER_HANGAR_Y - 10, radius: 3 }, COLORS.hangarLight);
+  }
+  for (const part of boss.parts) drawTurret(ctx, part, target);
+  if (carrierStage(boss) === 1) {
+    drawShield(ctx, boss);
+    drawTurretTargets(ctx, boss);
+  }
+}
+
+export function drawCarrier(
+  ctx: DrawContext,
+  boss: Boss,
+  flash: boolean,
+  target: { x: number; y: number },
+  image: SkImage | null
+): void {
+  'worklet';
+  if (image) {
+    drawCarrierSprite(ctx, boss, flash, target, image);
+    return;
+  }
   const { x, y } = boss;
   const dark = flashed(flash, COLORS.dark);
   // 선체와 갑판

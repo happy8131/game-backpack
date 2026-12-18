@@ -5,4 +5,5 @@ export {
   type AppLanguage,
   type LanguageSetting,
   type MessageKey,
+  type TranslateParams,
 } from './languages';

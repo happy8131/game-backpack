@@ -1,5 +1,5 @@
-import { angleTo, fireAngle, fireAt } from './bullets';
-import { ELITE_FIRE_RATIO, ENEMY_KINDS, GUNNER_FIRE_RATIO, SKY_WORLD_SIZE } from './physics';
+import { angleTo, fireAngle, fireAt, markBulletTier } from './bullets';
+import { BULLET_TIER, ELITE_FIRE_RATIO, ENEMY_KINDS, GUNNER_FIRE_RATIO, SKY_WORLD_SIZE } from './physics';
 import type { Enemy, SkyShooterWorld } from './world';
 
 // 적의 일정 간격 사격 (worklet). 저격기는 조준 단계에서, 돌진기는 돌진할 때 따로 쏜다(enemy-behaviors.ts).
@@ -75,15 +75,18 @@ export function updateEnemyFire(world: SkyShooterWorld, enemy: Enemy, dt: number
 
   const muzzleY = enemy.y + ENEMY_KINDS[enemy.kind].height / 2;
   switch (enemy.kind) {
-    case 'elite':
-      // 부채꼴과 조준 일렬탄을 번갈아
+    case 'elite': {
+      // 부채꼴과 조준 일렬탄을 번갈아. 중간 보스 총알은 굵은 주황 총알
+      const from = world.enemyBullets.length;
       if (enemy.shots % 2 === 0) {
         fan(world, enemy.x, muzzleY, ELITE_FAN_SHOTS, ELITE_SPREAD, enemyBulletSpeed);
       } else {
         for (const speedRatio of ELITE_LINE_SPEEDS) fan(world, enemy.x, muzzleY, 1, 0, enemyBulletSpeed * speedRatio);
       }
       enemy.shots += 1;
+      markBulletTier(world.enemyBullets, from, BULLET_TIER.elite);
       break;
+    }
     case 'gunner':
       fan(world, enemy.x, muzzleY, GUNNER_SHOTS, GUNNER_SPREAD, enemyBulletSpeed);
       break;
