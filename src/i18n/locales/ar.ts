@@ -23,6 +23,7 @@ export const ar: Messages = {
   'game.fallbackTitle': 'لعبة',
   'game.notFound': 'لم يتم العثور على اللعبة',
   'game.checkingAccess': 'جارٍ التحقق من الوصول...',
+  'game.loading': 'جارٍ التحميل...',
   'game.locked': 'متاحة مع اشتراك {tier} أو أعلى',
   'game.comingSoon': 'قريبًا',
 

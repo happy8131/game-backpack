@@ -23,6 +23,7 @@ export const ja: Messages = {
   'game.fallbackTitle': 'ゲーム',
   'game.notFound': 'ゲームが見つかりません',
   'game.checkingAccess': '利用権限を確認しています...',
+  'game.loading': '読み込み中...',
   'game.locked': '{tier}以上のサブスクリプションで遊べます',
   'game.comingSoon': '準備中のゲームです',
 

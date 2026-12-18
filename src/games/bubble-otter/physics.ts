@@ -12,8 +12,8 @@ export const BUBBLE_WORLD_SIZE: Size = { width: TILE * COLUMNS, height: TILE * R
 export const OTTER_WIDTH = 20;
 export const OTTER_HEIGHT = 22;
 
-// 좌우 이동 속도, 중력, 점프 세기. 점프 최고 높이 ≈ 136 (발판 4칸 간격 96을 넉넉히 넘음)
-export const MOVE_SPEED = 130;
+// 좌우 이동 속도(2026-12-18 130 → 140), 중력, 점프 세기. 점프 최고 높이 ≈ 136 (발판 4칸 간격 96을 넉넉히 넘음)
+export const MOVE_SPEED = 140;
 export const GRAVITY = 1800;
 export const JUMP_SPEED = 700;
 // 떨어지는 최고 속도 (너무 빨라 발판을 뚫고 지나가지 않게)
@@ -127,6 +127,13 @@ export const CANNON_DROP_CHANCE = 0.15;
 // 하트: 하트가 모자랄 때 적을 잡으면 이 확률로 떨어진다 (한 판에 하나)
 export const HEART_DROP_CHANCE = 0.2;
 // 아이템 크기, 사라지기까지 시간 (마지막 2초는 깜빡임)
-export const ITEM_SIZE = 16;
+// 아이템 크기: 간식(약 14)과 헷갈리지 않게 크게 (2026-12-18 16 → 26)
+export const ITEM_SIZE = 26;
 export const ITEM_LIFE_SECONDS = 12;
 export const ITEM_BLINK_SECONDS = 2;
+
+// 과일 비 (2026-12-18): 보스를 쓰러뜨리면 판 전체에 과일이 우수수 떨어진다. 몇 개를, 몇 초마다 하나씩,
+// 쓰러뜨린 뒤 몇 초 안에 주워야 하는지 (그 뒤 클리어, 과일은 마지막 2초 깜빡이다 사라짐)
+export const FRUIT_RAIN_COUNT = 18;
+export const FRUIT_RAIN_GAP_SECONDS = 0.07;
+export const FRUIT_RAIN_SECONDS = 6;

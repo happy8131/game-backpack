@@ -52,6 +52,9 @@ export type BubbleWorld = {
   enemies: Enemy[];
   // 잡은 적이 바뀐 간식
   treats: Treat[];
+  // 과일 비: 아직 떨어뜨릴 과일 수, 다음 과일까지 남은 시간
+  fruitRainLeft: number;
+  fruitRainTimer: number;
   // 마지막으로 적을 잡은 때 (클리어까지 기다리는 시간 계산)
   lastKillAt: number;
   // 보스 판의 보스 (없으면 null), 보스가 던진 성게 가시
@@ -100,6 +103,8 @@ export function createBubbleWorld(config: BubbleConfig): BubbleWorld {
     shootCooldown: 0,
     enemies: config.enemies.map((spawn) => createEnemy(spawn)),
     treats: [],
+    fruitRainLeft: 0,
+    fruitRainTimer: 0,
     lastKillAt: 0,
     boss: config.boss ? createBoss(config.boss) : null,
     spikes: [],

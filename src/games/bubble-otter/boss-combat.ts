@@ -2,6 +2,7 @@ import { boxesOverlap } from '../action/collision';
 import { spawnBurst } from '../action/particles';
 import { bossBox, bossHitByFloating } from './boss';
 import { popBubble, type Bubble } from './bubbles';
+import { startFruitRain } from './fruit-rain';
 import { BOSS_FLASH_SECONDS, BUBBLE_RADIUS } from './physics';
 import { BOSS_DEFEAT_POINTS, BOSS_HIT_POINTS } from './scoring';
 import type { BubbleEvent, BubbleWorld } from './world';
@@ -38,6 +39,8 @@ export function damageBoss(world: BubbleWorld, amount: number, events: BubbleEve
   // 남은 부하와 가시는 함께 사라진다
   world.enemies = [];
   world.spikes = [];
+  // 판 전체에 과일 비
+  startFruitRain(world);
   events.push({ type: 'bossDefeated' });
 }
 

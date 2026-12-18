@@ -7,6 +7,7 @@ import { shootBubble, updateBubbles } from './bubbles';
 import { escapeEnemies, trapEnemies } from './capture';
 import { hurtOtterByEnemies } from './damage';
 import { moveEnemies } from './enemies';
+import { updateFruitRain } from './fruit-rain';
 import { moveOtter } from './otter';
 import { updateRound } from './round';
 import { updateSpikes } from './spikes';
@@ -51,6 +52,7 @@ export function stepBubbleOtter(world: BubbleWorld, dt: number, touch: TouchInpu
   trapEnemies(world, events);
   escapeEnemies(world, events);
   if (active) touchBubbles(world, events);
+  if (active) updateFruitRain(world, dt);
   if (active) updateTreats(world, dt, events);
   if (active) updateItems(world, dt, events);
   if (active) hurtOtterByEnemies(world, dt, events);

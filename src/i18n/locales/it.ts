@@ -23,6 +23,7 @@ export const it: Messages = {
   'game.fallbackTitle': 'Gioco',
   'game.notFound': 'Gioco non trovato',
   'game.checkingAccess': "Verifica dell'accesso...",
+  'game.loading': 'Caricamento...',
   'game.locked': 'Disponibile con un abbonamento {tier} o superiore',
   'game.comingSoon': 'In arrivo',
 

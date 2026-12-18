@@ -23,6 +23,7 @@ export const tr: Messages = {
   'game.fallbackTitle': 'Oyun',
   'game.notFound': 'Oyun bulunamadı',
   'game.checkingAccess': 'Erişim kontrol ediliyor...',
+  'game.loading': 'Yükleniyor...',
   'game.locked': '{tier} veya üstü abonelikle kullanılabilir',
   'game.comingSoon': 'Çok yakında',
 

@@ -1,11 +1,16 @@
 import { Canvas, ClipOp, Picture, Skia } from '@shopify/react-native-skia';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useDerivedValue, useSharedValue, type SharedValue } from 'react-native-reanimated';
 
 import type { DrawContext } from './drawing';
+import { startSkiaViewIdsFresh } from './skia-view-ids';
 import type { TouchInput } from './touch-input';
 import { fitViewport, screenToWorld, type Size } from './viewport';
+
+// 이 파일을 처음 불러올 때(= 앱을 불러올 때 한 번) 캔버스 번호를 새로 시작한다 (skia-view-ids.ts 설명)
+startSkiaViewIdsFresh();
 
 export type GameCanvasProps<World> = {
   // 게임 세계 크기 (규칙 계산 단위). 화면 크기에 맞춰 비율을 유지한 채 늘리거나 줄인다.
@@ -21,6 +26,9 @@ export type GameCanvasProps<World> = {
 // 액션 게임 화면 (공통): Skia 캔버스에 매 프레임 세계를 그리고, 터치를 세계 좌표로 바꿔 input에 넣는다.
 export function GameCanvas<World>({ worldSize, world, input, draw, touchEnabled }: GameCanvasProps<World>) {
   const screen = useSharedValue<Size>({ width: 0, height: 0 });
+  // 판 크기를 안 뒤에만 캔버스를 만든다. 화면이 열리는 중 크기 0으로 만든 Skia 캔버스가
+  // 앱을 새로 불러온 뒤 첫 진입에서 빈 화면으로 남던 문제 (2026-12-18)
+  const [hasSize, setHasSize] = useState(false);
   const viewport = useDerivedValue(() => fitViewport(worldSize, screen.get()));
 
   const gesture = usePanGesture({
@@ -77,6 +85,8 @@ export function GameCanvas<World>({ worldSize, world, input, draw, touchEnabled 
     return recorder.finishRecordingAsPicture();
   });
 
+
+
   return (
     <GestureDetector gesture={gesture}>
       <View
@@ -84,10 +94,13 @@ export function GameCanvas<World>({ worldSize, world, input, draw, touchEnabled 
         onLayout={(event) => {
           const { width, height } = event.nativeEvent.layout;
           screen.set({ width, height });
+          if (width > 0 && height > 0) setHasSize(true);
         }}>
-        <Canvas style={StyleSheet.absoluteFill}>
-          <Picture picture={picture} />
-        </Canvas>
+        {hasSize && (
+          <Canvas style={StyleSheet.absoluteFill}>
+            <Picture picture={picture} />
+          </Canvas>
+        )}
       </View>
     </GestureDetector>
   );

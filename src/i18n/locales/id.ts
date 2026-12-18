@@ -23,6 +23,7 @@ export const id: Messages = {
   'game.fallbackTitle': 'Game',
   'game.notFound': 'Game tidak ditemukan',
   'game.checkingAccess': 'Memeriksa akses...',
+  'game.loading': 'Memuat...',
   'game.locked': 'Tersedia dengan langganan {tier} atau lebih tinggi',
   'game.comingSoon': 'Segera hadir',
 

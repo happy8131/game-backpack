@@ -23,6 +23,7 @@ export const th: Messages = {
   'game.fallbackTitle': 'เกม',
   'game.notFound': 'ไม่พบเกม',
   'game.checkingAccess': 'กำลังตรวจสอบสิทธิ์...',
+  'game.loading': 'กำลังโหลด...',
   'game.locked': 'เล่นได้ด้วยแพ็กเกจ {tier} ขึ้นไป',
   'game.comingSoon': 'เร็ว ๆ นี้',
 

@@ -1,4 +1,5 @@
 import type { EnemyKind } from './enemies';
+import { FRUIT_RAIN_COUNT } from './physics';
 
 // 버블 해달 점수 (2026-12-17 기획): 가두기 +10, 잡기 보너스, 간식 줍기, 연쇄 보너스, 맞으면 -50(0 아래로 안 내려감)
 
@@ -10,6 +11,9 @@ export const HIT_PENALTY = 50;
 // 보스: 방울로 맞힐 때마다, 쓰러뜨리면
 export const BOSS_HIT_POINTS = 20;
 export const BOSS_DEFEAT_POINTS = 500;
+// 보스를 쓰러뜨린 뒤 과일 비의 과일 하나 점수. 별 기준에는 과일 절반을 줍는다고 보고 넣는다
+export const FRUIT_RAIN_POINTS = 20;
+const FRUIT_RAIN_EXPECTED = 0.5;
 
 // 한 번에 여러 마리를 잡으면 보너스: 2마리 +100, 3마리 +300, 4마리 +600 …
 export function chainBonus(kills: number): number {
@@ -21,5 +25,6 @@ export function chainBonus(kills: number): number {
 // 보스 판은 보스 체력만큼 맞히고 쓰러뜨린 점수 (부하 꽃게는 덤)
 export function getBaseScore(enemies: readonly EnemyKind[], bossHp = 0): number {
   const enemyScore = enemies.reduce((sum, kind) => sum + TRAP_POINTS + KILL_POINTS[kind] + TREAT_POINTS[kind], 0);
-  return enemyScore + (bossHp > 0 ? bossHp * BOSS_HIT_POINTS + BOSS_DEFEAT_POINTS : 0);
+  const fruitRain = Math.round(FRUIT_RAIN_COUNT * FRUIT_RAIN_POINTS * FRUIT_RAIN_EXPECTED);
+  return enemyScore + (bossHp > 0 ? bossHp * BOSS_HIT_POINTS + BOSS_DEFEAT_POINTS + fruitRain : 0);
 }

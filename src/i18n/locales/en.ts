@@ -22,6 +22,7 @@ export const en = {
   'game.fallbackTitle': 'Game',
   'game.notFound': 'Game not found',
   'game.checkingAccess': 'Checking access...',
+  'game.loading': 'Loading...',
   'game.locked': 'Available with a {tier} subscription or higher',
   'game.comingSoon': 'Coming soon',
 

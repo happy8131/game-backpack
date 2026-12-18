@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { SubscribeGuideModal } from '@/components/subscribe-guide-modal';
@@ -9,11 +9,17 @@ import { Spacing } from '@/constants/theme';
 import { useBackgroundMusic } from '@/feedback';
 import { canEnterGame, canPlayStage } from '@/games/access';
 import { findGame } from '@/games/catalog';
-import { getGameMusic, renderGame } from '@/games/registry';
+import { getGameMusic, needsGameLoading, renderGame } from '@/games/registry';
 import { StageSessionProvider, type StageSession } from '@/games/stage-session';
 import { TIER_LABEL_KEYS, type GameInfo } from '@/games/types';
 import { useUserTier } from '@/hooks/use-user-tier';
 import { useI18n } from '@/i18n';
+
+import { GameLoading } from './game-loading';
+
+// 로딩 화면: 화면이 열리는 움직임이 끝난 뒤 게임을 띄운다. 게임이 뜨면 바로 걷는다
+// (덮어 둔 채로 두면 뒤에서 게임이 먼저 시작돼 보이지 않는 사이에 맞을 수 있음)
+const MOUNT_GAME_MS = 500;
 
 type GameScreenProps = {
   gameId: string;
@@ -30,14 +36,23 @@ export function GameScreen({ gameId }: GameScreenProps) {
 
   // 등급을 확인했고 들어갈 수 있을 때만 게임을 띄운다
   const canEnter = game !== undefined && userTier !== null && canEnterGame(userTier, game);
-  // 게임마다 자기 배경음을 튼다 (잠긴 화면·확인 중에는 틀지 않음)
-  useBackgroundMusic(canEnter ? getGameMusic(game.id) : null);
+  // 액션 게임은 로딩 화면을 먼저 보여 주고 (2026-12-18 사용자 요청), 그 뒤에서 게임을 띄운다
+  const loading = canEnter && needsGameLoading(game.id);
+  const [gameMounted, setGameMounted] = useState(false);
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setTimeout(() => setGameMounted(true), MOUNT_GAME_MS);
+    return () => clearTimeout(timer);
+  }, [loading]);
+  // 게임마다 자기 배경음을 튼다 (잠긴 화면·확인 중·로딩 중에는 틀지 않음)
+  useBackgroundMusic(canEnter && (!loading || gameMounted) ? getGameMusic(game.id) : null);
 
   return (
     <ThemedView style={styles.container}>
       <Stack.Screen options={{ title: game ? t(game.titleKey) : t('game.fallbackTitle') }} />
       {/* 스크롤은 게임 안(GameLayout의 판 영역)에서만 일어난다 */}
       {renderBody()}
+      {loading && !gameMounted && game && <GameLoading emoji={game.emoji} title={t(game.titleKey)} />}
       {game && (
         <SubscribeGuideModal
           visible={guideVisible}
@@ -60,6 +75,8 @@ export function GameScreen({ gameId }: GameScreenProps) {
       showSubscribeGuide: () => setGuideVisible(true),
       lockedTierLabel: t(TIER_LABEL_KEYS[game.minTier]),
     };
+    // 로딩 화면 뒤에서 게임을 띄울 때까지 기다린다
+    if (loading && !gameMounted) return null;
     return (
       <StageSessionProvider value={session}>
         {renderGame(game.id) ?? <Message text={t('game.comingSoon')} />}

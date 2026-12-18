@@ -23,6 +23,7 @@ export const zhHant: Messages = {
   'game.fallbackTitle': '遊戲',
   'game.notFound': '找不到遊戲',
   'game.checkingAccess': '正在確認使用權限...',
+  'game.loading': '載入中...',
   'game.locked': '訂閱{tier}以上即可遊玩',
   'game.comingSoon': '遊戲準備中',
 

@@ -23,6 +23,7 @@ export const ko: Messages = {
   'game.fallbackTitle': '게임',
   'game.notFound': '게임을 찾을 수 없어요',
   'game.checkingAccess': '이용 권한을 확인하는 중...',
+  'game.loading': '불러오는 중...',
   'game.locked': '{tier} 이상 구독에서 이용할 수 있어요',
   'game.comingSoon': '준비 중인 게임이에요',
 
