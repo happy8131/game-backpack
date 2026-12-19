@@ -1,7 +1,7 @@
 import type { Obstacle } from './course';
 import { arcCoins, between, rowCoins, type Feature } from './feature-shared';
 import { makeObstacle } from './obstacle-factory';
-import { FISH_GRAVITY, GROUND_Y, OBSTACLE_SIZES, PLAYER_SIZE } from './physics';
+import { CLOUD_SLIDE, FISH_GRAVITY, GROUND_Y, HIPPO_ABOVE_WATER, OBSTACLE_SIZES, PLAYER_SIZE } from './physics';
 import type { Water } from './terrain';
 import { feetAt, flight, landingTime } from './trajectory';
 
@@ -17,6 +17,9 @@ export type SectionOptions = {
   fish: number;
   moving: number;
   crumble: number;
+  // 움직이는 구름 중 좌우로 움직이는 비율, 타면 가라앉는 하마가 나올 확률 (2026-12-20 18-5d)
+  slide: number;
+  hippo: number;
   // 뛰는 타이밍 여유 배율 (1 = EARLY·LATE 그대로, 뒤 코스일수록 좁다)
   window: number;
 };
@@ -26,7 +29,8 @@ const EARLY_SECONDS = 0.14;
 const LATE_SECONDS = 0.12;
 // 구름 위에 머무는 시간 범위(초), 2단 점프로 뛰는 비율 (물고기 없을 때)
 const STAY_SECONDS = { min: 0.38, max: 0.7 };
-const DOUBLE_SHARE = 0.3;
+// 2026-12-19: 2단 점프가 없어져 0 (예전 0.3)
+const DOUBLE_SHARE = 0;
 // 구름 높이 범위 (발이 닿는 윗면, 화면 좌표)
 const TOP_RANGE = { min: GROUND_Y - 170, max: GROUND_Y - 40 };
 // 움직이는 구름 앞뒤로 더 둘 여유 (초)
@@ -81,9 +85,13 @@ export function createSkySection(entry: number, speed: number, level: number, op
     const last = i === count;
     const withFish = !last && random() < options.fish;
     const double = withFish || random() < DOUBLE_SHARE;
+    // 하마는 물 위에 떠 있어서 낮다 (이어서 하마가 두 번 나오지 않게)
+    const hippo = !last && !withFish && top !== GROUND_Y - HIPPO_ABOVE_WATER && random() < options.hippo;
     const target = last
       ? GROUND_Y
-      : clampTop(double ? top + between(random, -150, 40) : top + between(random, -75, 70));
+      : hippo
+        ? GROUND_Y - HIPPO_ABOVE_WATER
+        : clampTop(double ? top + between(random, -150, 40) : top + between(random, -75, 70));
     const path = flight(double ? 'double' : 'single', top);
     const landingSeconds = landingTime(path, target);
     const landing = takeoff + speed * landingSeconds;
@@ -96,8 +104,9 @@ export function createSkySection(entry: number, speed: number, level: number, op
       feature.exit = landing + speed * 0.2;
       return shiftToLevel(feature, level);
     }
-    const moving = random() < options.moving;
-    const crumble = !moving && random() < options.crumble;
+    const moving = !hippo && random() < options.moving;
+    const slide = moving && random() < options.slide;
+    const crumble = !moving && !hippo && random() < options.crumble;
     const ownMargin = margin + (moving ? speed * MOVING_MARGIN_SECONDS : 0);
     const stay = between(random, STAY_SECONDS.min, STAY_SECONDS.max);
     const nextTakeoff = landing + speed * stay;
@@ -107,7 +116,8 @@ export function createSkySection(entry: number, speed: number, level: number, op
       x: left,
       width: right - left,
       baseTop: target,
-      moving,
+      // 좌우로 움직이는 발판은 위아래로는 안 움직인다
+      moving: moving && !slide,
       phase: random() * Math.PI * 2,
       // 계획보다 조금 더 머물러도 되지만 끝까지 버티면 무너진다
       crumbleDelay: crumble ? stay + 0.18 : -1,
@@ -115,6 +125,9 @@ export function createSkySection(entry: number, speed: number, level: number, op
       drop: 0,
       dropSpeed: 0,
       stone: false,
+      slide: slide ? CLOUD_SLIDE : 0,
+      sink: hippo,
+      sinkDepth: 0,
     });
     coins.push(...rowCoins(landing + 30, nextTakeoff - 10, () => target));
     takeoff = nextTakeoff;

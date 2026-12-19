@@ -1,4 +1,7 @@
-import { DOUBLE_JUMP_SPEED, GRAVITY, JUMP_SPEED, SPRING_SPEED } from './physics';
+import { GRAVITY, JUMP_SPEED, SPRING_SPEED } from './physics';
+
+// 예전 2단 점프 세기 (2026-12-19에 2단 점프를 뺐다. 'double' 길은 이제 코스에 쓰이지 않음)
+const DOUBLE_JUMP_SPEED = 700;
 
 // 뛴 길 계산 (코스를 짤 때 JS 스레드에서): 한 번 점프 / 꼭대기에서 2단 점프 / 스프링.
 // 동전 배치와 구름 구간 배치에 쓴다 (실제 움직임은 player.ts와 같은 물리)

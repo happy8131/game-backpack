@@ -1,22 +1,25 @@
 import type { Box } from '../action/collision';
 import { spawnBurst } from '../action/particles';
+import { knockDown } from './damage';
+import { groundTopAt } from './ground';
 import {
+  BIKE_CRUISE,
+  BIKE_FAST,
+  BIKE_SLOW,
+  SHOES_SPEED,
+  STUMBLE_SLOW,
+  WALK_RATIO,
   COYOTE_SECONDS,
-  DOUBLE_JUMP_SPEED,
-  FAST_FALL_SPEED,
   GRAVITY,
   JUMP_SPEED,
   PLAYER_SIZE,
-  PLAYER_X,
-  SHAKE_SECONDS,
-  SLIDE_HEIGHT,
-  SLIDE_SECONDS,
+  SCREEN_LEFT_MARGIN,
   SNAP_DISTANCE,
   SPRING_SPEED,
+  STEP_TOLERANCE,
+  WALK_BACK_RATIO,
   WALK_OFF_DROP,
-  WALL_HOP_SPEED,
 } from './physics';
-import { hurt } from './damage';
 import {
   fallLimit,
   groundUnder,
@@ -25,72 +28,84 @@ import {
   playerCenter,
   stepOnCloud,
   supportOf,
-  wallAhead,
   type Surface,
+  cloudLeft,
 } from './terrain';
 import type { RunnerEvent, RunnerWorld } from './world';
 
-// 달리는 사람 움직임 (worklet): 점프·2단 점프, 숙이기(공중이면 빠르게 떨어진 뒤 숙임), 중력과 착지(땅·구름),
-// 비탈 따라 달리기, 턱 벽에 부딪힘, 스프링, 빠짐, 판정 상자. 밟을 수 있는 면 계산은 terrain.ts
+// 사람 움직임 (worklet, 2026-12-19 러너 개편 2): ◀ ▶ 걷기(턱은 막힘), 점프 한 번(2단 점프 없음), 중력과 착지(땅·구름),
+// 비탈 따라 걷기, 스프링, 구덩이·물에 빠짐. 밟을 수 있는 면 계산은 terrain.ts
 
 const DUST_COLORS = ['#a0743f', '#c49a6c', '#8b5a2b'] as const;
 const CLOUD_DUST = ['#ffffff', '#e6eef7'] as const;
 const PIT_COLORS = ['#6b4a2b', '#a0743f', '#ffffff'] as const;
 const SPLASH_COLORS = ['#ffffff', '#7cc4f5', '#2f7fd1'] as const;
-const WALL_COLORS = ['#ffffff', '#ffd23f', '#a0743f'] as const;
 
-export function isSliding(world: RunnerWorld): boolean {
+// 사람의 화면 가로 위치 (몸 왼쪽 끝)
+export function playerScreenX(world: RunnerWorld): number {
   'worklet';
-  return world.player.slideTime > 0;
+  return world.distance - world.scroll;
 }
 
-// 판정 상자 (화면 좌표). 숙이면 키가 낮아진다
+// 판정 상자 (화면 좌표)
 export function getPlayerBox(world: RunnerWorld): Box {
   'worklet';
-  const height = isSliding(world) ? SLIDE_HEIGHT : PLAYER_SIZE.height;
-  return { x: PLAYER_X, y: world.player.y - height, width: PLAYER_SIZE.width, height };
+  const height = PLAYER_SIZE.height;
+  return { x: playerScreenX(world), y: world.player.y - height, width: PLAYER_SIZE.width, height };
 }
 
-// 누르면 점프, 공중에서 한 번 더 누르면 2단 점프. 숙이던 중이면 숙이기를 멈추고 뛴다
+// 점프 (땅 위나 끝에서 막 걸어 나간 순간에만, 공중에서는 다시 못 뛴다)
 export function jump(world: RunnerWorld, events: RunnerEvent[]): void {
   'worklet';
   const { player } = world;
-  if (player.jumpsUsed === 0) {
-    player.vy = -JUMP_SPEED;
-    player.jumpsUsed = 1;
-    player.grounded = false;
-    player.coyote = 0;
-    player.slideTime = 0;
-    player.slideQueued = false;
-    events.push({ type: 'jump' });
-  } else if (player.jumpsUsed === 1) {
-    player.vy = -DOUBLE_JUMP_SPEED;
-    player.jumpsUsed = 2;
-    player.slideQueued = false;
-    events.push({ type: 'doubleJump' });
-    spawnBurst(world.particles, {
-      x: PLAYER_X + PLAYER_SIZE.width / 2, y: player.y, count: 6, colors: ['#ffffff'],
-      speed: 120, upward: false, size: 4, life: 0.3, gravity: false,
-    });
-  }
+  if (player.jumpsUsed !== 0) return;
+  player.vy = -JUMP_SPEED;
+  player.jumpsUsed = 1;
+  player.grounded = false;
+  player.coyote = 0;
+  events.push({ type: 'jump' });
 }
 
-function startSlide(world: RunnerWorld, events: RunnerEvent[]): void {
+// 몸 한쪽 끝(앞으로 갈 땐 앞 끝, 뒤로 갈 땐 뒤 끝)에 발보다 높은 턱이 있는지
+function blockedAt(world: RunnerWorld, x: number): boolean {
   'worklet';
-  world.player.slideTime = SLIDE_SECONDS;
-  events.push({ type: 'slide' });
+  const top = groundTopAt(world.ground, x);
+  return top !== null && world.player.y - top > STEP_TOLERANCE;
 }
 
-// 아래로 밀기: 서 있으면 바로 숙이고, 공중이면 빠르게 떨어진 뒤 내려서자마자 숙인다
-export function slide(world: RunnerWorld, events: RunnerEvent[]): void {
+// ◀ ▶ 걷기: 앞으로는 코스 속도, 뒤로는 조금 느리게. 턱(벽)에 막히고, 화면 왼쪽 끝과 코스 시작보다 뒤로는 못 간다.
+// 전기자전거면 앞으로만 간다: 그냥 두면 조금 빠르게, ▶ 더 빠르게, ◀ 느리게.
+// 번개 운동화는 보통처럼 ◀ ▶로 조종하고(안 누르면 멈춤) 빠르기만 빠르다 (2026-12-20 사용자 결정, 자전거보다 먼저)
+function stepWalk(world: RunnerWorld, dt: number): void {
   'worklet';
-  const { player } = world;
-  if (player.grounded) {
-    startSlide(world, events);
+  // 장애물에 부딪혀 휘청이는 동안은 느리게
+  const slow = world.stumble > 0 ? STUMBLE_SLOW : 1;
+  // 전기자전거(운동화를 안 신었을 때)는 앞으로만 간다
+  if (world.bike && world.shoes <= 0) {
+    world.facing = 1;
+    const scale = world.walk > 0 ? BIKE_FAST : world.walk < 0 ? BIKE_SLOW : BIKE_CRUISE;
+    const next = world.distance + world.speed * scale * slow * dt;
+    if (!blockedAt(world, next + PLAYER_SIZE.width - 3)) world.distance = next;
     return;
   }
-  player.vy = Math.max(player.vy, FAST_FALL_SPEED);
-  player.slideQueued = true;
+  if (world.walk === 0) return;
+  world.facing = world.walk > 0 ? 1 : -1;
+  // 보통은 걷기(WALK_RATIO), 번개 운동화면 ◀ ▶ 그대로 조종하며 빠르게(SHOES_SPEED)
+  const pace = world.speed * (world.shoes > 0 ? SHOES_SPEED : WALK_RATIO);
+  const step = (world.walk > 0 ? pace * dt : -pace * WALK_BACK_RATIO * dt) * slow;
+  let next = world.distance + step;
+  next = Math.max(next, world.scroll + SCREEN_LEFT_MARGIN, 0);
+  const edge = step > 0 ? next + PLAYER_SIZE.width - 3 : next + 3;
+  if (blockedAt(world, edge)) return;
+  world.distance = next;
+}
+
+// 걷고 나서 이번 프레임 가로 빠르기를 기억한다 (달리며 던진 물풍선이 그만큼 더 날아가게, balloons.ts)
+export function walkPlayer(world: RunnerWorld, dt: number): void {
+  'worklet';
+  const before = world.distance;
+  stepWalk(world, dt);
+  world.playerVx = dt > 0 ? (world.distance - before) / dt : 0;
 }
 
 // 스프링 발판 위에 섰는지 (땅 위에서만)
@@ -104,7 +119,7 @@ function springUnder(world: RunnerWorld): boolean {
 }
 
 // 면(땅·구름)에 내려선 순간
-function land(world: RunnerWorld, surface: Surface, events: RunnerEvent[]): void {
+function land(world: RunnerWorld, surface: Surface): void {
   'worklet';
   const { player } = world;
   player.y = surface.top;
@@ -116,72 +131,39 @@ function land(world: RunnerWorld, surface: Surface, events: RunnerEvent[]): void
   stepOnCloud(world, surface.cloud);
   if (world.phase !== 'running') return;
   spawnBurst(world.particles, {
-    x: PLAYER_X + PLAYER_SIZE.width / 2, y: surface.top, count: 5, colors: surface.cloud < 0 ? DUST_COLORS : CLOUD_DUST,
-    speed: 90, upward: true, size: 4, life: 0.35, gravity: true,
+    x: playerScreenX(world) + PLAYER_SIZE.width / 2, y: surface.top, count: 5,
+    colors: surface.cloud < 0 ? DUST_COLORS : CLOUD_DUST, speed: 90, upward: true, size: 4, life: 0.35, gravity: true,
   });
-  if (player.slideQueued) {
-    player.slideQueued = false;
-    startSlide(world, events);
-  }
 }
 
-// 구덩이·물에 빠짐 → 하트와 관계없이 바로 실패
+// 구덩이·물에 빠짐 → 쓰러짐 (목숨 하나, 무적이어도 빠지면 쓰러진다)
 function fallIn(world: RunnerWorld, events: RunnerEvent[]): void {
   'worklet';
   const reason = holeAt(world, playerCenter(world)) === 'water' ? 'water' : 'pit';
   world.player.fallen = true;
-  world.hits += 1;
-  world.hearts = 0;
-  world.shake = SHAKE_SECONDS;
-  spawnBurst(world.particles, {
-    x: PLAYER_X + PLAYER_SIZE.width / 2, y: world.player.y, count: 14, colors: reason === 'water' ? SPLASH_COLORS : PIT_COLORS,
-    speed: 220, upward: true, size: 5, life: 0.5, gravity: true,
-  });
-  world.phase = 'failed';
-  events.push({ type: 'fail', reason });
+  knockDown(world, events, reason, playerScreenX(world) + PLAYER_SIZE.width / 2, world.player.y,
+    reason === 'water' ? SPLASH_COLORS : PIT_COLORS);
 }
 
-// 턱 벽에 부딪힘: 하트 1개를 잃고 턱 위로 튀어 오른다 (무적 중이거나 결승선 뒤면 다치지 않고 올라가기만 함)
-function bumpWall(world: RunnerWorld, wallTop: number, events: RunnerEvent[]): void {
-  'worklet';
-  const { player } = world;
-  if (world.phase === 'running' && world.invincible <= 0) {
-    hurt(world, events, PLAYER_X + PLAYER_SIZE.width, player.y - PLAYER_SIZE.height / 2, WALL_COLORS);
-  }
-  player.y = wallTop;
-  player.vy = -WALL_HOP_SPEED;
-  player.grounded = false;
-  player.cloud = -1;
-  player.coyote = 0;
-  player.jumpsUsed = 1;
-  player.slideTime = 0;
-  player.slideQueued = false;
-}
-
-// 중력, 착지(땅·구름), 비탈·구름을 따라 움직임, 끝에서 걸어 나가면 떨어짐, 턱 벽, 스프링, 구덩이·물·틈에 빠짐
+// 중력, 착지(땅·구름), 비탈·구름을 따라 움직임, 끝에서 걸어 나가면 떨어짐, 스프링, 구덩이·물·틈에 빠짐
 export function movePlayer(world: RunnerWorld, dt: number, events: RunnerEvent[]): void {
   'worklet';
   const { player } = world;
-  player.slideTime = Math.max(0, player.slideTime - dt);
   // 구덩이·물에 빠졌으면 화면 아래로 떨어진다
   if (player.fallen) {
     player.vy += GRAVITY * dt;
     player.y += player.vy * dt;
     return;
   }
-  if (world.phase !== 'failed') {
-    const wallTop = wallAhead(world);
-    if (wallTop !== null) {
-      // 구덩이·물·틈 위 공중에서 벽에 닿음 = 빠진 것 (하트만 잃고 올라가지 않는다)
-      if (!player.grounded && world.phase === 'running' && holeAt(world, playerCenter(world)) !== null) {
-        fallIn(world, events);
-        return;
-      }
-      bumpWall(world, wallTop, events);
-      return;
-    }
-  }
   if (player.grounded) {
+    // 좌우로 움직이는 발판 위면 발판과 함께 움직인다
+    if (player.cloud >= 0) {
+      const cloud = world.clouds[player.cloud];
+      if (cloud.slide > 0) {
+        world.distance += cloudLeft(cloud, world.time) - cloudLeft(cloud, world.time - dt);
+        world.distance = Math.max(world.distance, world.scroll + SCREEN_LEFT_MARGIN);
+      }
+    }
     const support = supportOf(world, player.cloud);
     // 내리막은 따라 내려가고, 한 번에 많이 낮아지면(내려가는 턱) 걸어 나가 떨어진다
     if (support !== null && support.top <= player.y + WALK_OFF_DROP) {
@@ -190,12 +172,11 @@ export function movePlayer(world: RunnerWorld, dt: number, events: RunnerEvent[]
         player.vy = -SPRING_SPEED;
         player.grounded = false;
         player.jumpsUsed = 1;
-        player.slideTime = 0;
         events.push({ type: 'spring' });
       }
       return;
     }
-    // 끝에서 걸어 나감: 잠깐은 한 번 점프를 할 수 있다
+    // 끝에서 걸어 나감: 잠깐은 점프를 할 수 있다
     player.grounded = false;
     player.coyote = COYOTE_SECONDS;
     player.vy = 0;
@@ -210,7 +191,7 @@ export function movePlayer(world: RunnerWorld, dt: number, events: RunnerEvent[]
   if (player.vy >= 0) {
     const surface = landingSurface(world, previousFeet, player.y);
     if (surface !== null) {
-      land(world, surface, events);
+      land(world, surface);
       return;
     }
   }
@@ -218,7 +199,7 @@ export function movePlayer(world: RunnerWorld, dt: number, events: RunnerEvent[]
   const ground = groundUnder(world);
   if (ground !== null && player.y > ground && player.y - ground <= SNAP_DISTANCE) {
     if (player.vy >= 0) {
-      land(world, { top: ground, cloud: -1 }, events);
+      land(world, { top: ground, cloud: -1 });
       return;
     }
     player.y = ground;

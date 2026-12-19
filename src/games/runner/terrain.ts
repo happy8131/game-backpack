@@ -1,9 +1,13 @@
 import { gapFloor, groundTopAt } from './ground';
 import {
   CLOUD_FALL_GRAVITY,
+  CLOUD_SLIDE_SPEED,
   CLOUD_SWAY,
   CLOUD_SWAY_SPEED,
   FALL_DEPTH,
+  HIPPO_RISE_SPEED,
+  HIPPO_SINK_MAX,
+  HIPPO_SINK_SPEED,
   LIFT_MAX,
   PIT_EDGE,
   PLAYER_SIZE,
@@ -12,7 +16,7 @@ import {
 import type { RunnerWorld } from './world';
 
 // 밟을 수 있는 면 (worklet): 땅(높낮이는 ground.ts, 구덩이·물·틈이 아닌 곳)과 구름.
-// 구름은 위에서 내려올 때만 밟힌다(아래에서 뛰어오르면 통과). 위아래로 움직이는 구름, 밟으면 무너지는 구름,
+// 구름은 위에서 내려올 때만 밟힌다(아래에서 뛰어오르면 통과). 위아래·좌우로 움직이는 구름, 밟으면 무너지는 구름, 타면 가라앉는 하마,
 // 돌기둥 구간의 돌 발판(구름처럼 움직이지만 돌 모양)이 있다. 앞에 높은 턱이 있으면 벽(wallAhead)
 
 export type Cloud = {
@@ -31,6 +35,10 @@ export type Cloud = {
   dropSpeed: number;
   // 돌기둥 구간의 돌 발판 (그리기만 다름)
   stone: boolean;
+  // 좌우로 움직이는 폭 (0이면 안 움직임), 타면 가라앉는 하마인지와 가라앉은 깊이
+  slide: number;
+  sink: boolean;
+  sinkDepth: number;
 };
 
 // 땅이 없는 곳 (코스 위 왼쪽 끝과 폭). 물: 구름 구간 아래 / 구덩이는 장애물로 따로 있다
@@ -45,7 +53,13 @@ export type Surface = { top: number; cloud: number };
 export function cloudTop(cloud: Cloud, time: number): number {
   'worklet';
   const sway = cloud.moving ? Math.sin(time * CLOUD_SWAY_SPEED + cloud.phase) * CLOUD_SWAY : 0;
-  return cloud.baseTop + sway + cloud.drop;
+  return cloud.baseTop + sway + cloud.drop + cloud.sinkDepth;
+}
+
+// 구름 왼쪽 끝 (지금 시각 기준, 좌우로 움직이는 발판이면 흔들린 만큼)
+export function cloudLeft(cloud: Cloud, time: number): number {
+  'worklet';
+  return cloud.slide > 0 ? cloud.x + Math.sin(time * CLOUD_SLIDE_SPEED + cloud.phase) * cloud.slide : cloud.x;
 }
 
 // 몸 가운데(코스 위치)가 구덩이·물·틈 위인지. 구덩이·틈이면 'pit', 물이면 'water', 아니면 null
@@ -85,10 +99,12 @@ export function wallAhead(world: RunnerWorld): number | null {
   return rise > STEP_TOLERANCE && rise <= LIFT_MAX ? top : null;
 }
 
-// 구름이 몸 가운데 아래에 있는지 (떨어지는 구름은 밟을 수 없음)
-function cloudUnder(cloud: Cloud, center: number): boolean {
+// 구름이 몸 가운데 아래에 있는지 (떨어지는 구름, 물속에 잠긴 하마는 밟을 수 없음)
+function cloudUnder(cloud: Cloud, center: number, time: number): boolean {
   'worklet';
-  return cloud.dropSpeed === 0 && center >= cloud.x - 2 && center <= cloud.x + cloud.width + 2;
+  if (cloud.dropSpeed !== 0 || cloud.sinkDepth >= HIPPO_SINK_MAX) return false;
+  const left = cloudLeft(cloud, time);
+  return center >= left - 2 && center <= left + cloud.width + 2;
 }
 
 // 이보다 아래로 떨어지면 구덩이·물·틈에 빠진 것 (틈은 양쪽 땅 중 낮은 쪽 기준).
@@ -99,7 +115,7 @@ export function fallLimit(world: RunnerWorld): number {
   const top = groundTopAt(world.ground, center);
   let limit = top === null ? gapFloor(world.ground, center, world.player.y) : top;
   for (const cloud of world.clouds) {
-    if (cloudUnder(cloud, center)) limit = Math.max(limit, cloudTop(cloud, world.time));
+    if (cloudUnder(cloud, center, world.time)) limit = Math.max(limit, cloudTop(cloud, world.time));
   }
   return limit + FALL_DEPTH;
 }
@@ -113,7 +129,7 @@ export function supportOf(world: RunnerWorld, cloudIndex: number): Surface | nul
     return top === null ? null : { top, cloud: -1 };
   }
   const cloud = world.clouds[cloudIndex];
-  return cloudUnder(cloud, center) ? { top: cloudTop(cloud, world.time), cloud: cloudIndex } : null;
+  return cloudUnder(cloud, center, world.time) ? { top: cloudTop(cloud, world.time), cloud: cloudIndex } : null;
 }
 
 // 떨어지는 중 발이 previousFeet → feet로 지나며 닿는 면 (가장 위의 것)
@@ -123,7 +139,7 @@ export function landingSurface(world: RunnerWorld, previousFeet: number, feet: n
   let best: Surface | null = null;
   for (let i = 0; i < world.clouds.length; i++) {
     const cloud = world.clouds[i];
-    if (!cloudUnder(cloud, center)) continue;
+    if (!cloudUnder(cloud, center, world.time)) continue;
     const top = cloudTop(cloud, world.time);
     // 움직이는 구름이 올라오며 발에 닿는 것도 받아 준다 (여유 8)
     if (previousFeet <= top + 8 && feet >= top && (best === null || top < best.top)) best = { top, cloud: i };
@@ -137,7 +153,15 @@ export function landingSurface(world: RunnerWorld, previousFeet: number, feet: n
 // 무너지는 구름: 밟은 뒤 시간이 지나면 떨어진다
 export function updateClouds(world: RunnerWorld, dt: number): void {
   'worklet';
-  for (const cloud of world.clouds) {
+  for (let i = 0; i < world.clouds.length; i++) {
+    const cloud = world.clouds[i];
+    // 하마: 서 있는 동안 가라앉고, 내리면 다시 떠오른다
+    if (cloud.sink) {
+      const standing = world.player.grounded && world.player.cloud === i;
+      cloud.sinkDepth = standing
+        ? Math.min(HIPPO_SINK_MAX, cloud.sinkDepth + HIPPO_SINK_SPEED * dt)
+        : Math.max(0, cloud.sinkDepth - HIPPO_RISE_SPEED * dt);
+    }
     if (cloud.crumbleTime >= 0 && cloud.dropSpeed === 0) {
       cloud.crumbleTime += dt;
       if (cloud.crumbleTime >= cloud.crumbleDelay) cloud.dropSpeed = 1;

@@ -1,6 +1,6 @@
 import { createSeededRandom, hashSeed } from '../seeded-random';
 import type { Placement } from './coin-paths';
-import { placeCoins, type Coin } from './coins';
+import { placeCoins, thinTreats, type Coin } from './coins';
 import type { Feature, PlannedJump } from './feature-shared';
 import { chooseUp, createFeature, sectionOrder, type FeatureKind } from './features';
 import { groundTopAt, type GroundPiece } from './ground';
@@ -8,7 +8,7 @@ import { courseXForMeeting } from './meeting';
 import { makeObstacle } from './obstacle-factory';
 import { courseLengthFor, speedAt } from './pace';
 import { ACTION_HALF_SECONDS, COMBOS } from './patterns';
-import { GROUND_Y, SPRING_FLIGHT_SECONDS, type ObstacleKind } from './physics';
+import { GROUND_Y, SPRING_FLIGHT_SECONDS, TREAT_SPACING_SECONDS, type ObstacleKind } from './physics';
 import { createSkyPattern, placeSkyPattern, type SkyPattern } from './sky-coins';
 import type { RunnerConfig, RunnerStage } from './stages';
 import type { Cloud, Water } from './terrain';
@@ -236,6 +236,10 @@ export function createCourse(stage: RunnerStage): Course {
   fillFlat(length + AFTER_FINISH);
   clouds.sort((a, b) => a.x - b.x);
   const levelAt = (x: number) => groundTopAt(ground, x) ?? GROUND_Y;
-  const coins = placeCoins(obstacles, skyPlacements, featureSpans, extraCoins, speedOf, levelAt, config.speed * 0.5, length);
+  // 간식은 듬성듬성 (약 TREAT_SPACING_SECONDS마다 하나)
+  const coins = thinTreats(
+    placeCoins(obstacles, skyPlacements, featureSpans, extraCoins, speedOf, levelAt, config.speed * 0.5, length),
+    config.speed * TREAT_SPACING_SECONDS
+  );
   return { length, ground, obstacles, skyJumps, waters, clouds, sectionJumps, coins };
 }

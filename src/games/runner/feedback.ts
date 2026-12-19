@@ -14,14 +14,6 @@ export function playRunnerFeedback(event: RunnerEvent): void {
       runnerSounds.play('jump');
       vibrate('selection');
       break;
-    case 'doubleJump':
-      runnerSounds.play('doubleJump');
-      vibrate('light');
-      break;
-    case 'slide':
-      runnerSounds.play('slide');
-      vibrate('selection');
-      break;
     case 'spring':
       runnerSounds.play('spring');
       vibrate('light');
@@ -30,9 +22,63 @@ export function playRunnerFeedback(event: RunnerEvent): void {
       // 자주 나므로 진동 없이 소리만
       runnerSounds.play('coin');
       break;
-    case 'hit':
+    case 'down':
+      runnerSounds.play(event.reason === 'water' ? 'splash' : 'hit');
+      vibrate('heavy');
+      break;
+    case 'checkpoint':
+      runnerSounds.play('spring');
+      vibrate('light');
+      break;
+    case 'throw':
+      runnerSounds.play('throw');
+      vibrate('selection');
+      break;
+    case 'smash':
+      runnerSounds.play('defeat');
+      vibrate('light');
+      break;
+    case 'giftOpen':
+      runnerSounds.play('coin');
+      vibrate('light');
+      break;
+    case 'bike':
+      runnerSounds.play('item');
+      vibrate('success');
+      break;
+    case 'bossAppear':
+      runnerSounds.play('bossAppear');
+      vibrate('heavy');
+      break;
+    case 'bossHit':
+      runnerSounds.play('bossHit');
+      vibrate('light');
+      break;
+    case 'bossDefeated':
+      runnerSounds.play('bossDefeat');
+      vibrate('success');
+      break;
+    case 'enemyHit':
+      runnerSounds.play('bossHit');
+      vibrate('light');
+      break;
+    case 'stumble':
+      runnerSounds.play('stumble');
+      vibrate('medium');
+      break;
+    case 'shoes':
+      runnerSounds.play('item');
+      vibrate('success');
+      break;
+    case 'shoesEnd':
+      commonSounds.play('tap');
+      break;
+    case 'bikeLost':
       runnerSounds.play('hit');
       vibrate('heavy');
+      break;
+    case 'respawn':
+      commonSounds.play('tap');
       break;
     case 'clear':
       commonSounds.play('clear');

@@ -2,7 +2,7 @@ import { fillBox, fillCircle, type DrawContext } from '../action/drawing';
 import { drawNightSky, drawSkyBands, drawSnowfall, drawSnowMountains, drawSunsetSun } from './draw-sky-extras';
 import { groundTopAt } from './ground';
 import { courseToScreenX } from './obstacles';
-import { GROUND_Y, RUNNER_WORLD_SIZE } from './physics';
+import { GROUND_Y, PLAYER_X, RUNNER_WORLD_SIZE } from './physics';
 import { SCENERY_PALETTES } from './scenery-themes';
 import type { RunnerWorld } from './world';
 
@@ -34,7 +34,7 @@ export function drawSky(ctx: DrawContext, world: RunnerWorld): void {
   // 구름 (아주 천천히, 밤에는 옅게 1개 걸러 하나)
   for (let i = 0; i < 4; i++) {
     if (world.theme === 'night' && i % 2 === 1) continue;
-    const x = repeatX(world.distance, 0.1, 140, i);
+    const x = repeatX((world.scroll + PLAYER_X), 0.1, 140, i);
     const y = 60 + (i % 2) * 40;
     fillCircle(ctx, { x, y, radius: 16 }, palette.cloud);
     fillCircle(ctx, { x: x + 18, y: y - 6, radius: 20 }, palette.cloud);
@@ -42,16 +42,18 @@ export function drawSky(ctx: DrawContext, world: RunnerWorld): void {
   }
   // 먼 언덕, 가까운 언덕
   for (let i = 0; i < 4; i++) {
-    fillCircle(ctx, { x: repeatX(world.distance, 0.25, 160, i), y: GROUND_Y + 30, radius: 90 }, palette.hillFar);
+    fillCircle(ctx, { x: repeatX((world.scroll + PLAYER_X), 0.25, 160, i), y: GROUND_Y + 30, radius: 90 }, palette.hillFar);
   }
   for (let i = 0; i < 5; i++) {
-    fillCircle(ctx, { x: repeatX(world.distance, 0.5, 110, i) + 40, y: GROUND_Y + 20, radius: 55 }, palette.hillNear);
+    fillCircle(ctx, { x: repeatX((world.scroll + PLAYER_X), 0.5, 110, i) + 40, y: GROUND_Y + 20, radius: 55 }, palette.hillNear);
   }
 }
 
 // 결승선: 체크무늬 깃발과 기둥
 export function drawFinish(ctx: DrawContext, world: RunnerWorld): void {
   'worklet';
+  // 보스 스테이지는 결승선 대신 보스 방
+  if (world.boss !== null) return;
   const x = courseToScreenX(world, world.courseLength);
   if (x < -60 || x > width + 10) return;
   const ground = groundTopAt(world.ground, world.courseLength) ?? GROUND_Y;

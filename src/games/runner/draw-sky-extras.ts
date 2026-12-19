@@ -1,5 +1,5 @@
 import { fillBox, fillCircle, fillPolygon, type DrawContext } from '../action/drawing';
-import { GROUND_Y, RUNNER_WORLD_SIZE } from './physics';
+import { GROUND_Y, PLAYER_X, RUNNER_WORLD_SIZE } from './physics';
 import type { RunnerWorld } from './world';
 
 // 구간별 하늘 꾸밈: 노을의 지는 해, 밤의 별과 달, 눈 덮인 산의 먼 설산과 내리는 눈
@@ -24,7 +24,7 @@ export function drawSunsetSun(ctx: DrawContext): void {
 export function drawNightSky(ctx: DrawContext, world: RunnerWorld): void {
   'worklet';
   for (let i = 0; i < 40; i++) {
-    const x = (hash01(i) * width - world.distance * 0.02 + width * 10) % width;
+    const x = (hash01(i) * width - (world.scroll + PLAYER_X) * 0.02 + width * 10) % width;
     const y = hash01(i + 100) * (GROUND_Y - 140);
     const twinkle = 0.5 + 0.5 * Math.sin(world.time * 3 + i);
     const radius = 0.8 + hash01(i + 200) * 1.2;
@@ -38,7 +38,7 @@ export function drawNightSky(ctx: DrawContext, world: RunnerWorld): void {
 export function drawSnowMountains(ctx: DrawContext, world: RunnerWorld): void {
   'worklet';
   const spacing = 150;
-  const shift = (world.distance * 0.12) % spacing;
+  const shift = ((world.scroll + PLAYER_X) * 0.12) % spacing;
   for (let i = -1; i < 4; i++) {
     const x = i * spacing - shift;
     const peakY = GROUND_Y - 170 - (i % 2 === 0 ? 30 : 0);
@@ -55,7 +55,7 @@ export function drawSnowfall(ctx: DrawContext, world: RunnerWorld): void {
     const fall = 30 + hash01(i + 300) * 40;
     const y = (hash01(i + 400) * height + world.time * fall) % height;
     const sway = Math.sin(world.time * 1.5 + i) * 8;
-    const x = (hash01(i + 500) * width + sway - world.distance * 0.3 + width * 50) % width;
+    const x = (hash01(i + 500) * width + sway - (world.scroll + PLAYER_X) * 0.3 + width * 50) % width;
     fillCircle(ctx, { x, y, radius: 1.5 + hash01(i + 600) * 1.5 }, 'rgba(255, 255, 255, 0.85)');
   }
 }

@@ -1,73 +1,132 @@
-import { spawnConfetti, updateParticles } from '../action/particles';
+import { updateParticles } from '../action/particles';
 import type { TouchInput } from '../action/touch-input';
+import { moveBalloons, throwBalloon } from './balloons';
 import { collectCoins } from './coins';
-import { readRunnerAction } from './controls';
+import { updateFlyingBike } from './bike';
+import { updateShoes } from './shoes';
+import { updateGiftBoxes } from './gift-boxes';
+import { anyPress, readRunnerAction } from './controls';
 import { updateCamera } from './camera';
+import { knockDown, passCheckpoints, respawn } from './damage';
 import { slopeSpeedAt } from './ground';
+import { checkBossTouch, updateBoss } from './boss';
+import { updateBossShots } from './boss-shots';
+import { BOSS_ROOM_WIDTH } from './boss-specs';
+import { checkEnemies, updateEnemies } from './enemies';
+import { clearCourse } from './finish';
+import { updateFallingRocks } from './falling-rocks';
 import { checkObstacles, moveObstacles } from './obstacles';
 import { speedAt } from './pace';
-import { RUNNER_WORLD_SIZE } from './physics';
-import { jump, movePlayer, slide } from './player';
+import { CAMERA_PUSH_X, ENERGY_DRAIN, PLAYER_SIZE } from './physics';
+import { jump, movePlayer, playerScreenX, walkPlayer } from './player';
 import { playerCenter, updateClouds } from './terrain';
 import type { RunnerEvent, RunnerWorld } from './world';
 
-// 러너 한 프레임 (worklet): 조작 → 움직임 → 장애물 → 동전 → 결승선.
-// 조작 해석은 controls.ts, 사람 움직임은 player.ts, 장애물은 obstacles.ts, 동전은 coins.ts
-const CONFETTI_COLORS = ['#e5484d', '#ffd23f', '#3c87f7', '#30a46c', '#f76b15', '#8e4ec6'] as const;
+// 러너 한 프레임 (worklet, 2026-12-19 러너 개편 2): 조작(걷기·점프·던지기) → 움직임 → 화면 따라가기 → 장애물 → 적 → 간식 →
+// 에너지 → 중간 지점 → 결승선. 쓰러지면 잠시 뒤 중간 지점에서 다시 (damage.ts)
+const ENERGY_COLORS = ['#ffd23f', '#f76b15', '#ffffff'] as const;
 
-// 지금 속도: 코스 안에서 조금씩 빨라지고(pace.ts), 오르막은 느리게·내리막은 빠르게(ground.ts)
+// 걷는 빠르기: 코스 안에서 조금씩 빨라지고(pace.ts), 오르막은 느리게·내리막은 빠르게(ground.ts)
 function updateSpeed(world: RunnerWorld): void {
   'worklet';
   const base = speedAt(world.baseSpeed, world.ramp, world.courseLength, world.distance);
   world.speed = base * slopeSpeedAt(world.ground, playerCenter(world));
 }
 
-// 러너 한 프레임
+// 화면은 앞으로만 따라간다: 몸이 CAMERA_PUSH_X를 넘으면 화면을 민다
+function followForward(world: RunnerWorld): void {
+  'worklet';
+  const over = playerScreenX(world) - CAMERA_PUSH_X;
+  if (over > 0) world.scroll += over;
+  // 보스 방: 화면은 방에서 멈추고, 사람은 방 오른쪽 끝을 못 넘는다 (보스를 쓰러뜨리면 풀림)
+  if (world.boss !== null && world.boss.state !== 'defeated') {
+    world.scroll = Math.min(world.scroll, world.arenaStart);
+    if (world.arena) world.distance = Math.min(world.distance, world.arenaStart + BOSS_ROOM_WIDTH - PLAYER_SIZE.width - 4);
+  }
+}
+
+// 사람이 움직이는 공통 부분 (달리는 중·결승선 뒤)
+function moveAll(world: RunnerWorld, dt: number, events: RunnerEvent[]): void {
+  'worklet';
+  updateSpeed(world);
+  walkPlayer(world, dt);
+  movePlayer(world, dt, events);
+  followForward(world);
+  moveObstacles(world, dt);
+  updateEnemies(world, dt);
+}
+
 export function stepRunner(world: RunnerWorld, dt: number, touch: TouchInput, events: RunnerEvent[]): void {
   'worklet';
   world.time += dt;
   world.particles = updateParticles(world.particles, dt);
   world.shake = Math.max(0, world.shake - dt);
   world.invincible = Math.max(0, world.invincible - dt);
+  world.stumble = Math.max(0, world.stumble - dt);
   updateClouds(world, dt);
   updateCamera(world, dt, world.phase === 'ready');
+  updateFlyingBike(world, dt);
 
   switch (world.phase) {
     case 'ready':
-      // 처음 누르면 달리기 시작 (이 누름으로는 점프하지 않는다)
-      if (touch.presses > 0) {
+      // 처음 누르면 시작 (이 누름으로는 점프하지 않는다)
+      if (anyPress(touch)) {
         world.phase = 'running';
         events.push({ type: 'start' });
       }
       return;
 
     case 'running': {
-      const action = readRunnerAction(world.control, touch, dt);
-      if (action === 'jump') jump(world, events);
-      else if (action === 'slide') slide(world, events);
-      movePlayer(world, dt, events);
-      updateSpeed(world);
-      world.distance += world.speed * dt;
-      moveObstacles(world, dt);
+      const action = readRunnerAction(touch);
+      world.walk = action.walk;
+      if (action.jump) jump(world, events);
+      if (action.throw) throwBalloon(world, events);
+      moveAll(world, dt, events);
+      moveBalloons(world, dt, events);
+      updateGiftBoxes(world, dt, events);
+      updateShoes(world, dt, events);
+      if (world.phase !== 'running') return;
       checkObstacles(world, events);
+      if (world.phase !== 'running') return;
+      checkEnemies(world, dt, events);
+      if (world.phase !== 'running') return;
+      updateFallingRocks(world, dt, events);
+      if (world.phase !== 'running') return;
+      updateBoss(world, dt, events);
+      updateBossShots(world, dt, events);
+      if (world.phase !== 'running') return;
+      checkBossTouch(world, events);
+      if (world.phase !== 'running') return;
       collectCoins(world, events);
-      if (world.phase === 'running' && world.distance >= world.courseLength) {
-        world.phase = 'cleared';
-        const before = world.particles.length;
-        spawnConfetti(world.particles, RUNNER_WORLD_SIZE.width, CONFETTI_COLORS);
-        // 꽃가루는 화면 위에서 내린다 (세계 좌표로 바꿔 둠)
-        for (let i = before; i < world.particles.length; i++) world.particles[i].y += world.camera;
-        events.push({ type: 'clear', hits: world.hits, score: world.score, coins: world.coinsTaken });
+      // 에너지는 시간이 지나면 닳는다 (바닥나면 쓰러짐). 보스 방에서는 안 닳는다
+      if (!world.arena) world.energy = Math.max(0, world.energy - ENERGY_DRAIN * dt);
+      if (world.energy <= 0) {
+        knockDown(world, events, 'energy', playerScreenX(world) + PLAYER_SIZE.width / 2, world.player.y - 20, ENERGY_COLORS);
+        return;
       }
+      passCheckpoints(world, events);
+      // 결승선 (보스 스테이지는 보스를 쓰러뜨려야 깸, boss.ts)
+      if (world.boss === null && world.distance >= world.courseLength) clearCourse(world, events);
       return;
     }
 
-    case 'cleared':
-      // 결승선을 지나서도 계속 달리며 축하 (더 부딪히지 않음)
+    case 'down':
+      // 쓰러져 있다가(빠졌으면 떨어지다가) 잠시 뒤 중간 지점에서 다시
       movePlayer(world, dt, events);
-      updateSpeed(world);
-      world.distance += world.speed * dt;
-      moveObstacles(world, dt);
+      moveBalloons(world, dt, events);
+      updateEnemies(world, dt);
+      updateFallingRocks(world, dt, events);
+      updateBossShots(world, dt, events);
+      world.downTime -= dt;
+      if (world.downTime <= 0) respawn(world, events);
+      return;
+
+    case 'cleared':
+      // 결승선을 지나서도 앞으로 걸어가며 축하 (더 부딪히지 않음)
+      world.walk = 1;
+      moveAll(world, dt, events);
+      updateBoss(world, dt, events);
+      moveBalloons(world, dt, events);
       return;
 
     case 'failed':

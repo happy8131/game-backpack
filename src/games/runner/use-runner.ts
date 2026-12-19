@@ -20,7 +20,7 @@ import { MAX_HEARTS } from './physics';
 import { getRunnerBaseScore } from './scoring';
 import { DEV_UNLOCK_ALL_STAGES, findRunnerStage, RUNNER_GAME_ID, RUNNER_STAGES } from './stages';
 import { stepRunner } from './step';
-import { createRunnerWorld, type RunnerEvent, type RunnerPhase } from './world';
+import { createRunnerWorld, type DownReason, type RunnerEvent, type RunnerPhase } from './world';
 
 // 화면(React)에 보여 줄 상태. 매 프레임 바뀌는 값(위치 등)은 캔버스가 직접 그리고, 여기에는 사건으로 바뀌는 것만 둔다.
 type RoundState = {
@@ -30,8 +30,8 @@ type RoundState = {
   phase: RunnerPhase;
   hearts: number;
   score: number;
-  // 실패 이유 (구덩이·물에 빠짐 / 하트를 다 잃음)
-  failReason: 'pit' | 'water' | 'hearts' | null;
+  // 실패 이유 (마지막에 쓰러진 이유: 부딪힘·구덩이·물·에너지)
+  failReason: DownReason | null;
   // 클리어했을 때의 점수, 주운 동전, 부딪힌 횟수와 별
   result: { score: number; coins: number; hits: number; stars: StarCount } | null;
 };
@@ -57,7 +57,7 @@ export function useRunner() {
   const { paused, pause, resume } = usePause();
 
   // 일시정지는 달리는 중에만 의미가 있다 (준비·결과 화면에서는 움직임 효과를 계속 보여 준다)
-  const effectivePaused = paused && round.phase === 'running';
+  const effectivePaused = paused && (round.phase === 'running' || round.phase === 'down');
 
   const handleEvents = (events: RunnerEvent[]) => {
     for (const event of events) {
@@ -69,10 +69,16 @@ export function useRunner() {
           setRound((current) => ({ ...current, phase: 'running' }));
           break;
         case 'coin':
+        case 'smash':
+        case 'bossDefeated':
           setRound((current) => ({ ...current, score: event.score }));
           break;
-        case 'hit':
-          setRound((current) => ({ ...current, hearts: event.hearts, score: event.score }));
+        case 'down':
+          // 쓰러짐: 목숨 하나를 잃고 잠시 뒤 중간 지점에서 다시
+          setRound((current) => ({ ...current, phase: 'down', hearts: event.hearts, score: event.score }));
+          break;
+        case 'respawn':
+          setRound((current) => ({ ...current, phase: 'running' }));
           break;
         case 'fail':
           setRound((current) => ({ ...current, phase: 'failed', hearts: 0, failReason: event.reason }));

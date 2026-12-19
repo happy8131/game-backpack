@@ -1,7 +1,7 @@
 import { fillBox, fillPolygon, type DrawContext } from '../action/drawing';
 import { pieceTop, type GroundPiece } from './ground';
 import { courseToScreenX } from './obstacles';
-import { PLAYER_X, RUNNER_WORLD_SIZE } from './physics';
+import { RUNNER_WORLD_SIZE } from './physics';
 import { SCENERY_PALETTES, type SceneryPalette } from './scenery-themes';
 import type { RunnerWorld } from './world';
 
@@ -50,7 +50,7 @@ export function drawGround(ctx: DrawContext, world: RunnerWorld): void {
   'worklet';
   const palette = SCENERY_PALETTES[world.theme];
   const bottom = world.camera + RUNNER_WORLD_SIZE.height + 30;
-  const left = world.distance - PLAYER_X - 20;
+  const left = world.scroll - 20;
   const right = left + RUNNER_WORLD_SIZE.width + 40;
   const pieces = world.ground;
   for (let i = 0; i < pieces.length; i++) {

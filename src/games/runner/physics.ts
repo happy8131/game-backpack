@@ -7,23 +7,87 @@ export const RUNNER_WORLD_SIZE: Size = { width: 360, height: 480 };
 // 땅 윗면 높이 (발이 닿는 곳)
 export const GROUND_Y = 400;
 
-// 달리는 사람: 화면에서 고정된 가로 위치와 몸 크기
+// 사람: 시작할 때 화면 가로 위치와 몸 크기 (2026-12-19부터 직접 앞뒤로 걷는다)
 export const PLAYER_X = 70;
 export const PLAYER_SIZE = { width: 30, height: 42 };
 
-// 중력과 점프 세기. 첫 점프 최고 높이 ≈ 129, 꼭대기에서 2단 점프하면 ≈ 223
+// 중력과 점프 세기. 점프 최고 높이 ≈ 129 (2단 점프와 숙이기는 2026-12-19 러너 개편 2에서 뺌)
 export const GRAVITY = 2600;
 export const JUMP_SPEED = 820;
-export const DOUBLE_JUMP_SPEED = 700;
 
-// 숙이기 (2026-12-17 추가): 아래로 밀면 이 시간 동안 몸이 낮아진다. 공중에서 밀면 이 속도로 빠르게 떨어진 뒤 숙인다
-export const SLIDE_SECONDS = 0.6;
-export const SLIDE_HEIGHT = 22;
-export const FAST_FALL_SPEED = 1300;
+// 러너 개편 2 (2026-12-19, SPEC "러너 개편 2 기획"):
+// - ◀ ▶로 걷는다. 앞으로는 코스 속도, 뒤로는 그 BACK_RATIO배
+export const WALK_BACK_RATIO = 0.7;
+// - 화면은 앞으로만 따라간다: 몸 왼쪽 끝이 화면 CAMERA_PUSH_X를 넘으면 화면이 밀려 간다. 뒤로는 화면 왼쪽 끝까지만
+export const CAMERA_PUSH_X = 140;
+export const SCREEN_LEFT_MARGIN = 4;
+// - 한 대 맞으면 쓰러진다: 목숨(MAX_HEARTS)을 하나 잃고 DOWN_SECONDS 뒤 가장 가까운 중간 지점에서 다시, 잠깐 무적
+export const DOWN_SECONDS = 1.3;
+export const RESPAWN_INVINCIBLE_SECONDS = 1.5;
+// - 중간 지점 깃발: 코스를 3파트로 나누는 위치 (코스 길이 비율)
+export const CHECKPOINT_RATIOS = [1 / 3, 2 / 3] as const;
+// - 에너지 막대: 가득 차 있다가 ENERGY_SECONDS 동안 다 닳는다. 간식을 먹으면 그만큼(초) 채워진다. 바닥나면 쓰러진다
+export const ENERGY_SECONDS = 32;
+// 1초에 닳는 양 (2026-12-20 사용자 의견 "너무 느리게 줄어든다": 1 → 1.6, 가득에서 바닥까지 20초).
+// 간식(TREAT_ENERGY)·장애물(OBSTACLE_ENERGY_COST)은 막대 기준 양이라 비율은 그대로
+export const ENERGY_DRAIN = 1.6;
+// 물풍선 던지기 (2026-12-19 사용자 결정: 처음부터 늘 던질 수 있다, balloons.ts): 가로·위 속도, 중력, 크기,
+// 화면에 동시에 최대 개수, 다시 던지기까지 시간, 부수면 받는 점수
+// 2026-12-20 사용자 의견 "너무 높이 던진다": 땅에서는 가슴 높이로 거의 곧게 날아가다 떨어지고,
+// 점프 중에는 예전 포물선 그대로 (BALLOON_AIR_*, 같은 날 "점프해서 던지는 것만 전으로")
+// 같은 날 "둘 다 조금 더 짧게": 땅 460→380(떨어지는 힘 500→600), 점프 중 430/260→340/180
+export const BALLOON_SPEED_X = 380;
+export const BALLOON_SPEED_Y = 60;
+export const BALLOON_GRAVITY = 600;
+// 던지는 높이(발에서 위로): 서서는 몸 키의 0.65, 자전거를 타면 상체가 높아서 더 위 (2026-12-20)
+export const THROW_HEIGHT = 27;
+export const BIKE_THROW_HEIGHT = 40;
+export const BALLOON_AIR_SPEED_X = 340;
+export const BALLOON_AIR_SPEED_Y = 180;
+export const BALLOON_AIR_GRAVITY = 900;
+export const BALLOON_RADIUS = 7;
+export const BALLOON_MAX = 2;
+export const THROW_COOLDOWN_SECONDS = 0.32;
+export const SMASH_POINTS = 100;
+// 부딪힘 (2026-12-20 사용자 결정 "장애물 부딪치면 시간 게이지가 확 닳고 몹에 부딪치면 죽는다"):
+// 장애물(통·바위·가시·상자 등)에 부딪히면 쓰러지지 않고 에너지가 OBSTACLE_ENERGY_COST초 닳고 STUMBLE_SECONDS초 휘청(걷기 STUMBLE_SLOW배).
+// 몹(MOB_KINDS, 18-5c 적 포함)에 닿으면 쓰러진다
+export const OBSTACLE_ENERGY_COST = 8;
+export const STUMBLE_SECONDS = 0.6;
+export const STUMBLE_SLOW = 0.5;
+export const MOB_KINDS = ['birdHigh'] as const;
+
+// 선물 상자와 아이템 (2026-12-19 18-5b, gift-boxes.ts): 상자 크기, 코스 안 상자 자리(길이 비율),
+// 깨면 아이템이 튀어 오르는 속도·떨어지는 중력·크기
+export const GIFT_BOX_SIZE = 30;
+export const GIFT_BOX_RATIOS = [0.14, 0.47, 0.8] as const;
+export const ITEM_POP_SPEED = 420;
+export const ITEM_GRAVITY = 1500;
+export const ITEM_SIZE = 28;
+// 전기자전거: 앞으로만 간다. 그냥 두면 BIKE_CRUISE배, ▶ 누르면 BIKE_FAST배, ◀ 누르면 BIKE_SLOW배로 앞으로.
+// 탄 채 맞으면 쓰러지는 대신 자전거만 날아가고 BIKE_LOST_INVINCIBLE초 무적. 날아가는 자전거 회전 빠르기
+export const BIKE_CRUISE = 1.2;
+export const BIKE_FAST = 1.55;
+export const BIKE_SLOW = 0.75;
+export const BIKE_LOST_INVINCIBLE = 1.2;
+export const BIKE_SPIN_SPEED = 9;
+
+// 번개 운동화(무적): SHOES_SECONDS초 동안 ◀ ▶로 조종하며(안 누르면 멈춤, 2026-12-20 사용자 결정) 코스 속도의 SHOES_SPEED배로 빠르게.
+// 닿는 장애물을 부수고(+SMASH_POINTS), 끝나기 SHOES_WARN_SECONDS초 전부터 깜빡인다.
+// 선물 상자 아이템은 앞에서부터 GIFT_BOX_ITEMS 순서
+export const SHOES_SECONDS = 8;
+export const SHOES_SPEED = 1.3;
+// 보통 걷기 빠르기: 코스 속도의 WALK_RATIO배 (2026-12-20 "노멀은 조금 줄여야지": 1 → 0.85)
+export const WALK_RATIO = 0.85;
+export const SHOES_WARN_SECONDS = 2;
+export const GIFT_BOX_ITEMS = ['bike', 'shoes', 'bike'] as const;
+
+// 간식은 듬성듬성 (2026-12-19 사용자 의견): 남긴 간식끼리 최소 이 시간(초) × 코스 속도만큼 떨어진다.
+// 간식이 적어진 만큼 하나에 채우는 에너지를 늘렸다
+export const TREAT_SPACING_SECONDS = 1.3;
+export const TREAT_ENERGY = { candy: 5, cherry: 7, berry: 9 } as const;
 
 // 누름 구분: 손가락을 댄 뒤 이 시간 안에 이만큼 아래로 밀면 숙이기, 아니면(떼거나 시간이 지나면) 점프
-export const TAP_WINDOW_SECONDS = 0.07;
-export const SWIPE_DOWN_DISTANCE = 22;
 
 // 땅·구름 끝에서 걸어 나간 뒤에도 잠깐은 땅처럼 한 번 점프를 할 수 있는 시간
 export const COYOTE_SECONDS = 0.08;
@@ -43,6 +107,15 @@ export const CLOUD_THICKNESS = 22;
 export const CLOUD_SWAY = 22;
 export const CLOUD_SWAY_SPEED = 2.6;
 export const CLOUD_FALL_GRAVITY = 1400;
+// 좌우로 움직이는 발판 (2026-12-20 18-5d): 움직이는 폭과 빠르기. 서 있으면 발판과 함께 움직인다
+export const CLOUD_SLIDE = 26;
+export const CLOUD_SLIDE_SPEED = 2.2;
+// 타면 가라앉는 하마 (18-5d): 물 위로 나온 높이, 서 있는 동안 가라앉는 빠르기, 내리면 떠오르는 빠르기,
+// 이만큼 가라앉으면 물속으로 들어가 더는 못 밟는다 (그 위에 있으면 물에 빠짐)
+export const HIPPO_ABOVE_WATER = 20;
+export const HIPPO_SINK_SPEED = 30;
+export const HIPPO_RISE_SPEED = 45;
+export const HIPPO_SINK_MAX = 40;
 // 무너지는 구름: 밟은 뒤 흔들리기 시작해 이 시간 뒤 떨어진다는 표시용 흔들림 세기
 export const CLOUD_SHAKE = 2.5;
 
@@ -71,7 +144,7 @@ export const CAMERA_TOP_MARGIN = 120;
 // 동전 반지름(판정 포함)
 export const COIN_RADIUS = 9;
 
-// 하트와 부딪힌 뒤 잠깐 무적인 시간
+// 목숨 수 (화면에는 하트로 보인다)와 무적 시간
 export const MAX_HEARTS = 3;
 export const INVINCIBLE_SECONDS = 1.2;
 // 부딪혔을 때 화면이 흔들리는 시간

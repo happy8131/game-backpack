@@ -16,7 +16,7 @@ const path = require('path');
 const Jimp = require('jimp-compact');
 
 const ROOT = path.join(__dirname, '..', '..');
-const GAMES = ['sky-shooter', 'bubble-otter'];
+const GAMES = ['sky-shooter', 'bubble-otter', 'runner'];
 // 배경 판정 (색 거리):
 // - HARD 안쪽이면 배경
 // - 배경이 가장자리로 갈수록 조금씩 밝아지는 그림이 있어서, 이웃 배경 칸과 STEP 안쪽으로 비슷하고
@@ -30,6 +30,7 @@ const SOFT = 42;
 const MAX_SIDES = {
   'sky-shooter': { normal: 256, boss: 384 },
   'bubble-otter': { normal: 160, boss: 320 },
+  runner: { normal: 160, boss: 320 },
 };
 const PADDING = 2;
 // 배경 그림 가로 크기, 블록 한 변 크기
@@ -268,6 +269,75 @@ async function cutSprite(source, target, maxSide) {
   return cropped.bitmap;
 }
 
+// 여러 동작을 나란히 그린 그림(이름이 -sheet로 끝남): 배경을 따낸 뒤 빈 세로줄로 칸을 나눠
+// <이름>1.png, <이름>2.png …로 저장한다 (runner-run-sheet → runner-run1~4).
+// 칸마다 같은 크기로 만들고 아래(발)를 맞춰 땅 줄이 칸끼리 같게 한다
+const SHEET_GAP = 6;
+const SHEET_INSET = 6;
+
+async function cutSheet(source, outputDir, baseName, maxSide) {
+  const image = await Jimp.read(source);
+  removeBackground(image);
+  const { width, height, data } = image.bitmap;
+  const columnHas = (x) => {
+    for (let y = 0; y < height; y += 1) if (data[(y * width + x) * 4 + 3] >= 128) return true;
+    return false;
+  };
+  // 빈 세로줄이 SHEET_GAP칸 넘게 이어지면 칸 경계
+  const frames = [];
+  let start = -1;
+  let empty = 0;
+  for (let x = 0; x < width; x += 1) {
+    if (columnHas(x)) {
+      if (start < 0) start = x;
+      empty = 0;
+    } else if (start >= 0) {
+      empty += 1;
+      if (empty > SHEET_GAP) {
+        frames.push([start, x - empty]);
+        start = -1;
+        empty = 0;
+      }
+    }
+  }
+  if (start >= 0) frames.push([start, width - 1 - empty]);
+  // 칸마다 한 번 더 배경을 따낸다: 칸 그림을 붙여 만든 묶음은 칸마다 배경색이 조금 다르다.
+  // 그 뒤 칸마다 내용으로 자르고, 가장 큰 칸 높이에 맞춰 아래(발)를 맞춘 같은 크기 그림으로 만든다
+  const cells = frames.map(([x0, x1]) => {
+    // 칸 상자에 딱 맞게 자른 뒤(테두리가 칸 배경색이 되게) 배경을 따낸다
+    let y0 = height;
+    let y1 = 0;
+    for (let y = 0; y < height; y += 1) {
+      for (let x = x0; x <= x1; x += 1) {
+        if (data[(y * width + x) * 4 + 3] < 128) continue;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+    // 칸 상자에 테두리 선이 그려진 그림이 있어 SHEET_INSET만큼 안쪽으로 자른다
+    const cell = image
+      .clone()
+      .crop(x0 + SHEET_INSET, y0 + SHEET_INSET, x1 - x0 + 1 - SHEET_INSET * 2, y1 - y0 + 1 - SHEET_INSET * 2);
+    removeBackground(cell);
+    return cropToContent(cell);
+  });
+  const cellWidth = Math.max(...cells.map((cell) => cell.bitmap.width));
+  const cellHeight = Math.max(...cells.map((cell) => cell.bitmap.height));
+  const results = [];
+  for (const [index, cell] of cells.entries()) {
+    const frame = new Jimp(cellWidth, cellHeight, 0x00000000);
+    frame.composite(cell, Math.round((cellWidth - cell.bitmap.width) / 2), cellHeight - cell.bitmap.height);
+    const scale = Math.min(1, maxSide / Math.max(cellWidth, cellHeight));
+    if (scale < 1) {
+      frame.resize(Math.round(cellWidth * scale), Math.round(cellHeight * scale), Jimp.RESIZE_BILINEAR);
+    }
+    const target = path.join(outputDir, `${baseName}${index + 1}.png`);
+    await frame.writeAsync(target);
+    results.push({ target, width: frame.bitmap.width, height: frame.bitmap.height });
+  }
+  return results;
+}
+
 // 배경·블록: 배경을 따내지 않고 크기만 줄인다
 async function resizeOnly(source, target, width, height) {
   const image = await Jimp.read(source);
@@ -283,6 +353,14 @@ async function main() {
     fs.mkdirSync(outputDir, { recursive: true });
     for (const file of fs.readdirSync(sourceDir).filter((name) => name.endsWith('.jpg')).sort()) {
       const name = path.basename(file, '.jpg');
+      if (name.endsWith('-sheet')) {
+        const maxSheetSide = MAX_SIDES[game].normal;
+        for (const frame of await cutSheet(path.join(sourceDir, file), outputDir, name.slice(0, -'-sheet'.length), maxSheetSide)) {
+          const kb = (fs.statSync(frame.target).size / 1024).toFixed(1);
+          console.log(`${game}/${path.basename(frame.target)}`.padEnd(40), `${frame.width}x${frame.height}`.padStart(9), `${kb}KB`.padStart(9));
+        }
+        continue;
+      }
       const isBackground = name.startsWith('bg-');
       const isTile = name.startsWith('tile-');
       const target = path.join(outputDir, `${name}.${isBackground || isTile ? 'jpg' : 'png'}`);

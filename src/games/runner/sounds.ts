@@ -6,12 +6,18 @@ import { createSoundSet } from '@/feedback';
 // 클리어·실패는 공통 효과음(clear, fail)을 쓴다.
 export const runnerSounds = createSoundSet({
   jump: require('@/assets/sounds/games/runner/jump.wav'),
-  doubleJump: require('@/assets/sounds/games/runner/doubleJump.wav'),
   hit: require('@/assets/sounds/games/runner/hit.wav'),
   coin: require('@/assets/sounds/games/runner/coin.wav'),
-  slide: require('@/assets/sounds/games/runner/slide.wav'),
   spring: require('@/assets/sounds/games/runner/spring.wav'),
   splash: require('@/assets/sounds/games/runner/splash.wav'),
+  // 러너 개편 2 (2026-12-20 18-5f)
+  throw: require('@/assets/sounds/games/runner/throw.wav'),
+  defeat: require('@/assets/sounds/games/runner/defeat.wav'),
+  stumble: require('@/assets/sounds/games/runner/stumble.wav'),
+  item: require('@/assets/sounds/games/runner/item.wav'),
+  bossAppear: require('@/assets/sounds/games/runner/bossAppear.wav'),
+  bossHit: require('@/assets/sounds/games/runner/bossHit.wav'),
+  bossDefeat: require('@/assets/sounds/games/runner/bossDefeat.wav'),
 });
 
 export const RUNNER_MUSIC: AudioSource = require('@/assets/sounds/games/runner/bgm.wav');

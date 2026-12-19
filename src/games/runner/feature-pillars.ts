@@ -8,7 +8,8 @@ import { flight, landingTime } from './trajectory';
 const EARLY_SECONDS = 0.14;
 const LATE_SECONDS = 0.12;
 const STAY_SECONDS = { min: 0.38, max: 0.65 };
-const DOUBLE_SHARE = 0.35;
+// 2026-12-19: 2단 점프가 없어져 0 (예전 0.35)
+const DOUBLE_SHARE = 0;
 // 다음 흙기둥 높이 변화 (한 번 점프 / 2단 점프, 음수가 위)
 const SINGLE_CHANGE = { min: -95, max: 70 };
 const DOUBLE_CHANGE = { min: -170, max: 50 };
@@ -43,7 +44,7 @@ export function createPillars(entry: number, speed: number, level: number, optio
     if (random() < options.ledge) {
       feature.clouds.push({
         x: left, width: right - left, baseTop: target, moving: false, phase: 0,
-        crumbleDelay: -1, crumbleTime: -1, drop: 0, dropSpeed: 0, stone: true,
+        crumbleDelay: -1, crumbleTime: -1, drop: 0, dropSpeed: 0, stone: true, slide: 0, sink: false, sinkDepth: 0,
       });
     } else {
       feature.pieces.push(flatPiece(left, right, target, true));

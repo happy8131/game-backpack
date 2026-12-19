@@ -1,8 +1,8 @@
 import { fillBox, fillCircle, fillPolygon, type DrawContext } from '../action/drawing';
 import { courseToScreenX } from './obstacles';
-import { CLOUD_SHAKE, CLOUD_THICKNESS, RUNNER_WORLD_SIZE } from './physics';
+import { CLOUD_SHAKE, CLOUD_THICKNESS, HIPPO_ABOVE_WATER, RUNNER_WORLD_SIZE } from './physics';
 import { SCENERY_PALETTES, type SceneryPalette } from './scenery-themes';
-import { cloudTop } from './terrain';
+import { cloudLeft, cloudTop } from './terrain';
 import type { RunnerWorld } from './world';
 
 // 밟는 구름 그리기: 납작한 몽실 구름. 무너지는 구름은 금이 가 있고 밟으면 흔들리다 떨어지며,
@@ -19,6 +19,27 @@ const COLORS = {
 // 흙섬 아래로 좁아지는 깊이
 const ISLAND_DEPTH = 22;
 
+// 타면 가라앉는 하마 (18-5d): 물 위로 나온 등과 오른쪽 머리. 물 위 부분만 그리고 물결을 두른다
+function drawHippo(ctx: DrawContext, x: number, top: number, width: number, surface: number, time: number): void {
+  'worklet';
+  const visible = surface - top;
+  if (visible <= 0) return;
+  const body = '#8d7fb0';
+  const belly = '#b3a6d4';
+  fillBox(ctx, { x, y: top, width, height: visible + 4 }, body, Math.min(14, visible));
+  fillBox(ctx, { x: x + 8, y: top + 3, width: width * 0.4, height: 4 }, belly, 2);
+  // 머리 (오른쪽 끝): 귀, 눈, 콧구멍
+  const hx = x + width - 14;
+  fillCircle(ctx, { x: hx - 6, y: top - 2, radius: 4 }, body);
+  fillCircle(ctx, { x: hx + 6, y: top - 2, radius: 4 }, body);
+  fillCircle(ctx, { x: hx - 4, y: top + 5, radius: 3 }, '#ffffff');
+  fillCircle(ctx, { x: hx - 3.5, y: top + 5, radius: 1.6 }, '#1d1d1f');
+  fillCircle(ctx, { x: hx + 7, y: top + 7, radius: 1.5 }, '#4b3f6b');
+  // 물결
+  const wave = Math.sin(time * 6) * 2;
+  fillBox(ctx, { x: x - 6 + wave, y: surface - 2, width: width + 12, height: 4 }, 'rgba(255,255,255,0.75)', 2);
+}
+
 // 기둥 구간의 떠 있는 발판: 땅과 같은 흙·풀 색의 작은 흙섬 (윗면 풀, 아래로 좁아지는 흙)
 function drawIslandLedge(ctx: DrawContext, x: number, top: number, width: number, palette: SceneryPalette): void {
   'worklet';
@@ -32,10 +53,15 @@ function drawIslandLedge(ctx: DrawContext, x: number, top: number, width: number
 export function drawClouds(ctx: DrawContext, world: RunnerWorld): void {
   'worklet';
   for (const cloud of world.clouds) {
-    let x = courseToScreenX(world, cloud.x);
+    let x = courseToScreenX(world, cloudLeft(cloud, world.time));
     if (x > RUNNER_WORLD_SIZE.width + 20 || x + cloud.width < -20) continue;
     const top = cloudTop(cloud, world.time);
     if (top > world.camera + RUNNER_WORLD_SIZE.height) continue;
+    if (cloud.sink) {
+      // 물 표면 = 처음 등 높이 + 물 위로 나온 높이 + 물 그림의 표면 여백(8)
+      drawHippo(ctx, x, top, cloud.width, cloud.baseTop + HIPPO_ABOVE_WATER + 8, world.time);
+      continue;
+    }
     if (cloud.stone) {
       drawIslandLedge(ctx, x, top, cloud.width, SCENERY_PALETTES[world.theme]);
       continue;
@@ -63,7 +89,7 @@ export function drawClouds(ctx: DrawContext, world: RunnerWorld): void {
         fillBox(ctx, { x: cx - 4, y: top + 8, width: 6, height: 2 }, COLORS.crack);
       }
     }
-    if (cloud.moving) {
+    if (cloud.moving || cloud.slide > 0) {
       const flap = Math.sin(world.time * 14) * 3;
       fillCircle(ctx, { x: x + 10, y: top + CLOUD_THICKNESS + flap, radius: 5 }, COLORS.wing);
       fillCircle(ctx, { x: x + width - 10, y: top + CLOUD_THICKNESS - flap, radius: 5 }, COLORS.wing);

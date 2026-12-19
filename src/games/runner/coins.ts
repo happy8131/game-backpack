@@ -2,7 +2,7 @@ import { circleBoxOverlap } from '../action/collision';
 import { arcCoins, middleSeconds, type Placement } from './coin-paths';
 import type { Obstacle } from './course';
 import { meetingCenter } from './meeting';
-import { COIN_RADIUS, GROUND_Y, type ObstacleKind } from './physics';
+import { COIN_RADIUS, ENERGY_SECONDS, GROUND_Y, TREAT_ENERGY, type ObstacleKind } from './physics';
 import { getPlayerBox } from './player';
 import { TREAT_POINTS } from './scoring';
 import type { RunnerEvent, RunnerWorld } from './world';
@@ -111,14 +111,40 @@ export function placeCoins(
   return coins.sort((a, b) => a.x - b.x);
 }
 
-// 몸에 닿은 동전을 줍는다. 동전은 코스 순서대로라 지나간 것은 다시 보지 않는다
+// 간식 듬성듬성 남기기 (2026-12-19 사용자 의견 "먹는 아이템이 너무 많이 나와"): 붙어 있는 간식 묶음(아치·줄)마다
+// 가운데 하나만 남기고(아치면 꼭대기), 남긴 간식끼리는 spacing보다 가깝지 않게 한다
+const CLUSTER_GAP = 80;
+
+export function thinTreats(coins: Coin[], spacing: number): Coin[] {
+  const picks: Coin[] = [];
+  let cluster: Coin[] = [];
+  const flush = () => {
+    if (cluster.length === 0) return;
+    picks.push(cluster[Math.floor(cluster.length / 2)]);
+    cluster = [];
+  };
+  for (const coin of coins) {
+    if (cluster.length > 0 && coin.x - cluster[cluster.length - 1].x > CLUSTER_GAP) flush();
+    cluster.push(coin);
+  }
+  flush();
+  const kept: Coin[] = [];
+  for (const coin of picks) {
+    if (kept.length > 0 && coin.x - kept[kept.length - 1].x < spacing) continue;
+    kept.push(coin);
+  }
+  return kept;
+}
+
+// 몸에 닿은 동전을 줍는다. 동전은 코스 순서대로라 화면 왼쪽 끝 뒤로 지나간 것은 다시 보지 않는다
+// (뒤로 걸어 놓친 간식을 주울 수 있게, 기준은 몸이 아니라 화면 왼쪽 끝)
 export function collectCoins(world: RunnerWorld, events: RunnerEvent[]): void {
   'worklet';
   const box = getPlayerBox(world);
   // 몸 왼쪽 끝의 코스 위치 = 달린 거리
   const left = world.distance;
   const right = left + box.width;
-  while (world.nextCoin < world.coins.length && world.coins[world.nextCoin].x + COIN_RADIUS < left) {
+  while (world.nextCoin < world.coins.length && world.coins[world.nextCoin].x + COIN_RADIUS < world.scroll) {
     world.nextCoin += 1;
   }
   for (let i = world.nextCoin; i < world.coins.length; i++) {
@@ -129,6 +155,7 @@ export function collectCoins(world: RunnerWorld, events: RunnerEvent[]): void {
     if (!circleBoxOverlap(circle, box)) continue;
     coin.taken = true;
     world.coinsTaken += 1;
+    world.energy = Math.min(ENERGY_SECONDS, world.energy + TREAT_ENERGY[coin.kind]);
     world.score += TREAT_POINTS[coin.kind];
     events.push({ type: 'coin', score: world.score });
   }

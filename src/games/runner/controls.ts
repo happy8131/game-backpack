@@ -1,48 +1,17 @@
 import type { TouchInput } from '../action/touch-input';
-import { SWIPE_DOWN_DISTANCE, TAP_WINDOW_SECONDS } from './physics';
 
-// 러너 조작 해석 (worklet): 누르기 → 점프, 아래로 밀기 → 숙이기.
-// 누르는 순간 바로 점프하면 밀기와 구분할 수 없어서, 손가락을 댄 뒤 아주 짧게(TAP_WINDOW_SECONDS) 기다린다.
-// 그 사이 아래로 밀면 숙이기, 손가락을 떼거나 시간이 지나면 점프.
+// 러너 조작 해석 (worklet, 2026-12-19 러너 개편 2): 화면 버튼 ◀ ▶ 누르고 있는 동안 걷기, ⤴ 누르면 점프, 💧 누르면 물풍선 던지기
 
-export type RunnerControlState = {
-  // 점프를 기다리는 시간 (-1이면 기다리는 누름 없음)
-  pending: number;
-  // 이번 손가락이 아래로 민 거리, 이번 손가락으로 이미 숙였는지
-  swipeY: number;
-  swiped: boolean;
-};
+export type RunnerAction = { walk: number; jump: boolean; throw: boolean };
 
-export type RunnerAction = 'jump' | 'slide' | null;
-
-export function createControlState(): RunnerControlState {
-  return { pending: -1, swipeY: 0, swiped: false };
+export function readRunnerAction(touch: TouchInput): RunnerAction {
+  'worklet';
+  const walk = touch.right && !touch.left ? 1 : touch.left && !touch.right ? -1 : 0;
+  return { walk, jump: touch.jumpPresses > 0, throw: touch.shootPresses > 0 };
 }
 
-export function readRunnerAction(control: RunnerControlState, touch: TouchInput, dt: number): RunnerAction {
+// 준비 화면에서 시작하는 누름 (화면 누르기나 아무 버튼)
+export function anyPress(touch: TouchInput): boolean {
   'worklet';
-  if (touch.presses > 0) {
-    // 앞 누름이 아직 기다리는 중이면 그 점프는 바로 낸다 (빠르게 두 번 누른 2단 점프)
-    const previous = control.pending >= 0;
-    control.pending = 0;
-    control.swipeY = 0;
-    control.swiped = false;
-    if (previous) return 'jump';
-  }
-  if (touch.holding && !control.swiped) {
-    control.swipeY += touch.dragY;
-    if (control.swipeY >= SWIPE_DOWN_DISTANCE) {
-      control.swiped = true;
-      control.pending = -1;
-      return 'slide';
-    }
-  }
-  if (control.pending >= 0) {
-    control.pending += dt;
-    if (!touch.holding || control.pending >= TAP_WINDOW_SECONDS) {
-      control.pending = -1;
-      return 'jump';
-    }
-  }
-  return null;
+  return touch.presses > 0 || touch.jumpPresses > 0 || touch.shootPresses > 0 || touch.left || touch.right;
 }

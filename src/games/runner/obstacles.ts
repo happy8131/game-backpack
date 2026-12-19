@@ -1,8 +1,13 @@
 import { boxesOverlap, shrinkBox, type Box } from '../action/collision';
 import type { Obstacle } from './course';
-import { hurt } from './damage';
+import { knockDown } from './damage';
+import { spawnBurst } from '../action/particles';
 import { groundTopAt } from './ground';
 import {
+  MOB_KINDS,
+  OBSTACLE_ENERGY_COST,
+  SMASH_POINTS,
+  STUMBLE_SECONDS,
   BAR_BOTTOM,
   BIRD_HIGH_BOTTOM,
   BIRD_LOW_BOTTOM,
@@ -11,12 +16,11 @@ import {
   HIT_INSET,
   MOVING_START_MARGIN,
   PLAYER_SIZE,
-  PLAYER_X,
   ROLLING_KINDS,
   RUNNER_WORLD_SIZE,
   type ObstacleKind,
 } from './physics';
-import { getPlayerBox } from './player';
+import { getPlayerBox, playerScreenX } from './player';
 import type { RunnerEvent, RunnerWorld } from './world';
 
 // 장애물 (worklet): 높이(위쪽 끝), 움직이는 장애물(통·새), 부딪힘·구덩이에 빠짐 처리
@@ -46,10 +50,10 @@ export function isPit(obstacle: Obstacle): boolean {
   return obstacle.kind === 'pit' || obstacle.kind === 'bigPit';
 }
 
-// 코스 위 위치를 화면 가로 위치로 바꾼다 (달리는 사람은 PLAYER_X에 고정, 코스가 왼쪽으로 흐른다)
+// 코스 위 위치를 화면 가로 위치로 바꾼다 (화면 왼쪽 끝 = world.scroll, 앞으로만 따라간다)
 export function courseToScreenX(world: RunnerWorld, courseX: number): number {
   'worklet';
-  return courseX - world.distance + PLAYER_X;
+  return courseX - world.scroll;
 }
 
 // 물고기: 달린 거리가 trigger에 닿으면 물에서 튀어 올랐다가 다시 물로 떨어진다
@@ -85,22 +89,61 @@ export function moveObstacles(world: RunnerWorld, dt: number): void {
   }
 }
 
-// 부딪혔는지 확인하고 하트를 줄인다 (부딪힌 장애물은 다시 다치게 하지 않음). 구덩이·물에 빠짐은 player.ts
+const SHOES_SMASH_COLORS = ['#ffe14d', '#ffffff', '#a0743f'] as const;
+
+// 장애물에 부딪힘 (떨어지는 돌도 같음): 쓰러지지 않고 에너지가 확 닳으며 휘청인다. 에너지가 바닥나면 쓰러짐.
+// x는 화면 가로, y는 화면 높이 (조각이 튀는 자리)
+export function bumpObstacle(world: RunnerWorld, events: RunnerEvent[], x: number, y: number): void {
+  'worklet';
+  world.energy = Math.max(0, world.energy - OBSTACLE_ENERGY_COST);
+  world.energyHitTime = world.time;
+  world.stumble = STUMBLE_SECONDS;
+  world.shake = Math.max(world.shake, 0.2);
+  spawnBurst(world.particles, { x, y, count: 8, colors: HIT_COLORS, speed: 180, upward: true, size: 4, life: 0.4, gravity: true });
+  if (world.energy <= 0) {
+    knockDown(world, events, 'energy', x, y, HIT_COLORS);
+    return;
+  }
+  events.push({ type: 'stumble' });
+}
+
+// 부딪혔는지 확인한다: 한 대 맞으면 쓰러짐 (damage.ts). 구덩이·물에 빠짐은 player.ts
 export function checkObstacles(world: RunnerWorld, events: RunnerEvent[]): void {
   'worklet';
   const playerBox = shrinkBox(getPlayerBox(world), HIT_INSET);
-  for (const obstacle of world.obstacles) {
+  const playerX = playerScreenX(world);
+  for (let i = world.obstacles.length - 1; i >= 0; i -= 1) {
+    const obstacle = world.obstacles[i];
     if (obstacle.hit) continue;
     const x = courseToScreenX(world, obstacle.x);
     // 달리는 사람 근처의 장애물만 본다
-    if (x > PLAYER_X + PLAYER_SIZE.width || x + obstacle.width < PLAYER_X) continue;
+    if (x > playerX + PLAYER_SIZE.width || x + obstacle.width < playerX) continue;
     // 구덩이(빠짐은 player.ts)와 스프링은 부딪히지 않는다
     if (isPit(obstacle) || obstacle.kind === 'spring') continue;
-    if (world.invincible > 0) continue;
+    if (world.invincible > 0 && world.shoes <= 0) continue;
     const box: Box = shrinkBox({ x, y: obstacle.y, width: obstacle.width, height: obstacle.height }, HIT_INSET);
     if (!boxesOverlap(playerBox, box)) continue;
+    // 번개 운동화: 닿는 장애물을 부수고 그대로 나아간다
+    if (world.shoes > 0) {
+      world.obstacles.splice(i, 1);
+      world.score += SMASH_POINTS;
+      world.shake = Math.max(world.shake, 0.12);
+      spawnBurst(world.particles, {
+        x: x + obstacle.width / 2, y: obstacle.y + obstacle.height / 2, count: 16, colors: SHOES_SMASH_COLORS,
+        speed: 280, upward: true, size: 5, life: 0.45, gravity: true,
+      });
+      events.push({ type: 'smash', score: world.score });
+      continue;
+    }
     obstacle.hit = true;
-    hurt(world, events, PLAYER_X + PLAYER_SIZE.width, world.player.y - PLAYER_SIZE.height / 2, HIT_COLORS);
+    const hitX = playerX + PLAYER_SIZE.width;
+    const hitY = world.player.y - PLAYER_SIZE.height / 2;
+    // 몹에 닿거나 자전거를 탄 채 부딪히면 knockDown (자전거는 날아가고 잠깐 무적)
+    if (world.bike || (MOB_KINDS as readonly string[]).includes(obstacle.kind)) {
+      knockDown(world, events, 'hit', hitX, hitY, HIT_COLORS);
+      return;
+    }
+    bumpObstacle(world, events, hitX, hitY);
     return;
   }
 }
