@@ -128,6 +128,7 @@ export function createSkySection(entry: number, speed: number, level: number, op
       slide: slide ? CLOUD_SLIDE : 0,
       sink: hippo,
       sinkDepth: 0,
+      submerged: false,
     });
     coins.push(...rowCoins(landing + 30, nextTakeoff - 10, () => target));
     takeoff = nextTakeoff;

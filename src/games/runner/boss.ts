@@ -7,6 +7,9 @@ import {
   BOSS_HOME_FROM_RIGHT,
   BOSS_POINTS,
   BOSS_ROOM_WIDTH,
+  BOSS_ENERGY_REFILL,
+  BOSS_INTRO_SECONDS,
+  BOSS_WARN_DISTANCE,
   BOSS_SPECS,
   type BossKind,
 } from './boss-specs';
@@ -18,11 +21,12 @@ import { getPlayerBox, playerScreenX } from './player';
 import type { RunnerEvent, RunnerWorld } from './world';
 
 // 보스 (worklet, 18-5e): 코스 끝(arenaStart)부터 화면 하나 폭이 보스 방. 화면이 방에 다 들어오면 화면이 멈추고
-// 보스가 오른쪽에서 걸어 들어온다(에너지 가득, 보스 방에서는 에너지가 닳지 않음). 도토리를 맞히면 체력 1씩,
+// 보스가 오른쪽에서 걸어 들어온다(에너지 막대 절반만큼 채움, 보스 방에서는 에너지가 닳지 않음). 도토리를 맞히면 체력 1씩,
 // 다 깎으면 쓰러지고 잠시 뒤 스테이지를 깬다. 보스 방에서 쓰러지면 방 입구에서 다시(보스 체력도 처음대로).
 // 던지는 것은 boss-shots.ts, 그리기는 draw-boss.ts
 
-export type BossState = 'waiting' | 'entering' | 'fighting' | 'defeated';
+// intro: 걸어 들어온 뒤 한마디 하는 동안 (공격·충돌 없음)
+export type BossState = 'waiting' | 'entering' | 'intro' | 'fighting' | 'defeated';
 
 export type Boss = {
   kind: BossKind;
@@ -39,14 +43,19 @@ export type Boss = {
   hitTime: number;
   dir: number;
   defeatTime: number;
+  // 보스 방 앞 경고를 이미 했는지
+  warned: boolean;
 };
+
+// 아이템이 풀릴 때 튀는 반짝이
+const ITEM_OFF_COLORS = ['#ffffff', '#ffe14d', '#7fd4ff'] as const;
 
 export function createBoss(kind: BossKind, arenaStart: number): Boss {
   const spec = BOSS_SPECS[kind];
   const homeX = arenaStart + BOSS_ROOM_WIDTH - BOSS_HOME_FROM_RIGHT - spec.width;
   return {
     kind, x: arenaStart + BOSS_ROOM_WIDTH + 20, y: GROUND_Y - spec.height, homeX, vy: 0, hp: spec.hp, state: 'waiting',
-    timer: 1.2, attacks: 0, hitTime: -10, dir: -1, defeatTime: 0,
+    timer: 1.2, attacks: 0, hitTime: -10, dir: -1, defeatTime: 0, warned: false,
   };
 }
 
@@ -161,6 +170,12 @@ function fight(world: RunnerWorld, boss: Boss, dt: number): void {
   }
 }
 
+// 보스가 나오는 중(걸어 들어오기·한마디)이면 사람은 멈춘다
+export function bossIntroPlaying(world: RunnerWorld): boolean {
+  'worklet';
+  return world.boss !== null && (world.boss.state === 'entering' || world.boss.state === 'intro');
+}
+
 // 보스 방에 들어왔는지 보고, 보스를 움직인다 (달리는 중)
 export function updateBoss(world: RunnerWorld, dt: number, events: RunnerEvent[]): void {
   'worklet';
@@ -168,11 +183,27 @@ export function updateBoss(world: RunnerWorld, dt: number, events: RunnerEvent[]
   if (boss === null) return;
   switch (boss.state) {
     case 'waiting':
+      // 보스 방 가까이 오면 한 번 경고 (배경이 어두워지기 시작, draw-boss.ts)
+      if (!boss.warned && world.scroll >= world.arenaStart - BOSS_WARN_DISTANCE) {
+        boss.warned = true;
+        events.push({ type: 'bossNear' });
+      }
       // 화면이 보스 방에 다 들어오면 시작
       if (world.scroll >= world.arenaStart - 0.5) {
         world.arena = true;
         world.scroll = world.arenaStart;
-        world.energy = ENERGY_SECONDS;
+        // 보스가 나타나면 에너지를 막대 절반만큼 채운다 (2026-12-20 사용자 결정: 10% 남았으면 60%, 넘치면 가득)
+        world.energy = Math.min(ENERGY_SECONDS, world.energy + ENERGY_SECONDS * BOSS_ENERGY_REFILL);
+        // 전기자전거·번개 운동화는 보스 방에 들어오면 풀린다 (2026-12-20 사용자 결정: 보스전은 맨몸으로)
+        if (world.bike || world.shoes > 0) {
+          world.bike = false;
+          world.shoes = 0;
+          spawnBurst(world.particles, {
+            x: playerScreenX(world) + PLAYER_SIZE.width / 2, y: world.player.y - PLAYER_SIZE.height / 2, count: 14,
+            colors: ITEM_OFF_COLORS, speed: 160, upward: true, size: 4, life: 0.45, gravity: false,
+          });
+          events.push({ type: 'shoesEnd' });
+        }
         boss.state = 'entering';
         events.push({ type: 'bossAppear' });
       }
@@ -180,7 +211,20 @@ export function updateBoss(world: RunnerWorld, dt: number, events: RunnerEvent[]
     case 'entering':
       boss.x = Math.max(boss.homeX, boss.x - BOSS_ENTER_SPEED * dt);
       boss.y = standOnGround(world, boss);
-      if (boss.x <= boss.homeX) boss.state = 'fighting';
+      if (boss.x <= boss.homeX) {
+        // 다 들어오면 한마디 (말풍선은 화면 쪽, runner-game.tsx)
+        boss.state = 'intro';
+        boss.timer = BOSS_INTRO_SECONDS;
+        events.push({ type: 'bossIntro', kind: boss.kind });
+      }
+      return;
+    case 'intro':
+      boss.timer -= dt;
+      if (boss.timer <= 0) {
+        boss.state = 'fighting';
+        boss.timer = 0.6;
+        events.push({ type: 'bossFight' });
+      }
       return;
     case 'fighting':
       fight(world, boss, dt);
@@ -201,7 +245,7 @@ export function updateBoss(world: RunnerWorld, dt: number, events: RunnerEvent[]
 export function hitBossAt(world: RunnerWorld, x: number, y: number, radius: number, events: RunnerEvent[]): boolean {
   'worklet';
   const boss = world.boss;
-  if (boss === null || (boss.state !== 'fighting' && boss.state !== 'entering')) return false;
+  if (boss === null || boss.state !== 'fighting') return false;
   const box = bossBox(boss);
   if (x + radius < box.x || x - radius > box.x + box.width || y + radius < box.y || y - radius > box.y + box.height) return false;
   boss.hp -= 1;
@@ -229,7 +273,7 @@ export function hitBossAt(world: RunnerWorld, x: number, y: number, radius: numb
 export function checkBossTouch(world: RunnerWorld, events: RunnerEvent[]): void {
   'worklet';
   const boss = world.boss;
-  if (boss === null || (boss.state !== 'fighting' && boss.state !== 'entering')) return;
+  if (boss === null || boss.state !== 'fighting') return;
   if (world.shoes > 0 || world.invincible > 0) return;
   const body = getPlayerBox(world);
   const bodyCourse: Box = { x: world.distance + 3, y: body.y + 3, width: body.width - 6, height: body.height - 6 };

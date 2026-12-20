@@ -1,5 +1,5 @@
 import { spawnBurst } from '../action/particles';
-import { PLAYER_SIZE, SHOES_SECONDS } from './physics';
+import { PLAYER_SIZE, SHOES_AFTER_INVINCIBLE, SHOES_SECONDS } from './physics';
 import type { RunnerEvent, RunnerWorld } from './world';
 
 // 번개 운동화 (worklet, 2026-12-20 18-5b): 신으면 SHOES_SECONDS초 동안 무적.
@@ -21,6 +21,8 @@ export function updateShoes(world: RunnerWorld, dt: number, events: RunnerEvent[
   if (world.shoes <= 0) return;
   world.shoes = Math.max(0, world.shoes - dt);
   if (world.shoes === 0) {
+    // 벗겨진 뒤 바로 부딪히지 않게 잠깐 무적 (쓰러졌다 다시 할 때처럼 깜빡임, 2026-12-20 사용자 요청)
+    world.invincible = Math.max(world.invincible, SHOES_AFTER_INVINCIBLE);
     events.push({ type: 'shoesEnd' });
     return;
   }

@@ -1,6 +1,7 @@
 import { spawnBurst } from '../action/particles';
 import { knockDown } from './damage';
 import { groundTopAt } from './ground';
+import { bumpObstacle } from './obstacles';
 import { LOG_SPEED, SHOT_FLIGHT_SECONDS, SHOT_GRAVITY, SHOT_RADIUS, STONE_SPEED } from './boss-specs';
 import { PLAYER_SIZE, RUNNER_WORLD_SIZE } from './physics';
 import type { RunnerEvent, RunnerWorld } from './world';
@@ -97,7 +98,10 @@ export function updateBossShots(world: RunnerWorld, dt: number, events: RunnerEv
     }
     if (hit && world.invincible <= 0) {
       burst(world, shot);
-      knockDown(world, events, 'hit', screenX, shot.y, SHOT_COLORS[shot.kind]);
+      // 2026-12-20 사용자 결정: 보스가 던진 것에 맞으면 쓰러지지 않고 장애물처럼 에너지(시간)가 닳는다.
+      // 자전거를 타고 있으면 장애물처럼 자전거만 날아간다. 보스 몸에 닿으면 여전히 쓰러짐(boss.ts)
+      if (world.bike) knockDown(world, events, 'hit', screenX, shot.y, SHOT_COLORS[shot.kind]);
+      else bumpObstacle(world, events, screenX, shot.y);
       continue;
     }
     kept.push(shot);

@@ -17,6 +17,7 @@ import { RunnerControlPad } from './control-pad';
 import { drawRunnerWorld } from './draw';
 import { MAX_HEARTS, RUNNER_WORLD_SIZE } from './physics';
 import { runnerSounds } from './sounds';
+import { BossBanner } from './boss-banner';
 import { RUNNER_SPRITE_SOURCES } from './sprites';
 import { DEV_UNLOCK_ALL_STAGES, RUNNER_MAX_STARS, RUNNER_STAGES } from './stages';
 import { useRunner } from './use-runner';
@@ -89,6 +90,7 @@ export function RunnerGame() {
         draw={draw}
         touchEnabled={!game.paused && game.phase === 'ready'}
       />
+      <BossBanner banner={game.bossBanner} />
       {game.phase === 'ready' && (
         <StartHint key={game.roundNumber} title={t('runner.tapToStart')} controls={t('runner.controls')} />
       )}

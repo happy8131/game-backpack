@@ -2,7 +2,17 @@ import { createSeededRandom, hashSeed, type RandomSource } from '../seeded-rando
 import type { Course } from './course';
 import { groundTopAt } from './ground';
 import { CHECKPOINT_RATIOS, GIFT_BOX_RATIOS, GROUND_Y } from './physics';
-import { BEE_ALTITUDE, ENEMY_DENSITY, ENEMY_DENSITY_STEP, ENEMY_KINDS, ENEMY_SPECS, type EnemyKind } from './enemy-specs';
+import {
+  BEE_ALTITUDE,
+  ENEMY_DENSITY,
+  ENEMY_DENSITY_STEP,
+  ENEMY_KINDS,
+  ENEMY_SPECS,
+  FISH_CHANCE,
+  FISH_CHANCE_STEP,
+  FISH_GAP_MIN,
+  type EnemyKind,
+} from './enemy-specs';
 import type { Enemy } from './enemies';
 import type { RunnerStage } from './stages';
 
@@ -19,7 +29,7 @@ export function stageNumber(stage: RunnerStage): number {
 }
 
 function pickKind(random: RandomSource, number: number): EnemyKind {
-  const kinds = ENEMY_KINDS.filter((kind) => ENEMY_SPECS[kind].from <= number);
+  const kinds = ENEMY_KINDS.filter((kind) => ENEMY_SPECS[kind].from <= number && ENEMY_SPECS[kind].weight > 0);
   const total = kinds.reduce((sum, kind) => sum + ENEMY_SPECS[kind].weight, 0);
   let roll = random() * total;
   for (const kind of kinds) {
@@ -52,6 +62,34 @@ function makeEnemy(course: Course, kind: EnemyKind, x: number): Enemy {
   };
 }
 
+// 물고기: 물 위에서 구름이 없는 틈(물가~첫 구름, 구름 사이, 마지막 구름~물가) 가운데에 놓는다.
+// 물속(물 표면 아래)에서 기다리다 튀어 오른다. baseY는 숨어 있을 때 위쪽 끝
+function placeFish(course: Course, number: number, random: RandomSource): Enemy[] {
+  const spec = ENEMY_SPECS.fish;
+  if (number < spec.from) return [];
+  const chance = Math.min(0.7, FISH_CHANCE + FISH_CHANCE_STEP * (number - spec.from));
+  const fish: Enemy[] = [];
+  for (const water of course.waters) {
+    const end = water.x + water.width;
+    const over = course.clouds.filter((cloud) => cloud.x < end && cloud.x + cloud.width > water.x).sort((a, b) => a.x - b.x);
+    const surface = (groundTopAt(course.ground, water.x + water.width / 2) ?? GROUND_Y) + 8;
+    let start = water.x;
+    const gaps: [number, number][] = [];
+    for (const cloud of over) {
+      gaps.push([start, cloud.x]);
+      start = Math.max(start, cloud.x + cloud.width);
+    }
+    gaps.push([start, end]);
+    for (const [left, right] of gaps) {
+      if (right - left < FISH_GAP_MIN || random() >= chance) continue;
+      const x = (left + right) / 2 - spec.width / 2;
+      const y = surface + 6;
+      fish.push({ kind: 'fish', x, y, baseY: y, vx: 0, vy: 0, hp: spec.hp, state: 'waiting', timer: 0, hitTime: -10, spin: 0, phase: random() });
+    }
+  }
+  return fish;
+}
+
 export function placeEnemies(course: Course, stage: RunnerStage): Enemy[] {
   const number = stageNumber(stage);
   const random = createSeededRandom(hashSeed(`${stage.id}-enemies`));
@@ -74,5 +112,5 @@ export function placeEnemies(course: Course, stage: RunnerStage): Enemy[] {
       }
     }
   }
-  return enemies;
+  return [...enemies, ...placeFish(course, number, random)];
 }

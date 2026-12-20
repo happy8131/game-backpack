@@ -3,6 +3,8 @@ import type { Box } from '../action/collision';
 import { courseToScreenX } from './obstacles';
 import { groundTopAt } from './ground';
 import { RUNNER_WORLD_SIZE } from './physics';
+import { fillPolygonPattern, themeTint } from './draw-textures';
+import type { RunnerSprites } from './sprites';
 import type { RunnerWorld } from './world';
 
 // 구름 구간 아래 물 (땅을 덮어 그림)과 물에서 튀어 오르는 물고기
@@ -20,7 +22,11 @@ const COLORS = {
   fishHit: '#f2a5a7',
 };
 
-export function drawWater(ctx: DrawContext, world: RunnerWorld): void {
+// 물 무늬(tile-water) 한 장의 세계 높이, 물결이 흘러가는 빠르기
+const WATER_TILE_HEIGHT = 56;
+const WATER_FLOW = 14;
+
+export function drawWater(ctx: DrawContext, world: RunnerWorld, sprites: RunnerSprites): void {
   'worklet';
   const bottom = world.camera + RUNNER_WORLD_SIZE.height + 30;
   for (const water of world.waters) {
@@ -28,6 +34,17 @@ export function drawWater(ctx: DrawContext, world: RunnerWorld): void {
     if (x > RUNNER_WORLD_SIZE.width || x + water.width < 0) continue;
     const ground = groundTopAt(world.ground, water.x + water.width / 2) ?? world.cameraBase;
     const top = ground + 8;
+    const image = sprites['tile-water'];
+    if (image !== null) {
+      // 그림: 물 표면(거품 줄)을 top에 맞추고 아래는 무늬 끝 줄 색으로 채운다(clamp). 천천히 흐른다
+      const box: [number, number][] = [[x, top - 4], [x + water.width, top - 4], [x + water.width, bottom], [x, bottom]];
+      fillPolygonPattern(ctx, box, image, {
+        x: -world.scroll + world.time * WATER_FLOW, y: top - 4, scale: WATER_TILE_HEIGHT / image.height(), tileY: 'clamp',
+      });
+      const tint = themeTint(world.theme);
+      if (tint) fillPolygon(ctx, box, tint);
+      continue;
+    }
     fillBox(ctx, { x, y: ground, width: water.width, height: bottom - ground }, COLORS.water);
     fillBox(ctx, { x, y: top + 34, width: water.width, height: bottom - top - 34 }, COLORS.deep);
     fillBox(ctx, { x, y: top, width: water.width, height: 6 }, COLORS.surface);

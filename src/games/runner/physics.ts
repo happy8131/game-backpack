@@ -29,8 +29,8 @@ export const CHECKPOINT_RATIOS = [1 / 3, 2 / 3] as const;
 // - 에너지 막대: 가득 차 있다가 ENERGY_SECONDS 동안 다 닳는다. 간식을 먹으면 그만큼(초) 채워진다. 바닥나면 쓰러진다
 export const ENERGY_SECONDS = 32;
 // 1초에 닳는 양 (2026-12-20 사용자 의견 "너무 느리게 줄어든다": 1 → 1.6, 가득에서 바닥까지 20초).
-// 간식(TREAT_ENERGY)·장애물(OBSTACLE_ENERGY_COST)은 막대 기준 양이라 비율은 그대로
-export const ENERGY_DRAIN = 1.6;
+// 닳는 빠르기 (1초에 몇 초어치): 2026-12-20 1.6 → 2.0 ("가끔 촉박해야 한다", 가득에서 바닥까지 16초. 간식을 다 먹어도 여유 4~16초)
+export const ENERGY_DRAIN = 2;
 // 물풍선 던지기 (2026-12-19 사용자 결정: 처음부터 늘 던질 수 있다, balloons.ts): 가로·위 속도, 중력, 크기,
 // 화면에 동시에 최대 개수, 다시 던지기까지 시간, 부수면 받는 점수
 // 2026-12-20 사용자 의견 "너무 높이 던진다": 땅에서는 가슴 높이로 거의 곧게 날아가다 떨어지고,
@@ -80,11 +80,16 @@ export const SHOES_SPEED = 1.3;
 // 보통 걷기 빠르기: 코스 속도의 WALK_RATIO배 (2026-12-20 "노멀은 조금 줄여야지": 1 → 0.85)
 export const WALK_RATIO = 0.85;
 export const SHOES_WARN_SECONDS = 2;
+// 운동화가 끝난 뒤 잠깐 무적(깜빡임) 시간 (2026-12-20 사용자 요청: 끝나자마자 몹·장애물에 당하지 않게)
+export const SHOES_AFTER_INVINCIBLE = 2;
 export const GIFT_BOX_ITEMS = ['bike', 'shoes', 'bike'] as const;
 
 // 간식은 듬성듬성 (2026-12-19 사용자 의견): 남긴 간식끼리 최소 이 시간(초) × 코스 속도만큼 떨어진다.
 // 간식이 적어진 만큼 하나에 채우는 에너지를 늘렸다
 export const TREAT_SPACING_SECONDS = 1.3;
+// 4스테이지부터 과일(체리·딸기)을 몇 개 더 놓는다 (2026-12-20 사용자 요청, 에너지 닳는 빠르기는 그대로)
+export const EXTRA_FRUIT_FROM = 4;
+export const EXTRA_FRUIT_COUNT = 4;
 export const TREAT_ENERGY = { candy: 5, cherry: 7, berry: 9 } as const;
 
 // 누름 구분: 손가락을 댄 뒤 이 시간 안에 이만큼 아래로 밀면 숙이기, 아니면(떼거나 시간이 지나면) 점프

@@ -1,6 +1,7 @@
 import { createSeededRandom, hashSeed } from '../seeded-random';
 import type { Placement } from './coin-paths';
-import { placeCoins, thinTreats, type Coin } from './coins';
+import { addExtraFruit, placeCoins, thinTreats, type Coin } from './coins';
+import { stageNumber } from './enemy-plan';
 import type { Feature, PlannedJump } from './feature-shared';
 import { chooseUp, createFeature, sectionOrder, type FeatureKind } from './features';
 import { groundTopAt, type GroundPiece } from './ground';
@@ -8,7 +9,14 @@ import { courseXForMeeting } from './meeting';
 import { makeObstacle } from './obstacle-factory';
 import { courseLengthFor, speedAt } from './pace';
 import { ACTION_HALF_SECONDS, COMBOS } from './patterns';
-import { GROUND_Y, SPRING_FLIGHT_SECONDS, TREAT_SPACING_SECONDS, type ObstacleKind } from './physics';
+import {
+  EXTRA_FRUIT_COUNT,
+  EXTRA_FRUIT_FROM,
+  GROUND_Y,
+  SPRING_FLIGHT_SECONDS,
+  TREAT_SPACING_SECONDS,
+  type ObstacleKind,
+} from './physics';
 import { createSkyPattern, placeSkyPattern, type SkyPattern } from './sky-coins';
 import type { RunnerConfig, RunnerStage } from './stages';
 import type { Cloud, Water } from './terrain';
@@ -237,9 +245,9 @@ export function createCourse(stage: RunnerStage): Course {
   clouds.sort((a, b) => a.x - b.x);
   const levelAt = (x: number) => groundTopAt(ground, x) ?? GROUND_Y;
   // 간식은 듬성듬성 (약 TREAT_SPACING_SECONDS마다 하나)
-  const coins = thinTreats(
-    placeCoins(obstacles, skyPlacements, featureSpans, extraCoins, speedOf, levelAt, config.speed * 0.5, length),
-    config.speed * TREAT_SPACING_SECONDS
-  );
+  const candidates = placeCoins(obstacles, skyPlacements, featureSpans, extraCoins, speedOf, levelAt, config.speed * 0.5, length);
+  const spacing = config.speed * TREAT_SPACING_SECONDS;
+  const extra = stageNumber(stage) >= EXTRA_FRUIT_FROM ? EXTRA_FRUIT_COUNT : 0;
+  const coins = addExtraFruit(thinTreats(candidates, spacing), candidates, extra, length, spacing * 0.4);
   return { length, ground, obstacles, skyJumps, waters, clouds, sectionJumps, coins };
 }

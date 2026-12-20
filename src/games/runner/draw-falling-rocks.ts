@@ -1,11 +1,13 @@
 import { fillBox, fillPolygon, type DrawContext } from '../action/drawing';
+import { drawSprite } from '../action/sprites';
 import { ROCK_SIZE, ROCK_WARNING_SECONDS } from './falling-rocks';
 import { groundTopAt } from './ground';
 import { RUNNER_WORLD_SIZE } from './physics';
+import type { RunnerSprites } from './sprites';
 import type { RunnerWorld } from './world';
 
 // 떨어지는 돌 그리기 (worklet, 18-5d): 경고 중에는 땅 위 그림자가 점점 커지며 깜빡이고,
-// 떨어지는 동안은 그림자 위로 회색 돌. 그림은 18-5g, 지금은 코드 도형
+// 떨어지는 동안은 그림자 위로 회색 돌(그림, 떨어지며 천천히 돎). 그림이 없으면 코드 도형
 
 function shadow(ctx: DrawContext, x: number, ground: number, ratio: number, alpha: number): void {
   'worklet';
@@ -21,7 +23,10 @@ function rockShape(ctx: DrawContext, x: number, y: number): void {
   fillBox(ctx, { x: x - 2, y: y + s * 0.55, width: s * 0.3, height: 2 }, '#55555a', 1);
 }
 
-export function drawFallingRocks(ctx: DrawContext, world: RunnerWorld): void {
+// 돌 그림 크기 (판정 크기보다 조금 크게)
+const ROCK_DRAW = ROCK_SIZE * 1.3;
+
+export function drawFallingRocks(ctx: DrawContext, world: RunnerWorld, sprites: RunnerSprites): void {
   'worklet';
   for (const rock of world.fallingRocks) {
     if (rock.state === 'waiting' || rock.state === 'gone') continue;
@@ -36,6 +41,12 @@ export function drawFallingRocks(ctx: DrawContext, world: RunnerWorld): void {
       continue;
     }
     if (ground !== null) shadow(ctx, x, ground, 1, 0.45);
-    rockShape(ctx, x, rock.y);
+    const image = sprites['rock-falling'];
+    if (image === null) {
+      rockShape(ctx, x, rock.y);
+      continue;
+    }
+    const scale = ROCK_DRAW / Math.max(image.width(), image.height());
+    drawSprite(ctx, image, x, rock.y + ROCK_SIZE / 2, image.width() * scale, image.height() * scale, { rotation: Math.sin(world.time * 3 + rock.x) * 0.2 });
   }
 }

@@ -2,11 +2,14 @@ import { boxesOverlap, shrinkBox, type Box } from '../action/collision';
 import { spawnBurst } from '../action/particles';
 import { knockDown } from './damage';
 import {
+  BAT_WARN_SECONDS,
   BEE_WAVE,
   ENEMY_GRAVITY,
   ENEMY_SPECS,
   ENEMY_STEP_UP,
   FROG_HOP_SPEED,
+  FISH_LEAP_SPEED,
+  FISH_UNDER_SECONDS,
   FROG_REST_SECONDS,
   GUST_PUSH,
   type EnemyKind,
@@ -14,6 +17,7 @@ import {
 import { groundTopAt } from './ground';
 import { PLAYER_SIZE, RUNNER_WORLD_SIZE, SCREEN_LEFT_MARGIN } from './physics';
 import { getPlayerBox, playerScreenX } from './player';
+import { addScorePopup } from './score-popups';
 import type { RunnerEvent, RunnerWorld } from './world';
 
 // 적 (worklet, 2026-12-20 18-5c): 화면에 들어오면 움직이기 시작한다. 닿으면 쓰러짐(바람 정령은 뒤로 밀기만),
@@ -39,8 +43,16 @@ export type Enemy = {
 };
 
 const HIT_INSET = 3;
+// 경고 중 박쥐가 기다리는 곳 (화면 왼쪽 끝에서 더 밖)
+const BAT_WAIT_MARGIN = 40;
 const DEAD_COLORS = ['#ffffff', '#ffd23f', '#7cc4f5'] as const;
 const HIT_COLORS = ['#ffffff', '#e5484d', '#ffd23f'] as const;
+
+// 물고기가 물속에 숨어 있는지 (숨어 있으면 맞지도 닿지도 않는다)
+export function fishHidden(enemy: Enemy): boolean {
+  'worklet';
+  return enemy.kind === 'fish' && enemy.vy >= 0 && enemy.y >= enemy.baseY;
+}
 
 export function enemyBox(enemy: Enemy): Box {
   'worklet';
@@ -49,20 +61,24 @@ export function enemyBox(enemy: Enemy): Box {
 }
 
 // 화면에 들어올 차례인지 (박쥐는 사람이 그 자리를 지나면 화면 왼쪽 뒤에서 나타난다)
-function activate(world: RunnerWorld, enemy: Enemy): void {
+function activate(world: RunnerWorld, enemy: Enemy, events: RunnerEvent[] | null): void {
   'worklet';
   const spec = ENEMY_SPECS[enemy.kind];
   if (enemy.kind === 'bat') {
     if (world.distance < enemy.x) return;
-    enemy.x = world.scroll - spec.width;
+    // 바로 날아오지 않고 BAT_WARN_SECONDS 동안 화면 왼쪽 밖에서 기다린다 (그동안 경고 표시·소리)
+    enemy.x = world.scroll - spec.width - BAT_WAIT_MARGIN;
     enemy.y = world.player.y - PLAYER_SIZE.height - 30;
     enemy.vx = spec.speed;
+    enemy.timer = BAT_WARN_SECONDS;
     enemy.state = 'active';
+    if (events) events.push({ type: 'batWarn' });
     return;
   }
   if (enemy.x - world.scroll < RUNNER_WORLD_SIZE.width + 30) {
     enemy.state = 'active';
-    enemy.timer = FROG_REST_SECONDS * 0.5;
+    // 물고기는 여럿이 같이 뛰지 않게 기다리는 시간을 어긋나게
+    enemy.timer = enemy.kind === 'fish' ? FISH_UNDER_SECONDS * (0.4 + enemy.phase * 0.6) : FROG_REST_SECONDS * 0.5;
   }
 }
 
@@ -105,6 +121,24 @@ function hop(world: RunnerWorld, enemy: Enemy, dt: number): void {
   }
 }
 
+// 물고기: 물속에서 기다리다(마지막 FISH_WARN_SECONDS는 물보라) 곧게 튀어 올랐다가 다시 물속으로
+function leap(enemy: Enemy, dt: number): void {
+  'worklet';
+  // 물속 판정은 높이로 한다 (꼭대기에서 세로 속도가 딱 0이 되는 순간과 헷갈리지 않게)
+  if (enemy.y >= enemy.baseY && enemy.vy >= 0) {
+    enemy.timer -= dt;
+    if (enemy.timer > 0) return;
+    enemy.vy = -FISH_LEAP_SPEED;
+  }
+  enemy.vy += ENEMY_GRAVITY * dt;
+  enemy.y += enemy.vy * dt;
+  if (enemy.vy > 0 && enemy.y >= enemy.baseY) {
+    enemy.y = enemy.baseY;
+    enemy.vy = 0;
+    enemy.timer = FISH_UNDER_SECONDS;
+  }
+}
+
 function moveEnemy(world: RunnerWorld, enemy: Enemy, dt: number): void {
   'worklet';
   switch (enemy.kind) {
@@ -116,11 +150,21 @@ function moveEnemy(world: RunnerWorld, enemy: Enemy, dt: number): void {
     case 'frog':
       hop(world, enemy, dt);
       break;
+    case 'fish':
+      leap(enemy, dt);
+      break;
     case 'bee':
       enemy.x += enemy.vx * dt;
       enemy.y = enemy.baseY + Math.sin(world.time * 3 + enemy.phase) * BEE_WAVE;
       break;
     case 'bat': {
+      // 경고 중에는 화면 왼쪽 밖에 붙어 기다린다
+      if (enemy.timer > 0) {
+        enemy.timer -= dt;
+        enemy.x = world.scroll - ENEMY_SPECS.bat.width - BAT_WAIT_MARGIN;
+        enemy.y += (world.player.y - PLAYER_SIZE.height - 4 - enemy.y) * Math.min(1, dt * 3);
+        break;
+      }
       // 사람 머리 높이를 천천히 따라가며 앞으로 날아간다
       enemy.x += enemy.vx * dt;
       const target = world.player.y - PLAYER_SIZE.height - 4;
@@ -131,12 +175,12 @@ function moveEnemy(world: RunnerWorld, enemy: Enemy, dt: number): void {
 }
 
 // 적 움직이기 (달리는 중·쓰러져 있는 동안·결승선 뒤)
-export function updateEnemies(world: RunnerWorld, dt: number): void {
+export function updateEnemies(world: RunnerWorld, dt: number, events: RunnerEvent[] | null = null): void {
   'worklet';
   for (const enemy of world.enemies) {
     if (enemy.state === 'gone') continue;
     if (enemy.state === 'waiting') {
-      activate(world, enemy);
+      activate(world, enemy, events);
       continue;
     }
     if (enemy.state === 'dead') {
@@ -175,7 +219,7 @@ export function defeatEnemy(world: RunnerWorld, enemy: Enemy, events: RunnerEven
 export function hitEnemyAt(world: RunnerWorld, x: number, y: number, radius: number, events: RunnerEvent[]): boolean {
   'worklet';
   for (const enemy of world.enemies) {
-    if (enemy.state !== 'active' || ENEMY_SPECS[enemy.kind].hp === 0) continue;
+    if (enemy.state !== 'active' || ENEMY_SPECS[enemy.kind].hp === 0 || fishHidden(enemy)) continue;
     const box = enemyBox(enemy);
     if (x + radius < box.x || x - radius > box.x + box.width || y + radius < box.y || y - radius > box.y + box.height) continue;
     enemy.hp -= 1;
@@ -193,10 +237,12 @@ export function checkEnemies(world: RunnerWorld, dt: number, events: RunnerEvent
   const body = shrinkBox(getPlayerBox(world), HIT_INSET);
   const bodyCourse: Box = { x: world.distance + HIT_INSET, y: body.y, width: body.width, height: body.height };
   for (const enemy of world.enemies) {
-    if (enemy.state !== 'active') continue;
+    if (enemy.state !== 'active' || fishHidden(enemy)) continue;
     if (!boxesOverlap(bodyCourse, shrinkBox(enemyBox(enemy), HIT_INSET))) continue;
     if (world.shoes > 0) {
+      // 번개 운동화로 잡으면 점수만 오르고(에너지는 안 참) 그 자리에 점수를 띄운다 (2026-12-20 사용자 결정)
       defeatEnemy(world, enemy, events);
+      addScorePopup(world, enemy.x + ENEMY_SPECS[enemy.kind].width / 2, enemy.y - 8, ENEMY_SPECS[enemy.kind].points);
       continue;
     }
     if (enemy.kind === 'gust') {

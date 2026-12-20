@@ -18,6 +18,8 @@ export const runnerSounds = createSoundSet({
   bossAppear: require('@/assets/sounds/games/runner/bossAppear.wav'),
   bossHit: require('@/assets/sounds/games/runner/bossHit.wav'),
   bossDefeat: require('@/assets/sounds/games/runner/bossDefeat.wav'),
+  // 박쥐 경고 (2026-12-20)
+  batWarn: require('@/assets/sounds/games/runner/batWarn.wav'),
 });
 
 export const RUNNER_MUSIC: AudioSource = require('@/assets/sounds/games/runner/bgm.wav');

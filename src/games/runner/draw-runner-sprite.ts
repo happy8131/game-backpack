@@ -6,13 +6,16 @@ import type { RunnerSprites } from './sprites';
 import type { RunnerWorld } from './world';
 
 // 주인공 그림으로 그리기 (worklet). 판정 상자(PLAYER_SIZE)는 그대로이고 그림만 조금 크게 그린다.
-// 준비·멈춤 → 서기(숨쉬기), 던진 순간 → 던지기, 걷기 → 뛰기 그림 번갈아, 공중 → 점프, 쓰러짐·실패 → 쓰러짐. 뒤로 걸으면 좌우를 뒤집는다.
+// 준비·멈춤 → 서기(숨쉬기), 던진 순간 → 던지기(자전거면 자전거 던지기), 걷기 → 걷기 4장,
+// 번개 운동화로 달리기 → 뛰기 4장, 공중 → 점프, 쓰러짐·실패 → 쓰러짐. 뒤로 걸으면 좌우를 뒤집는다.
+// 걷기·뛰기 4장은 다리가 엇갈린다(1·3장 앞발이 서로 다름, 2026-12-20 사용자 그림).
 // 그림이 없으면 false (도형으로 그림)
 
 // 그릴 키 (판정 키 42보다 조금 크게)
 const DRAW_HEIGHT = 50;
-// 뛰기 그림이 한 번 바뀌는 데 걷는 거리
-const RUN_STEP = 26;
+// 걷기·뛰기 그림이 한 장 바뀌는 데 가는 거리 (4장이 한 걸음 두 번)
+const WALK_STEP = 15;
+const DASH_STEP = 19;
 // 자전거 탄 그림 키 (자전거만큼 조금 크게)
 const BIKE_DRAW_HEIGHT = 58;
 // 던지기 자세를 보여 주는 시간
@@ -31,10 +34,14 @@ export function drawRunnerSprite(ctx: DrawContext, world: RunnerWorld, sprites: 
   let height = DRAW_HEIGHT;
   let squash = 1;
   let lift = 0;
-  let rotation = 0;
+  const rotation = 0;
   if (down && sprites['runner-down']) {
     image = sprites['runner-down'];
     height = DRAW_HEIGHT * 0.8;
+  } else if (world.bike && world.time - world.throwTime < THROW_POSE_SECONDS && sprites['runner-bike-throw']) {
+    // 자전거 타며 던진 순간
+    image = sprites['runner-bike-throw'];
+    height = BIKE_DRAW_HEIGHT;
   } else if (world.bike && sprites['runner-bike']) {
     // 전기자전거: 달릴 때 살짝 덜컹거린다
     image = sprites['runner-bike'];
@@ -45,13 +52,16 @@ export function drawRunnerSprite(ctx: DrawContext, world: RunnerWorld, sprites: 
     image = sprites['runner-throw'];
   } else if (!onGround && sprites['runner-jump']) {
     image = sprites['runner-jump'];
-  } else if (walking && sprites['runner-run1'] && sprites['runner-run2']) {
-    image = Math.floor(world.distance / RUN_STEP) % 2 === 0 ? sprites['runner-run1'] : sprites['runner-run2'];
-    // 걸음마다 통통 뛰어오르고, 발이 닿을 때 살짝 눌리며, 몸을 앞뒤로 조금씩 기울인다
-    const step = (world.distance / RUN_STEP) * Math.PI;
-    lift = Math.abs(Math.sin(step)) * 3;
-    squash = 1 - (1 - Math.abs(Math.sin(step))) * 0.06;
-    rotation = (0.06 + Math.sin(step * 2) * 0.04) * world.facing;
+  } else if (walking && world.shoes > 0 && sprites['runner-dash1']) {
+    // 번개 운동화: 뛰기 4장, 걸음마다 통통
+    const frame = Math.floor(Math.abs(world.distance) / DASH_STEP) % 4;
+    image = frame === 0 ? sprites['runner-dash1'] : frame === 1 ? sprites['runner-dash2'] : frame === 2 ? sprites['runner-dash3'] : sprites['runner-dash4'];
+    lift = frame % 2 === 0 ? 2.5 : 0;
+  } else if (walking && sprites['runner-walk1']) {
+    // 보통 걷기 4장, 발이 모일 때(2·4장) 살짝 올라간다
+    const frame = Math.floor(Math.abs(world.distance) / WALK_STEP) % 4;
+    image = frame === 0 ? sprites['runner-walk1'] : frame === 1 ? sprites['runner-walk2'] : frame === 2 ? sprites['runner-walk3'] : sprites['runner-walk4'];
+    lift = frame % 2 === 1 ? 1.2 : 0;
   } else {
     // 서 있으면 숨쉬듯 살짝
     squash = 1 + Math.sin(world.time * 4) * 0.02;

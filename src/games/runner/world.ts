@@ -7,7 +7,7 @@ import { placeEnemies, stageNumber } from './enemy-plan';
 import type { FallingRock } from './falling-rocks';
 import { createBoss, type Boss } from './boss';
 import type { BossShot } from './boss-shots';
-import { BOSS_STAGES } from './boss-specs';
+import { BOSS_STAGES, type BossKind } from './boss-specs';
 import { placeFallingRocks } from './falling-rock-plan';
 import { createCourse, type Course, type Obstacle } from './course';
 import { groundTopAt } from './ground';
@@ -22,6 +22,7 @@ import {
   MAX_HEARTS,
   PLAYER_X,
 } from './physics';
+import type { ScorePopup } from './score-popups';
 import type { RunnerStage, RunnerTheme } from './stages';
 import type { Cloud, Water } from './terrain';
 
@@ -124,6 +125,8 @@ export type RunnerWorld = {
   // 판이 시작된 뒤 흐른 시간 (준비 중 숨쉬기 움직임 등)
   time: number;
   particles: Particle[];
+  // 떠오르는 점수 (간식·몹·보스)
+  popups: ScorePopup[];
 };
 
 // 사건: 효과음·진동·화면 상태를 JS 쪽에서 처리한다
@@ -144,7 +147,11 @@ export type RunnerEvent =
   | { type: 'shoes' }
   | { type: 'stumble' }
   | { type: 'enemyHit' }
+  | { type: 'bossNear' }
+  | { type: 'batWarn' }
   | { type: 'bossAppear' }
+  | { type: 'bossIntro'; kind: BossKind }
+  | { type: 'bossFight' }
   | { type: 'bossHit' }
   | { type: 'bossDefeated'; score: number }
   | { type: 'shoesEnd' }
@@ -157,14 +164,21 @@ export type RunnerEvent =
 export type DownReason = 'hit' | 'pit' | 'water' | 'energy';
 
 // 중간 지점: 목표 위치에서 앞으로 가며 땅이 있고 장애물·구덩이·물이 없는 곳 (몸이 설 자리 앞뒤 60 여유)
+// 다시 시작 지점(사람 왼쪽 끝) 앞에 비워 둘 거리
+const CHECKPOINT_RUNWAY = 170;
+const CHECKPOINT_BACK = 70;
+
 function safeCheckpoint(course: Course, target: number): number {
   const clear = (x: number) => {
     const here = groundTopAt(course.ground, x);
     const ahead = groundTopAt(course.ground, x + 60);
     // 평평한 땅이어야 한다 (비탈·턱이면 상자·깃발이 떠 보임)
     if (here === null || ahead === null || Math.abs(here - ahead) > 2) return false;
-    if (course.waters.some((water) => x + 60 > water.x - 20 && x < water.x + water.width + 20)) return false;
-    return !course.obstacles.some((obstacle) => x + 60 > obstacle.x - 40 && x < obstacle.x + obstacle.width + 40);
+    // 앞에 빈 땅이 넉넉해야 한다 (2026-12-20 버그 고침: 물·구덩이 바로 앞에서 다시 시작해 0.3초 만에 또 빠졌다)
+    for (let dx = 0; dx <= CHECKPOINT_RUNWAY; dx += 10) if (groundTopAt(course.ground, x + dx) === null) return false;
+    // 뒤에도 조금 비워 둔다 (다시 시작하자마자 ◀를 눌러 바로 뒤 물에 빠지지 않게)
+    if (course.waters.some((water) => x + CHECKPOINT_RUNWAY > water.x && x < water.x + water.width + CHECKPOINT_BACK)) return false;
+    return !course.obstacles.some((obstacle) => x + CHECKPOINT_RUNWAY > obstacle.x && x < obstacle.x + obstacle.width + 40);
   };
   for (let x = target; x < course.length - 200; x += 10) if (clear(x)) return x;
   return target;
@@ -240,5 +254,6 @@ export function createRunnerWorld(stage: RunnerStage): RunnerWorld {
     shake: 0,
     time: 0,
     particles: [],
+    popups: [],
   };
 }

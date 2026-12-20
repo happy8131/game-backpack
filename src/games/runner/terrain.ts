@@ -39,6 +39,9 @@ export type Cloud = {
   slide: number;
   sink: boolean;
   sinkDepth: number;
+  // 다 잠겼는지: 한 번 다 잠기면 끝까지 다시 떠오를 때까지 밟을 수 없다 (2026-12-20 버그 고침:
+  // 다 잠긴 순간 떨어지기 시작하면 하마가 조금 떠올라 다시 받아 주기를 되풀이해 죽지도 움직이지도 않았다)
+  submerged: boolean;
 };
 
 // 땅이 없는 곳 (코스 위 왼쪽 끝과 폭). 물: 구름 구간 아래 / 구덩이는 장애물로 따로 있다
@@ -102,7 +105,7 @@ export function wallAhead(world: RunnerWorld): number | null {
 // 구름이 몸 가운데 아래에 있는지 (떨어지는 구름, 물속에 잠긴 하마는 밟을 수 없음)
 function cloudUnder(cloud: Cloud, center: number, time: number): boolean {
   'worklet';
-  if (cloud.dropSpeed !== 0 || cloud.sinkDepth >= HIPPO_SINK_MAX) return false;
+  if (cloud.dropSpeed !== 0 || cloud.submerged) return false;
   const left = cloudLeft(cloud, time);
   return center >= left - 2 && center <= left + cloud.width + 2;
 }
@@ -161,6 +164,8 @@ export function updateClouds(world: RunnerWorld, dt: number): void {
       cloud.sinkDepth = standing
         ? Math.min(HIPPO_SINK_MAX, cloud.sinkDepth + HIPPO_SINK_SPEED * dt)
         : Math.max(0, cloud.sinkDepth - HIPPO_RISE_SPEED * dt);
+      if (cloud.sinkDepth >= HIPPO_SINK_MAX) cloud.submerged = true;
+      else if (cloud.sinkDepth === 0) cloud.submerged = false;
     }
     if (cloud.crumbleTime >= 0 && cloud.dropSpeed === 0) {
       cloud.crumbleTime += dt;

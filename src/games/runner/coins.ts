@@ -5,6 +5,7 @@ import { meetingCenter } from './meeting';
 import { COIN_RADIUS, ENERGY_SECONDS, GROUND_Y, TREAT_ENERGY, type ObstacleKind } from './physics';
 import { getPlayerBox } from './player';
 import { TREAT_POINTS } from './scoring';
+import { addScorePopup } from './score-popups';
 import type { RunnerEvent, RunnerWorld } from './world';
 
 // 동전 (2026-12-17 추가): 코스 위 배치와 줍기.
@@ -136,6 +137,25 @@ export function thinTreats(coins: Coin[], spacing: number): Coin[] {
   return kept;
 }
 
+// 과일 더 놓기 (2026-12-20 사용자 요청: 4스테이지부터 과일을 평균 4개쯤 더). 솎아 내고 남은 자리 후보 중
+// 코스를 고르게 나눈 곳에 가장 가까운 자리를 골라 체리·딸기를 번갈아 놓는다 (이미 있는 간식과 너무 붙지 않게)
+export function addExtraFruit(kept: Coin[], candidates: Coin[], count: number, length: number, minGap: number): Coin[] {
+  if (count <= 0) return kept;
+  const result = kept.slice();
+  for (let i = 0; i < count; i++) {
+    const target = (length * (i + 1)) / (count + 1);
+    let best: Coin | null = null;
+    for (const coin of candidates) {
+      if (result.includes(coin)) continue;
+      if (result.some((other) => Math.abs(other.x - coin.x) < minGap)) continue;
+      if (best === null || Math.abs(coin.x - target) < Math.abs(best.x - target)) best = coin;
+    }
+    if (best === null) continue;
+    result.push({ ...best, kind: i % 2 === 0 ? 'cherry' : 'berry' });
+  }
+  return result.sort((a, b) => a.x - b.x);
+}
+
 // 몸에 닿은 동전을 줍는다. 동전은 코스 순서대로라 화면 왼쪽 끝 뒤로 지나간 것은 다시 보지 않는다
 // (뒤로 걸어 놓친 간식을 주울 수 있게, 기준은 몸이 아니라 화면 왼쪽 끝)
 export function collectCoins(world: RunnerWorld, events: RunnerEvent[]): void {
@@ -157,6 +177,7 @@ export function collectCoins(world: RunnerWorld, events: RunnerEvent[]): void {
     world.coinsTaken += 1;
     world.energy = Math.min(ENERGY_SECONDS, world.energy + TREAT_ENERGY[coin.kind]);
     world.score += TREAT_POINTS[coin.kind];
+    addScorePopup(world, coin.x, coin.y - 14, TREAT_POINTS[coin.kind]);
     events.push({ type: 'coin', score: world.score });
   }
 }

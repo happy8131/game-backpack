@@ -3,7 +3,7 @@
 /**
  * 게임 그림의 단색 배경을 투명하게 따내고 여백을 잘라 PNG로 저장한다.
  * 생성 그림(JPG)은 배경이 단색(비행기 슈팅 남색, 버블 해달 초록)이라, 가장자리에서 배경색과 비슷한 칸만 이어서 지운다
- * (가운데 어두운 조종석 등은 남음). 초록 배경은 그림 테두리에 묻은 초록 기를 빼 준다.
+ * (가운데 어두운 조종석 등은 남음). 초록·분홍 배경은 그림 테두리에 묻은 배경색 기를 빼 준다.
  * 배경 그림(bg-*)과 블록(tile-*)은 따내지 않고 크기만 줄여 JPG로 저장한다.
  *
  * 실행: npm run sprites
@@ -33,7 +33,7 @@ const MAX_SIDES = {
   runner: { normal: 160, boss: 320 },
 };
 const PADDING = 2;
-// 배경 그림 가로 크기, 블록 한 변 크기
+// 배경 그림 가로 크기, 블록(무늬) 세로 크기 (가로는 비율대로: 러너 물 무늬는 2:1)
 const BACKGROUND_WIDTH = 720;
 const TILE_SIDE = 96;
 const JPG_QUALITY = 82;
@@ -126,6 +126,12 @@ function removeBackground(image) {
     removeGreenSpill(image, edges, removed);
     removeSpecks(image);
   }
+  // 분홍 배경(풀처럼 초록이 들어간 그림, 2026-12-20 러너 땅·발판): 같은 방법으로 갇힌 배경과 분홍 기를 뺀다
+  if (isMagenta(background)) {
+    removeGreenPockets(image, background, removed);
+    removeMagentaSpill(image, edges, removed);
+    removeSpecks(image);
+  }
 }
 
 // 그림 안에 갇힌 초록 배경(다리 사이 등)도 지운다. 초록 배경은 그림에 같은 색이 없어 안전하다
@@ -204,6 +210,38 @@ function removeSpecks(image) {
 
 function isGreen(color) {
   return color[1] > color[0] + 60 && color[1] > color[2] + 60;
+}
+
+function isMagenta(color) {
+  return color[0] > color[1] + 60 && color[2] > color[1] + 60;
+}
+
+// 분홍 배경에서 따낸 그림: 테두리 안쪽 몇 칸의 분홍 기(빨강·파랑이 함께 초록보다 큰 만큼)를 뺀다.
+// 흰색·회색(셋이 같음)과 흙색(파랑이 초록보다 작음)은 그대로다
+function removeMagentaSpill(image, edges, removed) {
+  const { width, height, data } = image.bitmap;
+  const seen = new Uint8Array(width * height);
+  let ring = edges.filter((cell) => !removed[cell]);
+  for (let depth = 0; depth <= SPILL_DEPTH && ring.length > 0; depth += 1) {
+    const next = [];
+    for (const cell of ring) {
+      if (seen[cell]) continue;
+      seen[cell] = 1;
+      const index = cell * 4;
+      const excess = Math.min(data[index], data[index + 2]) - data[index + 1];
+      if (excess > 0) {
+        data[index] -= excess;
+        data[index + 2] -= excess;
+      }
+      const x = cell % width;
+      const y = (cell - x) / width;
+      if (x > 0 && !removed[cell - 1]) next.push(cell - 1);
+      if (x < width - 1 && !removed[cell + 1]) next.push(cell + 1);
+      if (y > 0 && !removed[cell - width]) next.push(cell - width);
+      if (y < height - 1 && !removed[cell + width]) next.push(cell + width);
+    }
+    ring = next;
+  }
 }
 
 // 초록 배경에서 따낸 그림: 테두리와 그 안쪽 두 칸까지 초록이 비쳐 있으면 초록을 빨강·파랑 중 큰 값까지 낮춘다
@@ -368,7 +406,7 @@ async function main() {
       const { width, height } = isBackground
         ? await resizeOnly(path.join(sourceDir, file), target, BACKGROUND_WIDTH, Jimp.AUTO)
         : isTile
-          ? await resizeOnly(path.join(sourceDir, file), target, TILE_SIDE, TILE_SIDE)
+          ? await resizeOnly(path.join(sourceDir, file), target, Jimp.AUTO, TILE_SIDE)
           : await cutSprite(path.join(sourceDir, file), target, maxSide);
       const kb = (fs.statSync(target).size / 1024).toFixed(1);
       console.log(`${game}/${path.basename(target)}`.padEnd(40), `${width}x${height}`.padStart(9), `${kb}KB`.padStart(9));

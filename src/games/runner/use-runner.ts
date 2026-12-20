@@ -14,6 +14,7 @@ import {
   isStageUnlocked,
   type StarCount,
 } from '../stages';
+import type { BossKind } from './boss-specs';
 import { playRunnerFeedback } from './feedback';
 import { createCourse } from './course';
 import { MAX_HEARTS } from './physics';
@@ -34,10 +35,12 @@ type RoundState = {
   failReason: DownReason | null;
   // 클리어했을 때의 점수, 주운 동전, 부딪힌 횟수와 별
   result: { score: number; coins: number; hits: number; stars: StarCount } | null;
+  // 보스 예고 표시: 'near' 보스 방 앞 경고, 보스 종류면 그 보스의 한마디 말풍선 (2026-12-20)
+  bossBanner: 'near' | BossKind | null;
 };
 
 function createRoundState(stageId: string, number: number): RoundState {
-  return { stageId, number, phase: 'ready', hearts: MAX_HEARTS, score: 0, failReason: null, result: null };
+  return { stageId, number, phase: 'ready', hearts: MAX_HEARTS, score: 0, failReason: null, result: null, bossBanner: null };
 }
 
 // 러너 진행 상태: 스테이지 차례대로 열기, 게임 반복, 사건(점프·부딪힘·클리어·실패) 처리, 일시정지, 다시 하기
@@ -75,7 +78,17 @@ export function useRunner() {
           break;
         case 'down':
           // 쓰러짐: 목숨 하나를 잃고 잠시 뒤 중간 지점에서 다시
-          setRound((current) => ({ ...current, phase: 'down', hearts: event.hearts, score: event.score }));
+          setRound((current) => ({ ...current, phase: 'down', hearts: event.hearts, score: event.score, bossBanner: null }));
+          break;
+        case 'bossNear':
+          setRound((current) => ({ ...current, bossBanner: 'near' }));
+          break;
+        case 'bossIntro':
+          setRound((current) => ({ ...current, bossBanner: event.kind }));
+          break;
+        case 'bossAppear':
+        case 'bossFight':
+          setRound((current) => ({ ...current, bossBanner: null }));
           break;
         case 'respawn':
           setRound((current) => ({ ...current, phase: 'running' }));
@@ -130,6 +143,7 @@ export function useRunner() {
     totalCoins: course.coins.length,
     failReason: round.failReason,
     result: round.result,
+    bossBanner: round.phase === 'running' ? round.bossBanner : null,
     paused: effectivePaused,
     pause,
     resume,

@@ -1,10 +1,14 @@
 import { fillBox, fillCircle, fillPolygon, type DrawContext } from '../action/drawing';
-import { ENEMY_SPECS } from './enemy-specs';
-import type { Enemy } from './enemies';
+import { drawSprite } from '../action/sprites';
+import { drawFish } from './draw-water';
+import { ENEMY_SPECS, FISH_LEAP_SPEED, FISH_WARN_SECONDS } from './enemy-specs';
+import { fishHidden, type Enemy } from './enemies';
 import { RUNNER_WORLD_SIZE } from './physics';
+import type { RunnerSprites } from './sprites';
 import type { RunnerWorld } from './world';
 
-// 적 그리기 (worklet, 18-5c). 지금은 코드 도형, 그림은 18-5g. 가운데를 기준으로 그리고,
+// 적 그리기 (worklet, 18-5c, 그림은 18-5g). 그림이 있으면 그림에 움직임(뒤뚱·날갯짓·폴짝·부풀기)을 코드로 더하고,
+// 없으면 코드 도형. 가운데를 기준으로 그리고,
 // 왼쪽으로 가면 좌우를 뒤집는다(그림은 오른쪽을 보고 그림). 잡히면 뒤집혀 돌며 떨어진다
 
 const EYE = '#1d1d1f';
@@ -101,6 +105,77 @@ function gust(ctx: DrawContext, w: number, h: number, t: number): void {
   fillBox(ctx, { x: -w / 2 - 18 + wob * 2, y: 8, width: 12, height: 2 }, 'rgba(255,255,255,0.7)', 1);
 }
 
+// 물고기가 곧 튀어 오른다는 표시: 물 표면에서 거품이 들썩인다
+function drawSplashWarning(ctx: DrawContext, x: number, surface: number, time: number): void {
+  'worklet';
+  for (let i = 0; i < 3; i++) {
+    const bob = Math.abs(Math.sin(time * 14 + i * 2)) * 6;
+    fillCircle(ctx, { x: x - 8 + i * 8, y: surface - bob, radius: 3 + (i % 2) }, 'rgba(255,255,255,0.9)');
+  }
+}
+
+// 그림은 판정 상자보다 조금 크게
+const SPRITE_SCALE = 1.4;
+
+// 그림으로 그리기 (0,0이 가운데). 종류마다 움직임을 더한다
+function drawEnemyImage(ctx: DrawContext, enemy: Enemy, sprites: RunnerSprites, w: number, h: number, t: number, now: number): boolean {
+  'worklet';
+  if (enemy.kind === 'fish') {
+    // 물고기 그림은 머리가 위: 올라갈 땐 위, 꼭대기에서 돌아 떨어질 땐 아래를 본다
+    const fish = sprites['enemy-fish'];
+    if (fish === null) return false;
+    const fishScale = Math.min((w * 1.5) / fish.width(), (h * 1.5) / fish.height());
+    const turn = Math.max(0, Math.min(1, (enemy.vy / FISH_LEAP_SPEED + 1) / 2));
+    const options = { rotation: turn * Math.PI };
+    drawSprite(ctx, fish, 0, 0, fish.width() * fishScale, fish.height() * fishScale, options);
+    if (now - enemy.hitTime < 0.12) drawSprite(ctx, fish, 0, 0, fish.width() * fishScale, fish.height() * fishScale, { ...options, tint: '#ffffff', tintAlpha: 0.7 });
+    return true;
+  }
+  const image =
+    enemy.kind === 'hedgehog' ? sprites['enemy-hedgehog']
+      : enemy.kind === 'bee' ? sprites['enemy-bee']
+        : enemy.kind === 'frog' ? sprites['enemy-frog']
+          : enemy.kind === 'beetle' ? sprites['enemy-beetle']
+            : enemy.kind === 'bat' ? sprites['enemy-bat']
+              : sprites['enemy-gust'];
+  if (image === null) return false;
+  const scale = Math.min((w * SPRITE_SCALE) / image.width(), (h * SPRITE_SCALE) / image.height());
+  let dw = image.width() * scale;
+  let dh = image.height() * scale;
+  let y = 0;
+  let rotation = 0;
+  if (enemy.kind === 'hedgehog' || enemy.kind === 'beetle') {
+    // 걷기: 좌우로 뒤뚱, 걸음마다 살짝 통통 (발은 땅에 붙게 아래 끝 기준)
+    rotation = Math.sin(t * 10) * 0.08;
+    y = -Math.abs(Math.sin(t * 10)) * 1.5;
+  } else if (enemy.kind === 'frog') {
+    // 공중이면 길게 늘어나고, 쉬는 동안은 숨쉬듯 눌림
+    const air = enemy.vy !== 0;
+    dh *= air ? 1.12 : 1 - (0.5 + Math.sin(t * 5) * 0.5) * 0.08;
+    dw *= air ? 0.92 : 1;
+    rotation = air ? -0.15 : 0;
+  } else if (enemy.kind === 'bee') {
+    // 빠른 날갯짓으로 살짝 떨림
+    dh *= 1 + Math.sin(t * 40) * 0.05;
+    rotation = Math.sin(t * 6) * 0.1;
+  } else if (enemy.kind === 'bat') {
+    // 날갯짓: 세로로 접혔다 펴짐
+    dh *= 0.75 + Math.abs(Math.sin(t * 14)) * 0.3;
+  } else {
+    // 바람 정령: 볼을 부풀렸다 줄였다
+    const puff = 1 + Math.sin(t * 6) * 0.06;
+    dw *= puff;
+    dh *= puff;
+  }
+  // 아래 끝을 판정 상자 바닥에 맞춘다 (날지 않는 적)
+  const ground = enemy.kind === 'hedgehog' || enemy.kind === 'beetle' || enemy.kind === 'frog';
+  const cy = ground ? h / 2 - dh / 2 + y : y;
+  drawSprite(ctx, image, 0, cy, dw, dh, { rotation });
+  // 맞은 순간 하얗게 번쩍
+  if (now - enemy.hitTime < 0.12) drawSprite(ctx, image, 0, cy, dw, dh, { rotation, tint: '#ffffff', tintAlpha: 0.7 });
+  return true;
+}
+
 // 종류별 그리기 (worklet은 부르는 곳보다 위에 있어야 실기에서 안 멈춘다)
 function drawOne(ctx: DrawContext, enemy: Enemy, w: number, h: number, t: number, now: number): void {
   'worklet';
@@ -123,16 +198,41 @@ function drawOne(ctx: DrawContext, enemy: Enemy, w: number, h: number, t: number
     case 'gust':
       gust(ctx, w, h, t);
       break;
+    case 'fish':
+      // 올라갈 때는 위, 떨어질 때는 아래를 본다 (가운데 기준 상자)
+      drawFish(ctx, { x: -w / 2, y: -h / 2, width: w, height: h }, now - enemy.hitTime < 0.12, enemy.vy < 0, Number.MAX_VALUE);
+      break;
   }
 }
 
-export function drawEnemies(ctx: DrawContext, world: RunnerWorld): void {
+// 박쥐가 뒤에서 온다는 경고: 화면 왼쪽 끝에 깜빡이는 빨간 ! 표지와 오른쪽 화살표 (2026-12-20)
+function drawBatWarning(ctx: DrawContext, y: number, time: number): void {
+  'worklet';
+  if (Math.floor(time * 8) % 2 === 1) return;
+  const x = 18;
+  fillCircle(ctx, { x, y, radius: 13 }, '#e5484d');
+  fillCircle(ctx, { x, y, radius: 10.5 }, '#ff6b6b');
+  fillBox(ctx, { x: x - 2, y: y - 7, width: 4, height: 9 }, '#ffffff', 2);
+  fillBox(ctx, { x: x - 2, y: y + 4, width: 4, height: 4 }, '#ffffff', 2);
+  fillPolygon(ctx, [[x + 17, y - 6], [x + 27, y], [x + 17, y + 6]], '#e5484d');
+}
+
+export function drawEnemies(ctx: DrawContext, world: RunnerWorld, sprites: RunnerSprites): void {
   'worklet';
   for (const enemy of world.enemies) {
     if (enemy.state === 'gone' || enemy.state === 'waiting') continue;
     const spec = ENEMY_SPECS[enemy.kind];
+    if (enemy.kind === 'bat' && enemy.state === 'active' && enemy.timer > 0) {
+      drawBatWarning(ctx, enemy.y + spec.height / 2, world.time);
+      continue;
+    }
     const cx = enemy.x - world.scroll + spec.width / 2;
     if (cx < -60 || cx > RUNNER_WORLD_SIZE.width + 60) continue;
+    if (fishHidden(enemy)) {
+      // 물속 물고기: 튀어 오르기 직전 물보라(거품)로 알려 준다
+      if (enemy.timer < FISH_WARN_SECONDS) drawSplashWarning(ctx, cx, enemy.baseY - 6, world.time);
+      continue;
+    }
     const cy = enemy.y + spec.height / 2;
     const t = world.time + enemy.phase;
     ctx.canvas.save();
@@ -140,7 +240,7 @@ export function drawEnemies(ctx: DrawContext, world: RunnerWorld): void {
     if (enemy.state === 'dead') ctx.canvas.rotate(180 + enemy.spin * 57.3, 0, 0);
     // 그림은 오른쪽을 본다: 왼쪽으로 가면 뒤집기 (바람 정령은 늘 왼쪽으로 분다)
     if (enemy.vx < 0 && enemy.kind !== 'gust') ctx.canvas.scale(-1, 1);
-    drawOne(ctx, enemy, spec.width, spec.height, t, world.time);
+    if (!drawEnemyImage(ctx, enemy, sprites, spec.width, spec.height, t, world.time)) drawOne(ctx, enemy, spec.width, spec.height, t, world.time);
     ctx.canvas.restore();
   }
 }

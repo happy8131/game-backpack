@@ -2,6 +2,8 @@ import { fillCircle, fillPolygon, type DrawContext } from '../action/drawing';
 import type { Coin } from './coins';
 import { COIN_RADIUS, RUNNER_WORLD_SIZE } from './physics';
 import { courseToScreenX } from './obstacles';
+import { drawSprite } from '../action/sprites';
+import type { RunnerSprites } from './sprites';
 import type { RunnerWorld } from './world';
 
 // 간식 그리기 (2026-12-17, 동전 → 간식): 사탕(분홍 줄무늬 사탕, 양쪽 포장 끝), 체리(빨간 두 알과 초록 꼭지),
@@ -70,7 +72,10 @@ function drawTreat(ctx: DrawContext, coin: Coin, x: number, y: number): void {
   else drawCandy(ctx, x, y);
 }
 
-export function drawCoins(ctx: DrawContext, world: RunnerWorld): void {
+// 간식 그림 크기 (판정 지름 18보다 조금 크게, 2026-12-20 그림)
+const TREAT_DRAW = COIN_RADIUS * 2.6;
+
+export function drawCoins(ctx: DrawContext, world: RunnerWorld, sprites: RunnerSprites): void {
   'worklet';
   for (let i = world.nextCoin; i < world.coins.length; i++) {
     const coin = world.coins[i];
@@ -78,6 +83,15 @@ export function drawCoins(ctx: DrawContext, world: RunnerWorld): void {
     if (x > RUNNER_WORLD_SIZE.width + COIN_RADIUS + 8) break;
     if (coin.taken || x < -COIN_RADIUS - 8) continue;
     const bob = Math.sin(world.time * BOB_SPEED + coin.x * 0.05) * BOB_HEIGHT;
-    drawTreat(ctx, coin, x, coin.y + bob);
+    const image = coin.kind === 'berry' ? sprites['treat-berry'] : coin.kind === 'cherry' ? sprites['treat-cherry'] : sprites['treat-candy'];
+    if (image === null) {
+      drawTreat(ctx, coin, x, coin.y + bob);
+      continue;
+    }
+    const scale = TREAT_DRAW / Math.max(image.width(), image.height());
+    // 살짝 좌우로 까딱거린다
+    drawSprite(ctx, image, x, coin.y + bob, image.width() * scale, image.height() * scale, {
+      rotation: Math.sin(world.time * 3 + coin.x * 0.03) * 0.12,
+    });
   }
 }

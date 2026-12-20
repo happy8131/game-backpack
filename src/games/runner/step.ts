@@ -9,10 +9,11 @@ import { anyPress, readRunnerAction } from './controls';
 import { updateCamera } from './camera';
 import { knockDown, passCheckpoints, respawn } from './damage';
 import { slopeSpeedAt } from './ground';
-import { checkBossTouch, updateBoss } from './boss';
+import { bossIntroPlaying, checkBossTouch, updateBoss } from './boss';
 import { updateBossShots } from './boss-shots';
 import { BOSS_ROOM_WIDTH } from './boss-specs';
 import { checkEnemies, updateEnemies } from './enemies';
+import { updateScorePopups } from './score-popups';
 import { clearCourse } from './finish';
 import { updateFallingRocks } from './falling-rocks';
 import { checkObstacles, moveObstacles } from './obstacles';
@@ -49,17 +50,20 @@ function followForward(world: RunnerWorld): void {
 function moveAll(world: RunnerWorld, dt: number, events: RunnerEvent[]): void {
   'worklet';
   updateSpeed(world);
-  walkPlayer(world, dt);
+  // 보스가 나오는 동안은 자전거도 저절로 가지 않게 걷기를 건너뛴다
+  if (bossIntroPlaying(world)) world.playerVx = 0;
+  else walkPlayer(world, dt);
   movePlayer(world, dt, events);
   followForward(world);
   moveObstacles(world, dt);
-  updateEnemies(world, dt);
+  updateEnemies(world, dt, events);
 }
 
 export function stepRunner(world: RunnerWorld, dt: number, touch: TouchInput, events: RunnerEvent[]): void {
   'worklet';
   world.time += dt;
   world.particles = updateParticles(world.particles, dt);
+  updateScorePopups(world, dt);
   world.shake = Math.max(0, world.shake - dt);
   world.invincible = Math.max(0, world.invincible - dt);
   world.stumble = Math.max(0, world.stumble - dt);
@@ -77,10 +81,12 @@ export function stepRunner(world: RunnerWorld, dt: number, touch: TouchInput, ev
       return;
 
     case 'running': {
+      // 보스가 걸어 들어와 한마디 하는 동안은 조작을 받지 않는다 (예고 없이 부딪히지 않게)
       const action = readRunnerAction(touch);
-      world.walk = action.walk;
-      if (action.jump) jump(world, events);
-      if (action.throw) throwBalloon(world, events);
+      const frozen = bossIntroPlaying(world);
+      world.walk = frozen ? 0 : action.walk;
+      if (!frozen && action.jump) jump(world, events);
+      if (!frozen && action.throw) throwBalloon(world, events);
       moveAll(world, dt, events);
       moveBalloons(world, dt, events);
       updateGiftBoxes(world, dt, events);

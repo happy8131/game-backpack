@@ -67,7 +67,10 @@ export function respawn(world: RunnerWorld, events: RunnerEvent[]): void {
   world.balloons = [];
   world.throwCooldown = 0;
   world.giftBoxes = world.startGiftBoxes.map((box) => ({ ...box }));
-  world.enemies = world.startEnemies.map((enemy) => ({ ...enemy }));
+  // 다시 시작 지점보다 뒤에 놓인 박쥐는 없앤다 (2026-12-20 버그 고침: 다시 시작하면 지나온 박쥐가 한꺼번에 뒤에서 날아왔다)
+  world.enemies = world.startEnemies.map((enemy) =>
+    enemy.kind === 'bat' && enemy.x <= world.respawnAt ? { ...enemy, state: 'gone' as const } : { ...enemy }
+  );
   world.fallingRocks = world.startFallingRocks.map((rock) => ({ ...rock }));
   world.boss = world.startBoss ? { ...world.startBoss } : null;
   world.bossShots = [];

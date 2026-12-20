@@ -34,6 +34,13 @@ export const BOSS_HOME_FROM_RIGHT = 24;
 export const BOSS_ENTER_SPEED = 120;
 export const BOSS_POINTS = 1000;
 export const BOSS_DEFEAT_SECONDS = 1.8;
+// 보스 예고 (2026-12-20 사용자 요청 "예고 없이 나타나 닿아 죽는다"): 보스 방 이만큼 앞에서부터 배경이 어두워지고 경고,
+// 보스가 걸어 들어온 뒤 한마디 하는 시간(이 동안과 걸어 들어오는 동안은 사람도 멈추고 보스도 공격·충돌 없음), 배경 어둡기
+export const BOSS_WARN_DISTANCE = 480;
+export const BOSS_INTRO_SECONDS = 2.2;
+export const BOSS_DIM = 0.35;
+// 보스가 나타날 때 채우는 에너지 (막대 전체 대비, 2026-12-20 사용자 결정 50%)
+export const BOSS_ENERGY_REFILL = 0.5;
 
 // 던지는 것: 포물선으로 날아오는 시간(초), 떨어지는 힘, 크기
 export const SHOT_GRAVITY = 900;

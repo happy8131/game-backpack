@@ -1,9 +1,11 @@
 import { fillBox, fillCircle, type DrawContext } from '../action/drawing';
+import { drawSprite } from '../action/sprites';
 import { drawNightSky, drawSkyBands, drawSnowfall, drawSnowMountains, drawSunsetSun } from './draw-sky-extras';
 import { groundTopAt } from './ground';
 import { courseToScreenX } from './obstacles';
 import { GROUND_Y, PLAYER_X, RUNNER_WORLD_SIZE } from './physics';
 import { SCENERY_PALETTES } from './scenery-themes';
+import type { RunnerSprites } from './sprites';
 import type { RunnerWorld } from './world';
 
 // 배경 그리기: 하늘, 구름·언덕(천천히 흐름, 화면 고정), 결승선(세계 좌표). 땅은 draw-ground.ts. 색은 구간마다 다르다(scenery-themes.ts)
@@ -24,8 +26,31 @@ function repeatX(distance: number, speedRatio: number, spacing: number, index: n
   return index * spacing - shift;
 }
 
-export function drawSky(ctx: DrawContext, world: RunnerWorld): void {
+// 숲 배경 그림이 천천히 따라오는 빠르기 (가까운 땅의 0.2배)
+const BACKGROUND_PARALLAX = 0.2;
+
+// 숲 배경 그림 (18-5g): 화면 높이에 맞춰 키우고 옆으로 이어 붙여 천천히 흐른다. 그림이 없으면 false
+function drawForest(ctx: DrawContext, world: RunnerWorld, sprites: RunnerSprites): boolean {
   'worklet';
+  const image =
+    world.theme === 'day' ? sprites['bg-forest-day']
+      : world.theme === 'sunset' ? sprites['bg-forest-sunset']
+        : world.theme === 'night' ? sprites['bg-forest-night']
+          : null;
+  if (image === null) return false;
+  const height = RUNNER_WORLD_SIZE.height;
+  const width = (image.width() / image.height()) * height;
+  const shift = ((world.scroll + PLAYER_X) * BACKGROUND_PARALLAX) % width;
+  for (let i = 0; i < 2; i++) {
+    // 이음새에 1칸 겹쳐 그려 틈이 안 보이게
+    drawSprite(ctx, image, i * width - shift + width / 2, height / 2, width + 1, height);
+  }
+  return true;
+}
+
+export function drawSky(ctx: DrawContext, world: RunnerWorld, sprites: RunnerSprites): void {
+  'worklet';
+  if (drawForest(ctx, world, sprites)) return;
   const palette = SCENERY_PALETTES[world.theme];
   drawSkyBands(ctx, palette.skyTop, palette.skyBottom);
   if (world.theme === 'sunset') drawSunsetSun(ctx);

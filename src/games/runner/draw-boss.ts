@@ -1,11 +1,13 @@
 import { fillBox, fillCircle, fillPolygon, type DrawContext } from '../action/drawing';
+import { drawSprite } from '../action/sprites';
 import type { Boss } from './boss';
 import type { BossShot } from './boss-shots';
-import { BOSS_SPECS, SHOT_RADIUS } from './boss-specs';
+import { BOSS_DEFEAT_SECONDS, BOSS_DIM, BOSS_SPECS, BOSS_WARN_DISTANCE, SHOT_RADIUS } from './boss-specs';
 import { RUNNER_WORLD_SIZE } from './physics';
+import type { RunnerSprites } from './sprites';
 import type { RunnerWorld } from './world';
 
-// 보스·던진 것·보스 체력 막대 그리기 (worklet, 18-5e). 지금은 코드 도형, 그림은 18-5g.
+// 보스·던진 것·보스 체력 막대 그리기 (worklet, 18-5e, 그림은 18-5g). 그림이 없으면 코드 도형.
 // 보스는 왼쪽(사람 쪽)을 보고 서 있다. 맞으면 잠깐 하얗게, 쓰러지면 뒤집혀 떨어진다
 
 const EYE = '#1d1d1f';
@@ -69,6 +71,33 @@ function bear(ctx: DrawContext, w: number, h: number, flash: boolean): void {
   fillCircle(ctx, { x: -8, y: -h / 2 + 36, radius: 3.5 }, EYE);
 }
 
+// 그림은 판정 상자보다 조금 크게, 아래 끝을 상자 바닥에 맞춘다
+const BOSS_SPRITE_SCALE = 1.35;
+const SHOT_SPRITE_SCALE = 2.6;
+
+// 보스 그림 (0,0이 가운데). 주인공(왼쪽)을 보게 돌리고, 던지기 직전 뒤로 젖혔다 앞으로 숙이며 숨쉰다
+function drawBossImage(ctx: DrawContext, boss: Boss, sprites: RunnerSprites, w: number, h: number, flash: boolean, t: number): boolean {
+  'worklet';
+  const image = boss.kind === 'mole' ? sprites['boss-mole'] : boss.kind === 'raccoon' ? sprites['boss-raccoon'] : sprites['boss-bear'];
+  if (image === null) return false;
+  const scale = Math.min((w * BOSS_SPRITE_SCALE) / image.width(), (h * BOSS_SPRITE_SCALE) / image.height());
+  const dw = image.width() * scale;
+  let dh = image.height() * scale;
+  let rotation = 0;
+  if (boss.state === 'fighting') {
+    // 던지기 직전 0.3초: 뒤로 젖히며 움츠림, 그 밖에는 숨쉬기
+    const windUp = boss.timer < 0.3 ? 1 - boss.timer / 0.3 : 0;
+    rotation = windUp * 0.12;
+    dh *= 1 - windUp * 0.06 + Math.sin(t * 3) * 0.015;
+  }
+  const cy = h / 2 - dh / 2;
+  // 보스 그림 3장 모두 왼쪽(주인공 쪽)을 보고 그려져 있어 뒤집지 않는다 (2026-12-20 너구리가 뒤돌아 있던 것 고침)
+  const flipX = false;
+  drawSprite(ctx, image, 0, cy, dw, dh, { rotation: flipX ? -rotation : rotation, flipX });
+  if (flash) drawSprite(ctx, image, 0, cy, dw, dh, { rotation: flipX ? -rotation : rotation, flipX, tint: '#ffffff', tintAlpha: 0.7 });
+  return true;
+}
+
 function drawBossBody(ctx: DrawContext, boss: Boss, w: number, h: number, flash: boolean, t: number): void {
   'worklet';
   if (boss.kind === 'mole') mole(ctx, w, h, flash, t);
@@ -76,10 +105,24 @@ function drawBossBody(ctx: DrawContext, boss: Boss, w: number, h: number, flash:
   else bear(ctx, w, h, flash);
 }
 
-function drawShot(ctx: DrawContext, shot: BossShot, x: number): void {
+function drawShot(ctx: DrawContext, shot: BossShot, x: number, sprites: RunnerSprites): void {
   'worklet';
   const r = SHOT_RADIUS[shot.kind];
   const y = shot.y;
+  const image =
+    shot.kind === 'clod' ? sprites['shot-clod']
+      : shot.kind === 'cone' ? sprites['shot-cone']
+        : shot.kind === 'honey' ? sprites['shot-honey']
+          : shot.kind === 'log' ? sprites['shot-log']
+            : sprites['shot-stone'];
+  if (image !== null) {
+    // 그림: 꿀단지는 똑바로 흔들리고, 나머지는 구르며 돈다
+    const size = r * SHOT_SPRITE_SCALE;
+    const scale = size / Math.max(image.width(), image.height());
+    const rotation = shot.kind === 'honey' ? Math.sin(shot.spin) * 0.3 : shot.spin;
+    drawSprite(ctx, image, x, y, image.width() * scale, image.height() * scale, { rotation });
+    return;
+  }
   switch (shot.kind) {
     case 'clod':
       fillCircle(ctx, { x, y, radius: r }, '#7a5130');
@@ -128,11 +171,11 @@ function drawBossHealth(ctx: DrawContext, boss: Boss): void {
 }
 
 // 세계 안(카메라를 따라 움직이는 층)에서 보스와 던진 것
-export function drawBoss(ctx: DrawContext, world: RunnerWorld): void {
+export function drawBoss(ctx: DrawContext, world: RunnerWorld, sprites: RunnerSprites): void {
   'worklet';
   const boss = world.boss;
   if (boss === null) return;
-  for (const shot of world.bossShots) drawShot(ctx, shot, shot.x - world.scroll);
+  for (const shot of world.bossShots) drawShot(ctx, shot, shot.x - world.scroll, sprites);
   if (boss.state === 'waiting') return;
   const spec = BOSS_SPECS[boss.kind];
   const cx = boss.x - world.scroll + spec.width / 2;
@@ -141,8 +184,27 @@ export function drawBoss(ctx: DrawContext, world: RunnerWorld): void {
   ctx.canvas.save();
   ctx.canvas.translate(cx, boss.y + spec.height / 2 + breathe);
   if (boss.state === 'defeated') ctx.canvas.rotate(180, 0, 0);
-  drawBossBody(ctx, boss, spec.width, spec.height, world.time - boss.hitTime < 0.12, world.time);
+  const flash = world.time - boss.hitTime < 0.12;
+  if (!drawBossImage(ctx, boss, sprites, spec.width, spec.height, flash, world.time)) drawBossBody(ctx, boss, spec.width, spec.height, flash, world.time);
   ctx.canvas.restore();
+}
+
+// 보스 예고 (2026-12-20): 보스 방에 다가가면 배경(하늘·숲)이 점점 어두워지고, 보스전 동안 어둡게, 쓰러뜨리면 다시 밝아진다.
+// 땅·사람·보스는 그 위에 그려서 밝게 보인다
+export function drawBossDim(ctx: DrawContext, world: RunnerWorld): void {
+  'worklet';
+  const boss = world.boss;
+  if (boss === null) return;
+  let dim = BOSS_DIM;
+  if (boss.state === 'waiting') {
+    const left = world.arenaStart - world.scroll;
+    if (left >= BOSS_WARN_DISTANCE) return;
+    dim = BOSS_DIM * (1 - left / BOSS_WARN_DISTANCE);
+  } else if (boss.state === 'defeated') {
+    dim = BOSS_DIM * Math.max(0, 1 - boss.defeatTime / BOSS_DEFEAT_SECONDS);
+  }
+  if (dim <= 0) return;
+  fillBox(ctx, { x: 0, y: 0, width: RUNNER_WORLD_SIZE.width, height: RUNNER_WORLD_SIZE.height }, `rgba(12,10,40,${dim})`);
 }
 
 // 화면 위(카메라와 상관없는 층)에 그리는 보스 체력

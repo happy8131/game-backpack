@@ -1,8 +1,11 @@
 import { fillBox, fillCircle, fillPolygon, type DrawContext } from '../action/drawing';
+import { drawSprite } from '../action/sprites';
 import { courseToScreenX } from './obstacles';
 import { CLOUD_SHAKE, CLOUD_THICKNESS, HIPPO_ABOVE_WATER, RUNNER_WORLD_SIZE } from './physics';
 import { SCENERY_PALETTES, type SceneryPalette } from './scenery-themes';
-import { cloudLeft, cloudTop } from './terrain';
+import { drawSlicedSprite, themeTint } from './draw-textures';
+import type { RunnerSprites } from './sprites';
+import { cloudLeft, cloudTop, type Cloud } from './terrain';
 import type { RunnerWorld } from './world';
 
 // 밟는 구름 그리기: 납작한 몽실 구름. 무너지는 구름은 금이 가 있고 밟으면 흔들리다 떨어지며,
@@ -18,12 +21,50 @@ const COLORS = {
 };
 // 흙섬 아래로 좁아지는 깊이
 const ISLAND_DEPTH = 22;
+// 그림으로 그릴 때 구름·흙섬 높이
+const CLOUD_DRAW_HEIGHT = 32;
+const ISLAND_DRAW_HEIGHT = 46;
+
+// 움직이는 구름 아래 작은 날개 (위아래·좌우 모두)
+function drawCloudWings(ctx: DrawContext, cloud: Cloud, x: number, top: number, time: number): void {
+  'worklet';
+  if (!cloud.moving && cloud.slide <= 0) return;
+  const flap = Math.sin(time * 14) * 3;
+  fillCircle(ctx, { x: x + 10, y: top + CLOUD_THICKNESS + flap, radius: 5 }, COLORS.wing);
+  fillCircle(ctx, { x: x + cloud.width - 10, y: top + CLOUD_THICKNESS - flap, radius: 5 }, COLORS.wing);
+}
+
+// 하마 그림(160×56)에서 등 윗면과 물 높이가 있는 줄 (비율). 물 아래 줄은 잘라 쓴다
+const HIPPO_BACK_ROW = 12 / 56;
+const HIPPO_WATER_ROW = 41 / 56;
+
+// 하마 그림: 등이 밟는 높이(top)에 오게 놓고, 물 표면 아래는 잘라서 그린다 (가라앉으면 덜 보임)
+function drawHippoImage(ctx: DrawContext, sprites: RunnerSprites, x: number, top: number, width: number, surface: number): boolean {
+  'worklet';
+  const image = sprites.hippo;
+  if (image === null) return false;
+  const imageHeight = image.height();
+  // 그림 1칸 = 세계 k: 등~물 높이가 처음 물 위로 나온 높이(HIPPO_ABOVE_WATER + 8)가 되게
+  const k = (HIPPO_ABOVE_WATER + 8) / ((HIPPO_WATER_ROW - HIPPO_BACK_ROW) * imageHeight);
+  const imageTop = top - HIPPO_BACK_ROW * imageHeight * k;
+  const rows = Math.min(HIPPO_WATER_ROW * imageHeight, (surface - imageTop) / k);
+  if (rows <= 0) return true;
+  drawSprite(ctx, image, x + width / 2, imageTop + (rows * k) / 2, width * 1.2, rows * k, {
+    source: { x: 0, y: 0, width: image.width(), height: rows },
+  });
+  return true;
+}
 
 // 타면 가라앉는 하마 (18-5d): 물 위로 나온 등과 오른쪽 머리. 물 위 부분만 그리고 물결을 두른다
-function drawHippo(ctx: DrawContext, x: number, top: number, width: number, surface: number, time: number): void {
+function drawHippo(ctx: DrawContext, sprites: RunnerSprites, x: number, top: number, width: number, surface: number, time: number): void {
   'worklet';
   const visible = surface - top;
   if (visible <= 0) return;
+  if (drawHippoImage(ctx, sprites, x, top, width, surface)) {
+    const ripple = Math.sin(time * 6) * 2;
+    fillBox(ctx, { x: x - 6 + ripple, y: surface - 2, width: width + 12, height: 4 }, 'rgba(255,255,255,0.75)', 2);
+    return;
+  }
   const body = '#8d7fb0';
   const belly = '#b3a6d4';
   fillBox(ctx, { x, y: top, width, height: visible + 4 }, body, Math.min(14, visible));
@@ -50,7 +91,7 @@ function drawIslandLedge(ctx: DrawContext, x: number, top: number, width: number
   fillBox(ctx, { x: x - 3, y: top, width: width + 6, height: 11 }, palette.grass, 5);
 }
 
-export function drawClouds(ctx: DrawContext, world: RunnerWorld): void {
+export function drawClouds(ctx: DrawContext, world: RunnerWorld, sprites: RunnerSprites): void {
   'worklet';
   for (const cloud of world.clouds) {
     let x = courseToScreenX(world, cloudLeft(cloud, world.time));
@@ -59,17 +100,27 @@ export function drawClouds(ctx: DrawContext, world: RunnerWorld): void {
     if (top > world.camera + RUNNER_WORLD_SIZE.height) continue;
     if (cloud.sink) {
       // 물 표면 = 처음 등 높이 + 물 위로 나온 높이 + 물 그림의 표면 여백(8)
-      drawHippo(ctx, x, top, cloud.width, cloud.baseTop + HIPPO_ABOVE_WATER + 8, world.time);
+      drawHippo(ctx, sprites, x, top, cloud.width, cloud.baseTop + HIPPO_ABOVE_WATER + 8, world.time);
       continue;
     }
     if (cloud.stone) {
-      drawIslandLedge(ctx, x, top, cloud.width, SCENERY_PALETTES[world.theme]);
+      const island = sprites['platform-island'];
+      // 흙섬 그림: 풀 윗면이 밟는 높이에 오게, 양 끝은 그대로 두고 가운데만 늘림
+      if (island !== null) drawSlicedSprite(ctx, island, x - 4, top - 5, cloud.width + 8, ISLAND_DRAW_HEIGHT, themeTint(world.theme));
+      else drawIslandLedge(ctx, x, top, cloud.width, SCENERY_PALETTES[world.theme]);
       continue;
     }
     const crumbly = cloud.crumbleDelay >= 0;
     // 밟은 뒤 무너지기 전까지 흔들린다
     if (crumbly && cloud.crumbleTime >= 0 && cloud.dropSpeed === 0) {
       x += Math.sin(world.time * 60) * CLOUD_SHAKE;
+    }
+    const cloudImage = crumbly ? sprites['platform-cloud-crumble'] : sprites['platform-cloud'];
+    if (cloudImage !== null) {
+      // 구름 그림: 평평한 윗면이 밟는 높이에 오게
+      drawSlicedSprite(ctx, cloudImage, x - 3, top - 4, cloud.width + 6, CLOUD_DRAW_HEIGHT, world.theme === 'night' ? 'rgba(40,50,110,0.35)' : null);
+      drawCloudWings(ctx, cloud, x, top, world.time);
+      continue;
     }
     const face = crumbly ? COLORS.crumble : COLORS.cloud;
     const shade = crumbly ? COLORS.crumbleShade : COLORS.shade;
@@ -89,10 +140,6 @@ export function drawClouds(ctx: DrawContext, world: RunnerWorld): void {
         fillBox(ctx, { x: cx - 4, y: top + 8, width: 6, height: 2 }, COLORS.crack);
       }
     }
-    if (cloud.moving || cloud.slide > 0) {
-      const flap = Math.sin(world.time * 14) * 3;
-      fillCircle(ctx, { x: x + 10, y: top + CLOUD_THICKNESS + flap, radius: 5 }, COLORS.wing);
-      fillCircle(ctx, { x: x + width - 10, y: top + CLOUD_THICKNESS - flap, radius: 5 }, COLORS.wing);
-    }
+    drawCloudWings(ctx, cloud, x, top, world.time);
   }
 }

@@ -46,9 +46,25 @@ export function playRunnerFeedback(event: RunnerEvent): void {
       runnerSounds.play('item');
       vibrate('success');
       break;
-    case 'bossAppear':
+    case 'batWarn':
+      // 박쥐가 뒤에서 온다: 찍찍 소리와 짧은 진동
+      runnerSounds.play('batWarn');
+      vibrate('light');
+      break;
+    case 'bossNear':
+      // 보스 방 앞 경고: 둥둥 북소리
       runnerSounds.play('bossAppear');
+      vibrate('medium');
+      break;
+    case 'bossAppear':
       vibrate('heavy');
+      break;
+    case 'bossIntro':
+      runnerSounds.play('stumble');
+      vibrate('heavy');
+      break;
+    case 'bossFight':
+      commonSounds.play('tap');
       break;
     case 'bossHit':
       runnerSounds.play('bossHit');

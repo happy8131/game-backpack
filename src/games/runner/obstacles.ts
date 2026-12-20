@@ -21,6 +21,7 @@ import {
   type ObstacleKind,
 } from './physics';
 import { getPlayerBox, playerScreenX } from './player';
+import { addScorePopup } from './score-popups';
 import type { RunnerEvent, RunnerWorld } from './world';
 
 // 장애물 (worklet): 높이(위쪽 끝), 움직이는 장애물(통·새), 부딪힘·구덩이에 빠짐 처리
@@ -69,6 +70,9 @@ function moveFish(world: RunnerWorld, obstacle: Obstacle, dt: number): void {
 }
 
 // 통·돌덩이·새는 화면 오른쪽 끝 가까이 오면 달리는 사람 쪽으로 다가온다. 물고기는 튀어 오른다
+// 새가 땅 높이를 따라가는 빠르기 (1초에 남은 차이의 몇 배)
+const BIRD_FOLLOW = 8;
+
 export function moveObstacles(world: RunnerWorld, dt: number): void {
   'worklet';
   const startX = RUNNER_WORLD_SIZE.width + MOVING_START_MARGIN;
@@ -85,6 +89,14 @@ export function moveObstacles(world: RunnerWorld, dt: number): void {
     if (ROLLING_KINDS.includes(obstacle.kind)) {
       const top = groundTopAt(world.ground, obstacle.x + obstacle.width / 2);
       if (top !== null) obstacle.y = top - obstacle.height;
+    } else if (obstacle.kind === 'birdHigh' || obstacle.kind === 'birdLow') {
+      // 새도 땅 위 같은 높이를 지키며 난다 (2026-12-20 버그: 높은 땅 위로 오면 머리 높이로 내려와
+      // 가만히 서 있어도 부딪혔다). 땅이 높아지면 부드럽게 따라 오르내리고, 틈 위에서는 그대로
+      const top = groundTopAt(world.ground, obstacle.x + obstacle.width / 2);
+      if (top !== null) {
+        const target = top + obstacleTop(obstacle.kind, obstacle.height) - GROUND_Y;
+        obstacle.y += (target - obstacle.y) * Math.min(1, dt * BIRD_FOLLOW);
+      }
     }
   }
 }
@@ -127,6 +139,7 @@ export function checkObstacles(world: RunnerWorld, events: RunnerEvent[]): void 
     if (world.shoes > 0) {
       world.obstacles.splice(i, 1);
       world.score += SMASH_POINTS;
+      addScorePopup(world, obstacle.x + obstacle.width / 2, obstacle.y - 8, SMASH_POINTS);
       world.shake = Math.max(world.shake, 0.12);
       spawnBurst(world.particles, {
         x: x + obstacle.width / 2, y: obstacle.y + obstacle.height / 2, count: 16, colors: SHOES_SMASH_COLORS,

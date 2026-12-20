@@ -5,6 +5,7 @@ import { groundTopAt } from './ground';
 import { bumpObstacle } from './obstacles';
 import { PLAYER_SIZE, SMASH_POINTS } from './physics';
 import { getPlayerBox } from './player';
+import { addScorePopup } from './score-popups';
 import type { RunnerEvent, RunnerWorld } from './world';
 
 // 떨어지는 돌 (worklet, 2026-12-20 18-5d): 사람이 다가오면 땅에 그림자가 생기고(경고), 잠시 뒤 화면 위에서 돌이 떨어진다.
@@ -84,6 +85,7 @@ export function updateFallingRocks(world: RunnerWorld, dt: number, events: Runne
     if (!boxesOverlap(bodyCourse, rockBox(rock))) continue;
     if (world.shoes > 0) {
       world.score += SMASH_POINTS;
+      addScorePopup(world, rock.x, rock.y - 14, SMASH_POINTS);
       shatter(world, rock, SMASH_COLORS);
       events.push({ type: 'smash', score: world.score });
       continue;
