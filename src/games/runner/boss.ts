@@ -6,6 +6,7 @@ import {
   BOSS_ENTER_SPEED,
   BOSS_HOME_FROM_RIGHT,
   BOSS_POINTS,
+  BOSS_INTERVAL_SCALE,
   BOSS_ROOM_WIDTH,
   BOSS_ENERGY_REFILL,
   BOSS_INTRO_SECONDS,
@@ -78,7 +79,7 @@ function handX(boss: Boss): number {
   return boss.x + 8;
 }
 
-// 두더지 대장: 제자리에서 흙덩이. 세 번째마다 세 개를 흩뿌린다
+// 두더지 대장: 천천히 앞뒤로 걸으며 흙덩이. 세 번째마다 세 개를 흩뿌린다
 function moleAttack(world: RunnerWorld, boss: Boss): void {
   'worklet';
   const target = world.distance + PLAYER_SIZE.width / 2;
@@ -166,7 +167,7 @@ function fight(world: RunnerWorld, boss: Boss, dt: number): void {
   boss.timer -= dt;
   if (boss.timer <= 0) {
     attack(world, boss);
-    boss.timer = angry ? spec.angryInterval : spec.interval;
+    boss.timer = (angry ? spec.angryInterval : spec.interval) * BOSS_INTERVAL_SCALE;
   }
 }
 

@@ -1,7 +1,7 @@
 import type { Obstacle } from './course';
 import { arcCoins, between, rowCoins, type Feature } from './feature-shared';
 import { makeObstacle } from './obstacle-factory';
-import { CLOUD_SLIDE, FISH_GRAVITY, GROUND_Y, HIPPO_ABOVE_WATER, OBSTACLE_SIZES, PLAYER_SIZE } from './physics';
+import { CLOUD_SLIDE, FISH_GRAVITY, GROUND_Y, HIPPO_ABOVE_WATER, OBSTACLE_SIZES, PLAYER_SIZE, WALK_RATIO } from './physics';
 import type { Water } from './terrain';
 import { feetAt, flight, landingTime } from './trajectory';
 
@@ -25,10 +25,13 @@ export type SectionOptions = {
 };
 
 // 계획보다 이만큼 일찍 뛰어도 / 이만큼 늦게까지(구름 끝) 뛸 수 있게 (초)
-const EARLY_SECONDS = 0.14;
-const LATE_SECONDS = 0.12;
+// 2026-12-21 "구름다리도 너무 커": 0.14·0.12 → 0.1·0.07 (구름 폭 약 70~110)
+const EARLY_SECONDS = 0.1;
+const LATE_SECONDS = 0.07;
 // 구름 위에 머무는 시간 범위(초), 2단 점프로 뛰는 비율 (물고기 없을 때)
-const STAY_SECONDS = { min: 0.38, max: 0.7 };
+// 2026-12-21: 0.38~0.7 → 0.1~0.24 (구름을 작게). 하마는 몸이 커서 예전 그대로
+const STAY_SECONDS = { min: 0.1, max: 0.24 };
+const HIPPO_STAY_SECONDS = { min: 0.38, max: 0.55 };
 // 2026-12-19: 2단 점프가 없어져 0 (예전 0.3)
 const DOUBLE_SHARE = 0;
 // 구름 높이 범위 (발이 닿는 윗면, 화면 좌표)
@@ -71,7 +74,9 @@ function shiftToLevel(feature: Feature, level: number): Feature {
 }
 
 // entry: 첫 뛰기를 계획한 곳 (몸 가운데 코스 위치). 땅 끝은 그보다 LATE_SECONDS 뒤. 물 아래 땅은 앞 땅이 이어진다
-export function createSkySection(entry: number, speed: number, level: number, options: SectionOptions, random: () => number): Feature {
+export function createSkySection(entry: number, courseSpeed: number, level: number, options: SectionOptions, random: () => number): Feature {
+  // 사람이 실제로 걷는 빠르기로 길을 계산한다 (2026-12-21: 구름을 작게 줄이며 바꿈)
+  const speed = courseSpeed * WALK_RATIO;
   const water: Water = { x: entry + speed * LATE_SECONDS * options.window, width: 0 };
   const feature: Feature = {
     start: entry - 10, exit: entry, level, pieces: [], clouds: [], waters: [water], fish: [], coins: [], jumps: [],
@@ -108,7 +113,8 @@ export function createSkySection(entry: number, speed: number, level: number, op
     const slide = moving && random() < options.slide;
     const crumble = !moving && !hippo && random() < options.crumble;
     const ownMargin = margin + (moving ? speed * MOVING_MARGIN_SECONDS : 0);
-    const stay = between(random, STAY_SECONDS.min, STAY_SECONDS.max);
+    const stayRange = hippo ? HIPPO_STAY_SECONDS : STAY_SECONDS;
+    const stay = between(random, stayRange.min, stayRange.max);
     const nextTakeoff = landing + speed * stay;
     const left = landing - speed * EARLY_SECONDS * options.window - 14 - ownMargin;
     const right = nextTakeoff + speed * LATE_SECONDS * options.window + (moving ? speed * MOVING_MARGIN_SECONDS : 0);
@@ -129,6 +135,8 @@ export function createSkySection(entry: number, speed: number, level: number, op
       sink: hippo,
       sinkDepth: 0,
       submerged: false,
+      spring: false,
+      bounceTime: -10,
     });
     coins.push(...rowCoins(landing + 30, nextTakeoff - 10, () => target));
     takeoff = nextTakeoff;

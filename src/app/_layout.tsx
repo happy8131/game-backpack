@@ -6,6 +6,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { startFeedback } from '@/feedback';
+import { lockPortrait } from '@/hooks/use-screen-orientation';
 import { I18nProvider, useI18n } from '@/i18n';
 
 SplashScreen.preventAutoHideAsync();
@@ -14,6 +15,8 @@ export default function RootLayout() {
   const colorScheme = useColorScheme();
   // 효과음 미리 불러오기, 배경음의 앱 상태·설정 반영
   useEffect(() => startFeedback(), []);
+  // 앱 화면은 세로로 고정 (가로 게임 화면만 따로 돌린다)
+  useEffect(() => lockPortrait(), []);
   return (
     // 액션 게임의 터치 조작(react-native-gesture-handler)은 앱 최상단에 이 뷰가 있어야 동작한다
     <GestureHandlerRootView style={styles.root}>

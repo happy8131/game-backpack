@@ -39,7 +39,7 @@ export function drawSnowMountains(ctx: DrawContext, world: RunnerWorld): void {
   'worklet';
   const spacing = 150;
   const shift = ((world.scroll + PLAYER_X) * 0.12) % spacing;
-  for (let i = -1; i < 4; i++) {
+  for (let i = -1; i < Math.ceil(width / spacing) + 1; i++) {
     const x = i * spacing - shift;
     const peakY = GROUND_Y - 170 - (i % 2 === 0 ? 30 : 0);
     fillPolygon(ctx, [[x - 20, GROUND_Y], [x + 75, peakY], [x + 170, GROUND_Y]], '#8fa6bf');

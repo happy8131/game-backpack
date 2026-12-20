@@ -2,13 +2,16 @@ import type { Size } from '../action/viewport';
 
 // 러너 세계 크기와 움직임 값 (단위: 게임 세계 단위, 초)
 
-export const RUNNER_WORLD_SIZE: Size = { width: 360, height: 480 };
+// 2026-12-21 가로 화면 (사용자 결정): 360×480 세로 → 780×360 가로 (요즘 휴대폰 가로 비율 약 2.17:1).
+// 같은 날 "너무 멀리서 보는 느낌, 더 가깝게": 586×270 (주인공이 화면 높이의 약 19%, 비슷한 장르 게임 비율)
+export const RUNNER_WORLD_SIZE: Size = { width: 586, height: 270 };
 
 // 땅 윗면 높이 (발이 닿는 곳)
-export const GROUND_Y = 400;
+// 가로 화면: 땅 아래 띠(80)에 조작 버튼을 겹쳐 놓는다 (2026-12-21 사용자 요청 "조작키는 땅 밑쪽에")
+export const GROUND_Y = 215;
 
 // 사람: 시작할 때 화면 가로 위치와 몸 크기 (2026-12-19부터 직접 앞뒤로 걷는다)
-export const PLAYER_X = 70;
+export const PLAYER_X = 90;
 export const PLAYER_SIZE = { width: 30, height: 42 };
 
 // 중력과 점프 세기. 점프 최고 높이 ≈ 129 (2단 점프와 숙이기는 2026-12-19 러너 개편 2에서 뺌)
@@ -19,7 +22,7 @@ export const JUMP_SPEED = 820;
 // - ◀ ▶로 걷는다. 앞으로는 코스 속도, 뒤로는 그 BACK_RATIO배
 export const WALK_BACK_RATIO = 0.7;
 // - 화면은 앞으로만 따라간다: 몸 왼쪽 끝이 화면 CAMERA_PUSH_X를 넘으면 화면이 밀려 간다. 뒤로는 화면 왼쪽 끝까지만
-export const CAMERA_PUSH_X = 140;
+export const CAMERA_PUSH_X = 225;
 export const SCREEN_LEFT_MARGIN = 4;
 // - 한 대 맞으면 쓰러진다: 목숨(MAX_HEARTS)을 하나 잃고 DOWN_SECONDS 뒤 가장 가까운 중간 지점에서 다시, 잠깐 무적
 export const DOWN_SECONDS = 1.3;
@@ -99,8 +102,9 @@ export const COYOTE_SECONDS = 0.08;
 // 이만큼 땅 아래로 떨어지면 구덩이·물에 빠진 것 (바로 실패)
 export const FALL_DEPTH = 24;
 
-// 스프링 발판: 밟으면 이 속도로 튀어 오른다 (약 0.9초 동안 높이 떠 있음, 공중에서 2단 점프 가능)
-export const SPRING_SPEED = 1180;
+// 스프링 발판: 밟으면 이 속도로 튀어 오른다.
+// 2026-12-21 사용자 요청 "너무 높다": 1180(높이 약 268, 0.9초) → 950(높이 약 174 = 보통 점프의 1.35배, 0.73초)
+export const SPRING_SPEED = 950;
 // 스프링으로 튀어 올라 다시 땅에 닿기까지 시간 (2 × 속도 / 중력)
 export const SPRING_FLIGHT_SECONDS = (2 * SPRING_SPEED) / GRAVITY;
 
@@ -142,9 +146,12 @@ export const LEVEL_RANGE = { min: GROUND_Y - 320, max: GROUND_Y + 220 };
 // 화면 위아래 따라가기 (2026-12-17 추가): 발밑 땅을 GROUND_Y 높이에 두고, 앞쪽(LOOKAHEAD)의 낮은 땅·높은 땅이
 // 화면 안(아래 여백, 위 여백)에 들어오게 한다. 초당 FOLLOW 비율로 부드럽게 따라간다
 export const CAMERA_FOLLOW = 4;
-export const CAMERA_LOOKAHEAD = 260;
-export const CAMERA_BOTTOM_MARGIN = 40;
-export const CAMERA_TOP_MARGIN = 120;
+export const CAMERA_LOOKAHEAD = 320;
+// 가로 화면: 앞쪽 낮은 땅도 조작 버튼(아래 80) 위에 오게
+export const CAMERA_BOTTOM_MARGIN = 55;
+export const CAMERA_TOP_MARGIN = 95;
+// 가깝게 본 화면(2026-12-21): 높은 구름 위에 서면 발이 화면 위에서 이만큼은 내려오게 화면을 올린다 (위 막대에 가리지 않게)
+export const CAMERA_PLAYER_TOP = 90;
 
 // 동전 반지름(판정 포함)
 export const COIN_RADIUS = 9;

@@ -44,7 +44,7 @@ export function createPillars(entry: number, speed: number, level: number, optio
     if (random() < options.ledge) {
       feature.clouds.push({
         x: left, width: right - left, baseTop: target, moving: false, phase: 0,
-        crumbleDelay: -1, crumbleTime: -1, drop: 0, dropSpeed: 0, stone: true, slide: 0, sink: false, sinkDepth: 0, submerged: false,
+        crumbleDelay: -1, crumbleTime: -1, drop: 0, dropSpeed: 0, stone: true, slide: 0, sink: false, sinkDepth: 0, submerged: false, spring: false, bounceTime: -10,
       });
     } else {
       feature.pieces.push(flatPiece(left, right, target, true));

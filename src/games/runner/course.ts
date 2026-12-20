@@ -1,6 +1,6 @@
 import { createSeededRandom, hashSeed } from '../seeded-random';
 import type { Placement } from './coin-paths';
-import { addExtraFruit, placeCoins, thinTreats, type Coin } from './coins';
+import { addExtraFruit, addSpringFruit, placeCoins, springApexFruit, thinTreats, type Coin } from './coins';
 import { stageNumber } from './enemy-plan';
 import type { Feature, PlannedJump } from './feature-shared';
 import { chooseUp, createFeature, sectionOrder, type FeatureKind } from './features';
@@ -70,7 +70,8 @@ const FINISH_CLEAR_SECONDS = 1.2;
 const HIGH_COIN_KINDS: readonly ObstacleKind[] = ['crate', 'wide', 'barrel', 'spikes', 'pit'];
 
 // 하늘 과일이 이만큼(초) 안 나왔으면 다음 묶음 앞에 꼭 붙인다 (코스마다 과일이 고르게 나오게)
-const SKY_EVERY_SECONDS = 7;
+// 2026-12-21 가로 화면 난이도: 7 → 14 (간식을 솎아내서 하늘 과일 구간이 거의 빈 땅이 됐다. 그 자리를 장애물로 채움)
+const SKY_EVERY_SECONDS = 14;
 
 // 결승선 뒤로 이어 둘 평지 길이 (결승선을 지나서도 달린다)
 const AFTER_FINISH = 3000;
@@ -125,6 +126,14 @@ function pickGroup(
   return items;
 }
 
+// 스프링 아래에 놓을 장애물: 이 코스에 나오는 것 중 넓은 것 (가시 바닥 > 구덩이 > 넓은 상자).
+// 넓은 구덩이·긴 가시는 스프링으로 떠 있는 길보다 넓어서 쓰지 않는다
+function springPayloadKind(kinds: readonly ObstacleKind[]): ObstacleKind {
+  if (kinds.includes('spikes')) return 'spikes';
+  if (kinds.includes('pit')) return 'pit';
+  return 'wide';
+}
+
 // 코스를 짠다: 달리는 사람과 만나는 곳(meeting 좌표)을 차례로 정한다.
 // 두 칸 사이 = 앞 칸을 피하는 시간의 뒤쪽 절반 + 다음 칸의 앞쪽 절반 + 쉬는 시간
 // (묶음 사이는 gap, 조합 안은 combo.gap). 그다음 장애물을 놓을 자리로 바꾼다.
@@ -144,6 +153,8 @@ export function createCourse(stage: RunnerStage): Course {
   const clouds: Cloud[] = [];
   const sectionJumps: PlannedJump[] = [];
   const extraCoins: Coin[] = [];
+  // 솎아 내지 않을 간식 (스프링 물길 꼭대기 체리)
+  const bonusCoins: Coin[] = [];
   const featureSpans: { start: number; end: number }[] = [];
   let level = GROUND_Y;
   // 아직 조각으로 만들지 않은 평지의 시작
@@ -153,7 +164,7 @@ export function createCourse(stage: RunnerStage): Course {
   // 마지막 하늘 과일 자리
   let lastSky = 0;
   // 구름·흙기둥 구간은 코스를 고르게 나눈 자리마다 하나씩 (처음·끝은 땅)
-  const order = sectionOrder(config.sections.count, config.terrain.pillars);
+  const order = sectionOrder(config.sections.count, config.terrain.pillars, config.sections.springs.count, config.sections.cloudSprings.count);
   const sectionEvery = lastMeet / (order.length + 1.3);
   let sectionsPlaced = 0;
 
@@ -218,6 +229,13 @@ export function createCourse(stage: RunnerStage): Course {
         obstacle.y += groupLevel - GROUND_Y;
         obstacle.highCoins = item.high;
         placedObstacles.push(obstacle);
+        // 스프링 아래 (2026-12-21): 튀어 오른 길 한가운데에 넓은 장애물을 놓아 스프링을 밟고 넘게 한다
+        if (item.kind === 'spring') {
+          const payload = makeObstacle(springPayloadKind(config.kinds), 0, speed);
+          payload.x = courseXForMeeting(groupMeet, payload.width, payload.speed, speed);
+          payload.y += groupLevel - GROUND_Y;
+          placedObstacles.push(payload);
+        }
       }
       last = item;
     }
@@ -236,6 +254,7 @@ export function createCourse(stage: RunnerStage): Course {
       obstacles.push(...feature.fish);
       sectionJumps.push(...feature.jumps);
       extraCoins.push(...feature.coins);
+      bonusCoins.push(...(feature.bonus ?? []));
       featureSpans.push({ start: feature.start, end: feature.exit });
     }
     meet = groupMeet;
@@ -248,6 +267,11 @@ export function createCourse(stage: RunnerStage): Course {
   const candidates = placeCoins(obstacles, skyPlacements, featureSpans, extraCoins, speedOf, levelAt, config.speed * 0.5, length);
   const spacing = config.speed * TREAT_SPACING_SECONDS;
   const extra = stageNumber(stage) >= EXTRA_FRUIT_FROM ? EXTRA_FRUIT_COUNT : 0;
-  const coins = addExtraFruit(thinTreats(candidates, spacing), candidates, extra, length, spacing * 0.4);
+  const thinned = addExtraFruit(thinTreats(candidates, spacing), candidates, extra, length, spacing * 0.4);
+  // 스프링 꼭대기마다 딸기 (보통 점프로는 안 닿음)
+  const springFruits = obstacles
+    .filter((obstacle) => obstacle.kind === 'spring')
+    .map((spring) => springApexFruit(spring, speedOf(spring.x), levelAt(spring.x)));
+  const coins = addSpringFruit(addSpringFruit(thinned, springFruits, config.speed * 0.4), bonusCoins, config.speed * 0.25);
   return { length, ground, obstacles, skyJumps, waters, clouds, sectionJumps, coins };
 }

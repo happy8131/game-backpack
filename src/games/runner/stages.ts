@@ -2,6 +2,8 @@ import { SCORE_MAX_STARS, SCORE_STARS, type ScoreStars } from '../score-stars';
 import type { StageDefinition } from '../stages';
 import type { TerrainOptions } from './feature-shared';
 import type { ObstacleKind } from './physics';
+import type { CloudSpringOptions } from './feature-cloud-springs';
+import type { SpringSectionOptions } from './feature-springs';
 import type { SectionOptions } from './sky-section';
 
 // 게임 id (catalog.ts와 같음). 진행 기록 저장 키로 쓴다.
@@ -26,7 +28,11 @@ export type RunnerConfig = {
   // 한 번 점프로 넘는 장애물의 동전을 2단 점프 높이로 올릴 확률
   sky: { chance: number; doubleShare: number; high: number };
   // 구름 점프 구간 (sky-section.ts): 코스 안 구간 수, 구름 수, 물고기·움직이는 구름·무너지는 구름 확률
-  sections: { count: number } & SectionOptions;
+  sections: {
+    count: number;
+    springs: { count: number } & SpringSectionOptions;
+    cloudSprings: { count: number } & CloudSpringOptions;
+  } & SectionOptions;
   // 높낮이 지형 (feature-shared.ts): 계단·비탈 확률, 돌덩이, 돌기둥 구간
   terrain: TerrainOptions;
   theme: RunnerTheme;
@@ -159,8 +165,17 @@ function sectionOptions([count, cloudsMin, cloudsMax, fish, moving, crumble]: Se
   // 2026-12-20 18-5d: 4스테이지부터 움직이는 구름의 절반은 좌우로, 6스테이지부터 하마 (12스테이지 기준)
   const slide = index >= 3 ? 0.5 : 0;
   const hippo = index >= 5 ? 0.3 : 0;
-  return { count, clouds: { min: cloudsMin, max: cloudsMax }, fish: fish * 0, moving, crumble, slide, hippo, window: jumpWindow(index) };
+  // 2026-12-21 스프링 물길 구간: 5스테이지부터 한 번 (발판 3~5개, 뒤 스테이지일수록 많게)
+  const springs = { count: index >= 4 ? 1 : 0, pads: { min: 3, max: index >= 8 ? 5 : 4 } };
+  // 2026-12-21 구름·스프링 하늘길: 6스테이지부터 한 번 (발판 4~6개)
+  const cloudSprings = { count: index >= 5 ? 1 : 0, steps: { min: 4, max: index >= 8 ? 6 : 5 } };
+  return { count, clouds: { min: cloudsMin, max: cloudsMax }, fish: fish * 0, moving, crumble, slide, hippo, window: jumpWindow(index), springs, cloudSprings };
 }
+
+// 가로 화면 난이도 (2026-12-21 사용자 요청 "넓어지니 쉽다", 장애물·구덩이 더 촘촘히): 쉬는 시간을 줄이고 빈 하늘 과일 구간을 줄인다
+const GAP_SCALE = 0.85;
+// 하늘 과일 구간(장애물 없는 3~4초 빈 땅)이 나올 확률에 곱한다. 장애물이 코스 전체 약 97 → 150개
+const SKY_CHANCE_SCALE = 0.3;
 
 export const RUNNER_STAGES: readonly RunnerStage[] = COURSE_ROWS.map(
   ([speed, seconds, kinds, gapMin, gapMax, comboChance, comboGap, skyChance, skyDoubleShare, highCoins, theme], index) => ({
@@ -170,10 +185,10 @@ export const RUNNER_STAGES: readonly RunnerStage[] = COURSE_ROWS.map(
       ramp: SPEED_RAMP,
       seconds,
       kinds,
-      gap: { min: gapMin, max: gapMax },
+      gap: { min: gapMin * GAP_SCALE, max: gapMax * GAP_SCALE },
       combo: { chance: comboChance, gap: comboGap },
       // 2026-12-19: 2단 점프 길과 높은 딸기는 뺀다
-      sky: { chance: skyChance, doubleShare: skyDoubleShare * 0, high: highCoins * 0 },
+      sky: { chance: skyChance * SKY_CHANCE_SCALE, doubleShare: skyDoubleShare * 0, high: highCoins * 0 },
       sections: sectionOptions(SECTION_ROWS[index], index),
       terrain: terrainOptions(TERRAIN_ROWS[index], index),
       theme,

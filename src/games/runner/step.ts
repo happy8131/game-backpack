@@ -35,12 +35,21 @@ function updateSpeed(world: RunnerWorld): void {
 }
 
 // 화면은 앞으로만 따라간다: 몸이 CAMERA_PUSH_X를 넘으면 화면을 민다
-function followForward(world: RunnerWorld): void {
+// 보스를 쓰러뜨린 뒤 결승 걷기에서는 부드럽게 따라간다
+const BOSS_CLEAR_FOLLOW = 3;
+
+function followForward(world: RunnerWorld, dt: number): void {
   'worklet';
   const over = playerScreenX(world) - CAMERA_PUSH_X;
+  const boss = world.boss;
+  if (boss !== null && world.phase === 'cleared') {
+    if (over > 0) world.scroll += over * Math.min(1, dt * BOSS_CLEAR_FOLLOW);
+    return;
+  }
   if (over > 0) world.scroll += over;
-  // 보스 방: 화면은 방에서 멈추고, 사람은 방 오른쪽 끝을 못 넘는다 (보스를 쓰러뜨리면 풀림)
-  if (world.boss !== null && world.boss.state !== 'defeated') {
+  // 보스 방: 화면은 방에서 멈추고, 사람은 방 오른쪽 끝을 못 넘는다.
+  // 보스가 쓰러지는 동안에도 멈춰 둔다 (2026-12-21: 쓰러지는 순간 화면이 한 번에 넘어가 보스가 가운데로 순간이동해 보였다)
+  if (boss !== null) {
     world.scroll = Math.min(world.scroll, world.arenaStart);
     if (world.arena) world.distance = Math.min(world.distance, world.arenaStart + BOSS_ROOM_WIDTH - PLAYER_SIZE.width - 4);
   }
@@ -54,7 +63,7 @@ function moveAll(world: RunnerWorld, dt: number, events: RunnerEvent[]): void {
   if (bossIntroPlaying(world)) world.playerVx = 0;
   else walkPlayer(world, dt);
   movePlayer(world, dt, events);
-  followForward(world);
+  followForward(world, dt);
   moveObstacles(world, dt);
   updateEnemies(world, dt, events);
 }

@@ -54,6 +54,17 @@ export function getPlayerBox(world: RunnerWorld): Box {
   return { x: playerScreenX(world), y: world.player.y - height, width: PLAYER_SIZE.width, height };
 }
 
+// 몸 앞 PAD_LOOK 안에 물 위 발판(구름·스프링·흙섬)이 있는지. 있으면 뛴 길을 걷는 빠르기로 (자전거·운동화로 지나치지 않게)
+const PAD_LOOK = 320;
+function platformAhead(world: RunnerWorld): boolean {
+  'worklet';
+  const center = playerCenter(world);
+  for (const cloud of world.clouds) {
+    if (!cloud.sink && cloud.x + cloud.width > center - 4 && cloud.x < center + PAD_LOOK) return true;
+  }
+  return false;
+}
+
 // 점프 (땅 위나 끝에서 막 걸어 나간 순간에만, 공중에서는 다시 못 뛴다)
 export function jump(world: RunnerWorld, events: RunnerEvent[]): void {
   'worklet';
@@ -63,6 +74,8 @@ export function jump(world: RunnerWorld, events: RunnerEvent[]): void {
   player.jumpsUsed = 1;
   player.grounded = false;
   player.coyote = 0;
+  // 물 위 발판 구간에서 뛰면 공중에서는 걷는 빠르기로 (자전거·운동화로 발판을 지나치지 않게)
+  world.padFlight = platformAhead(world);
   events.push({ type: 'jump' });
 }
 
@@ -80,6 +93,16 @@ function stepWalk(world: RunnerWorld, dt: number): void {
   'worklet';
   // 장애물에 부딪혀 휘청이는 동안은 느리게
   const slow = world.stumble > 0 ? STUMBLE_SLOW : 1;
+  // 스프링 발판에서 튀어 오른 동안 앞으로는 걷는 빠르기 (자전거는 안 눌러도 앞으로)
+  const onBike = world.bike && world.shoes <= 0;
+  // 자전거는 ◀를 누르면 공중에서 멈춰 발판 위로 맞춘다
+  if (world.padFlight && onBike && world.walk < 0) return;
+  if (world.padFlight && (world.walk > 0 || (world.walk === 0 && onBike))) {
+    world.facing = 1;
+    const next = world.distance + world.speed * WALK_RATIO * slow * dt;
+    if (!blockedAt(world, next + PLAYER_SIZE.width - 3)) world.distance = next;
+    return;
+  }
   // 전기자전거(운동화를 안 신었을 때)는 앞으로만 간다
   if (world.bike && world.shoes <= 0) {
     world.facing = 1;
@@ -122,6 +145,7 @@ function springUnder(world: RunnerWorld): boolean {
 function land(world: RunnerWorld, surface: Surface): void {
   'worklet';
   const { player } = world;
+  world.padFlight = false;
   player.y = surface.top;
   player.vy = 0;
   player.jumpsUsed = 0;
@@ -168,7 +192,12 @@ export function movePlayer(world: RunnerWorld, dt: number, events: RunnerEvent[]
     // 내리막은 따라 내려가고, 한 번에 많이 낮아지면(내려가는 턱) 걸어 나가 떨어진다
     if (support !== null && support.top <= player.y + WALK_OFF_DROP) {
       player.y = support.top;
-      if (support.cloud < 0 && world.phase === 'running' && springUnder(world)) {
+      // 땅 위 스프링, 또는 스프링 발판(스프링 물길 구간) 위면 튀어 오른다
+      const springPad = support.cloud >= 0 ? world.clouds[support.cloud] : null;
+      if (world.phase === 'running' && (springPad !== null ? springPad.spring : springUnder(world))) {
+        if (springPad !== null) springPad.bounceTime = world.time;
+        world.padFlight = springPad !== null;
+        player.cloud = -1;
         player.vy = -SPRING_SPEED;
         player.grounded = false;
         player.jumpsUsed = 1;

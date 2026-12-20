@@ -137,6 +137,24 @@ export function thinTreats(coins: Coin[], spacing: number): Coin[] {
   return kept;
 }
 
+// 스프링 꼭대기 딸기 (2026-12-21 사용자 요청 "아무것도 없는 벌판의 스프링은 의미가 없다"):
+// 스프링으로 튀어 오른 길 꼭대기에 딸기를 하나 놓는다. 보통 점프로는 닿지 않는 높이라 스프링을 밟아야 먹는다.
+// 그 근처(clear 안)의 다른 간식은 뺀다
+export function springApexFruit(spring: Obstacle, speed: number, level: number): Coin {
+  const center = meetingCenter(spring, speed);
+  const placement = arcCoins(center + speed * middleSeconds('spring'), 'spring', speed);
+  let top = placement.coins[0];
+  for (const coin of placement.coins) if (coin.y < top.y) top = coin;
+  return { x: top.x, y: top.y + level - GROUND_Y, taken: false, kind: 'berry' };
+}
+
+export function addSpringFruit(coins: Coin[], fruits: Coin[], clear: number): Coin[] {
+  if (fruits.length === 0) return coins;
+  const result = coins.filter((coin) => !fruits.some((fruit) => Math.abs(coin.x - fruit.x) < clear));
+  result.push(...fruits);
+  return result.sort((a, b) => a.x - b.x);
+}
+
 // 과일 더 놓기 (2026-12-20 사용자 요청: 4스테이지부터 과일을 평균 4개쯤 더). 솎아 내고 남은 자리 후보 중
 // 코스를 고르게 나눈 곳에 가장 가까운 자리를 골라 체리·딸기를 번갈아 놓는다 (이미 있는 간식과 너무 붙지 않게)
 export function addExtraFruit(kept: Coin[], candidates: Coin[], count: number, length: number, minGap: number): Coin[] {

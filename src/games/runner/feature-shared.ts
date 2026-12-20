@@ -22,6 +22,8 @@ export type Feature = {
   fish: Obstacle[];
   coins: Coin[];
   jumps: PlannedJump[];
+  // 솎아 내지 않고 그대로 둘 간식 (스프링 물길 꼭대기 체리)
+  bonus?: Coin[];
 };
 
 // 높낮이 지형 설정 (스테이지마다, stages.ts)

@@ -4,6 +4,7 @@ import type { Boss } from './boss';
 import type { BossShot } from './boss-shots';
 import { BOSS_DEFEAT_SECONDS, BOSS_DIM, BOSS_SPECS, BOSS_WARN_DISTANCE, SHOT_RADIUS } from './boss-specs';
 import { RUNNER_WORLD_SIZE } from './physics';
+import { HUD_TOP } from './draw-effects';
 import type { RunnerSprites } from './sprites';
 import type { RunnerWorld } from './world';
 
@@ -163,7 +164,7 @@ function drawBossHealth(ctx: DrawContext, boss: Boss): void {
   const spec = BOSS_SPECS[boss.kind];
   const width = 120;
   const x = RUNNER_WORLD_SIZE.width - 16 - width;
-  const y = 28;
+  const y = HUD_TOP + 18;
   fillCircle(ctx, { x: x - 9, y: y + 5, radius: 6 }, '#e5484d');
   fillBox(ctx, { x, y, width, height: 10 }, 'rgba(27, 35, 51, 0.3)', 5);
   const ratio = Math.max(0, boss.hp / spec.hp);

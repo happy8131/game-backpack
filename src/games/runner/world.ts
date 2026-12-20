@@ -69,6 +69,8 @@ export type RunnerWorld = {
   shoes: number;
   // 장애물에 부딪혀 휘청이는 남은 시간(초)과 에너지가 마지막으로 깎인 시각
   stumble: number;
+  // 스프링 발판(스프링 물길)에서 튀어 올라 공중에 있는 동안: 앞으로는 늘 걷는 빠르기로 (자전거·운동화도). 다음 발판에 맞게
+  padFlight: boolean;
   // 이번 프레임 사람의 가로 빠르기 (코스 단위/초, 뒤로 가면 음수)
   playerVx: number;
   energyHitTime: number;
@@ -175,10 +177,12 @@ function safeCheckpoint(course: Course, target: number): number {
     // 평평한 땅이어야 한다 (비탈·턱이면 상자·깃발이 떠 보임)
     if (here === null || ahead === null || Math.abs(here - ahead) > 2) return false;
     // 앞에 빈 땅이 넉넉해야 한다 (2026-12-20 버그 고침: 물·구덩이 바로 앞에서 다시 시작해 0.3초 만에 또 빠졌다)
-    for (let dx = 0; dx <= CHECKPOINT_RUNWAY; dx += 10) if (groundTopAt(course.ground, x + dx) === null) return false;
+    // 뒤쪽 땅 틈도 본다 (2026-12-21: 흙기둥 틈 바로 앞에서 다시 시작해 ◀ 한 번에 빠졌다)
+    for (let dx = -CHECKPOINT_BACK; dx <= CHECKPOINT_RUNWAY; dx += 10) if (groundTopAt(course.ground, x + dx) === null) return false;
     // 뒤에도 조금 비워 둔다 (다시 시작하자마자 ◀를 눌러 바로 뒤 물에 빠지지 않게)
     if (course.waters.some((water) => x + CHECKPOINT_RUNWAY > water.x && x < water.x + water.width + CHECKPOINT_BACK)) return false;
-    return !course.obstacles.some((obstacle) => x + CHECKPOINT_RUNWAY > obstacle.x && x < obstacle.x + obstacle.width + 40);
+    // 장애물(구덩이 포함)도 뒤로 CHECKPOINT_BACK만큼 비운다 (2026-12-21: 바로 뒤 구덩이에 0.4초 만에 빠졌다)
+    return !course.obstacles.some((obstacle) => x + CHECKPOINT_RUNWAY > obstacle.x && x < obstacle.x + obstacle.width + CHECKPOINT_BACK);
   };
   for (let x = target; x < course.length - 200; x += 10) if (clear(x)) return x;
   return target;
@@ -224,6 +228,7 @@ export function createRunnerWorld(stage: RunnerStage): RunnerWorld {
     bike: false,
     shoes: 0,
     stumble: 0,
+    padFlight: false,
     playerVx: 0,
     energyHitTime: -10,
     flyingBike: null,

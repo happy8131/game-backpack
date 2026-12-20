@@ -41,7 +41,9 @@ function drawForest(ctx: DrawContext, world: RunnerWorld, sprites: RunnerSprites
   const height = RUNNER_WORLD_SIZE.height;
   const width = (image.width() / image.height()) * height;
   const shift = ((world.scroll + PLAYER_X) * BACKGROUND_PARALLAX) % width;
-  for (let i = 0; i < 2; i++) {
+  // 가로 화면(2026-12-21)은 그림 한 장보다 넓어서, 화면을 덮을 만큼 이어 붙인다
+  const copies = Math.ceil(RUNNER_WORLD_SIZE.width / width) + 1;
+  for (let i = 0; i < copies; i++) {
     // 이음새에 1칸 겹쳐 그려 틈이 안 보이게
     drawSprite(ctx, image, i * width - shift + width / 2, height / 2, width + 1, height);
   }
@@ -57,7 +59,7 @@ export function drawSky(ctx: DrawContext, world: RunnerWorld, sprites: RunnerSpr
   if (world.theme === 'night') drawNightSky(ctx, world);
   if (world.theme === 'snow') drawSnowMountains(ctx, world);
   // 구름 (아주 천천히, 밤에는 옅게 1개 걸러 하나)
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < Math.ceil(width / 140) + 1; i++) {
     if (world.theme === 'night' && i % 2 === 1) continue;
     const x = repeatX((world.scroll + PLAYER_X), 0.1, 140, i);
     const y = 60 + (i % 2) * 40;
@@ -66,10 +68,10 @@ export function drawSky(ctx: DrawContext, world: RunnerWorld, sprites: RunnerSpr
     fillCircle(ctx, { x: x + 38, y, radius: 15 }, palette.cloud);
   }
   // 먼 언덕, 가까운 언덕
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < Math.ceil(width / 160) + 2; i++) {
     fillCircle(ctx, { x: repeatX((world.scroll + PLAYER_X), 0.25, 160, i), y: GROUND_Y + 30, radius: 90 }, palette.hillFar);
   }
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < Math.ceil(width / 110) + 2; i++) {
     fillCircle(ctx, { x: repeatX((world.scroll + PLAYER_X), 0.5, 110, i) + 40, y: GROUND_Y + 20, radius: 55 }, palette.hillNear);
   }
 }

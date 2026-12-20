@@ -17,12 +17,12 @@ type GameTopBarProps = {
 };
 
 // 게임 화면 위 막대 (2026-12-18 전체화면 개편, 모든 게임 공통): 화면 맨 위에 겹쳐 놓는다.
-// 왼쪽 나가기, 가운데 상태 표시, 오른쪽 소리 켜기/끄기와 일시정지. 기기 노치만큼 아래로 내린다
+// 왼쪽 나가기, 가운데 상태 표시, 오른쪽 소리 켜기/끄기와 일시정지. 기기 노치만큼 아래로 내린다 (가로 화면에서는 옆으로도 들인다)
 export function GameTopBar({ hud, onPause }: GameTopBarProps) {
   const insets = useSafeAreaInsets();
   const { t } = useI18n();
   return (
-    <View style={[styles.bar, { paddingTop: insets.top, height: insets.top + GAME_TOP_BAR_HEIGHT }]} pointerEvents="box-none">
+    <View style={[styles.bar, { paddingTop: insets.top, height: insets.top + GAME_TOP_BAR_HEIGHT, paddingLeft: 10 + insets.left, paddingRight: 10 + insets.right }]} pointerEvents="box-none">
       <ExitButton />
       <View style={styles.hud} pointerEvents="none">
         {hud}

@@ -91,6 +91,23 @@ function drawIslandLedge(ctx: DrawContext, x: number, top: number, width: number
   fillBox(ctx, { x: x - 3, y: top, width: width + 6, height: 11 }, palette.grass, 5);
 }
 
+// 스프링 물길의 발판 (2026-12-21): 스프링 그림을 발판 폭으로 (양 끝은 그대로, 가운데만 늘림). 튄 직후 잠깐 눌린다
+const SPRING_PAD_HEIGHT = 26;
+const SPRING_SQUASH_SECONDS = 0.18;
+
+function drawSpringPad(ctx: DrawContext, sprites: RunnerSprites, x: number, top: number, width: number, sinceBounce: number): void {
+  'worklet';
+  const squash = sinceBounce >= 0 && sinceBounce < SPRING_SQUASH_SECONDS ? 1 - 0.35 * (1 - sinceBounce / SPRING_SQUASH_SECONDS) : 1;
+  const height = SPRING_PAD_HEIGHT * squash;
+  const image = sprites['obstacle-spring'];
+  if (image !== null) {
+    drawSlicedSprite(ctx, image, x - 2, top + (SPRING_PAD_HEIGHT - height) - 3, width + 4, height, null);
+    return;
+  }
+  fillBox(ctx, { x, y: top + (SPRING_PAD_HEIGHT - height), width, height: 7 }, '#e5484d', 3);
+  fillBox(ctx, { x: x + width / 2 - 6, y: top + 7, width: 12, height: height - 7 }, '#9aa4b2', 2);
+}
+
 export function drawClouds(ctx: DrawContext, world: RunnerWorld, sprites: RunnerSprites): void {
   'worklet';
   for (const cloud of world.clouds) {
@@ -101,6 +118,10 @@ export function drawClouds(ctx: DrawContext, world: RunnerWorld, sprites: Runner
     if (cloud.sink) {
       // 물 표면 = 처음 등 높이 + 물 위로 나온 높이 + 물 그림의 표면 여백(8)
       drawHippo(ctx, sprites, x, top, cloud.width, cloud.baseTop + HIPPO_ABOVE_WATER + 8, world.time);
+      continue;
+    }
+    if (cloud.spring) {
+      drawSpringPad(ctx, sprites, x, top, cloud.width, world.time - cloud.bounceTime);
       continue;
     }
     if (cloud.stone) {

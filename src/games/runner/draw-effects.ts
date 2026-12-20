@@ -2,11 +2,14 @@ import { fillBox, fillCircle, type DrawContext } from '../action/drawing';
 import { ENERGY_SECONDS, RUNNER_WORLD_SIZE } from './physics';
 import type { RunnerWorld } from './world';
 
+// 가로 화면(2026-12-21): 위 막대(나가기·하트·점수)가 게임판 위에 겹치므로 그 아래에 그린다
+export const HUD_TOP = 37;
+
 // 효과 그리기: 위쪽 진행 막대와 그 아래 에너지 막대 (조각은 action/particles.ts의 drawParticles)
 
 const PROGRESS = {
   x: 16,
-  y: 14,
+  y: HUD_TOP + 4,
   height: 8,
   track: 'rgba(27, 35, 51, 0.25)',
   fill: '#30a46c',
@@ -28,7 +31,7 @@ export function drawProgress(ctx: DrawContext, world: RunnerWorld): void {
 // 에너지 막대 (2026-12-19): 시간이 지나면 닳고 간식을 먹으면 찬다. 적으면 노랑 → 빨강, 아주 적으면 깜빡인다
 const ENERGY = {
   x: 16,
-  y: 28,
+  y: HUD_TOP + 18,
   width: 120,
   height: 10,
   track: 'rgba(27, 35, 51, 0.35)',

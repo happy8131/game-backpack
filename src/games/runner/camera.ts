@@ -3,6 +3,7 @@ import {
   CAMERA_BOTTOM_MARGIN,
   CAMERA_FOLLOW,
   CAMERA_LOOKAHEAD,
+  CAMERA_PLAYER_TOP,
   CAMERA_TOP_MARGIN,
   GROUND_Y,
   RUNNER_WORLD_SIZE,
@@ -31,5 +32,6 @@ export function updateCamera(world: RunnerWorld, dt: number, instant: boolean): 
   let target = world.cameraBase - GROUND_Y;
   target = Math.max(target, lowest - (RUNNER_WORLD_SIZE.height - CAMERA_BOTTOM_MARGIN));
   target = Math.min(target, highest - CAMERA_TOP_MARGIN);
+  target = Math.min(target, world.player.y - CAMERA_PLAYER_TOP);
   world.camera = instant ? target : world.camera + (target - world.camera) * Math.min(1, dt * CAMERA_FOLLOW);
 }

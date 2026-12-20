@@ -297,3 +297,12 @@
 - 2026-12-20 하마 버그 고침: 다 잠긴 순간 조금 떠올라 다시 받아 주기를 되풀이해 멈췄음 → 다 잠기면(submerged) 끝까지 떠오를 때까지 못 밟음. 검사 rsim/hippo.js(48번 중 39번 멈춤 → 0번).
 - 2026-12-21 물이 있는 곳은 풀 띠를 빼고 그림(draw-ground.ts drawGrassSpan). 물 있는 3~12스테이지 모두 같은 방식.
 - 2026-12-21 장르를 게임마다 나눔(types.ts GameGenre·GENRE_LABEL_KEYS, 12개 언어 genre.* 문구). 'action' 장르와 genre.action 문구는 없앰.
+- 2026-12-21 도토리 대모험 가로 화면: expo-screen-orientation 설치(app.json orientation default + 앱 시작 때 세로 고정, use-screen-orientation.ts), ActionScreen landscape, 세계 780×360·GROUND_Y 280·PLAYER_X 120·CAMERA_PUSH_X 300, 보스 방 = 화면 폭, 다시 시작 지점 뒤쪽 땅 틈도 피함. 검사(fuzz3·하마·보스·에너지) 이전과 같음. 아이폰 화면 확인 전.
+- 2026-12-21 두더지 대장도 앞뒤로 움직임(patrol 110, speed 50). 보스가 쓰러지는 동안 화면 고정 유지, 깬 뒤 걷기에서 화면이 부드럽게 따라감(step.ts followForward) — 쓰러질 때 보스가 가운데로 순간이동해 보이던 문제.
+- 2026-12-21 가로 화면 난이도: 장애물 약 97→150개(stages.ts SKY_CHANCE_SCALE 0.3·GAP_SCALE 0.85, course.ts SKY_EVERY_SECONDS 14 — 쉬는 시간만 줄이면 거의 안 늘었음), 보스 공격 간격 ×0.85·던진 것 더 빠르게(boss-specs). 다시 시작 지점 뒤 장애물(구덩이)도 피함.
+- 2026-12-21 화면을 더 가깝게: 세계 780×360 → 586×270(GROUND_Y 215, PLAYER_X 90, PUSH 225, HUD_TOP 37), 높은 구름 위에서는 화면이 올라감(CAMERA_PLAYER_TOP 90). 규칙 값(점프·속도·간격)은 그대로. 검사 문제 0.
+- 2026-12-21 스프링 점프 낮춤: SPRING_SPEED 1180 → 950 (높이 약 268 → 174). 코스 배치는 SPRING_FLIGHT_SECONDS로 자동 맞춤, 검사 문제 0.
+- 2026-12-21 보스 앞뒤 폭 넓힘: 두더지 170(빠르기 60), 너구리 220(85), 곰 250(75). 보스 방 586 안에서 왼쪽 끝은 x 약 190~250.
+- 2026-12-21 스프링 발판에 의미: 튀어 오른 길 아래 넓은 장애물(course.ts springPayloadKind), 꼭대기 딸기(coins.ts springApexFruit, 땅 위 189 — 보통 점프로 못 닿음). 스프링은 4·5·10스테이지(4·5는 넓은 상자, 10은 가시). 밟고 지나가면 장애물 안 닿고 딸기 먹음 확인.
+- 2026-12-21 스프링 물길 구간(feature-springs.ts, Cloud.spring·bounceTime, world.padFlight): 5~12스테이지 1번씩, 걷기·자전거·운동화 모두 9판 중 9판 건넘(자전거 11스테이지 8/9). 꼭대기 체리 때문에 에너지 여유 늘어남(5~12: 25~42초). 실기 확인 전.
+- 2026-12-21 구름·스프링 하늘길(feature-cloud-springs.ts) 추가, 구름·스프링 발판 작게(sky-section 걷는 빠르기 기준). 공중에서 맞추는 봇(rsim/steer.js)으로 걷기 전부 건넘, 자전거·운동화는 늦게 뛴 경우 빼고 건넘. 체리 포물선으로 에너지 여유 41~65초(최대 32초라 실제로는 가득 채우는 정도).
