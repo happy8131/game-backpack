@@ -8,7 +8,11 @@ export const id: Messages = {
   'launcher.subtitle': 'Pilih game yang ingin dimainkan',
   'launcher.openSettings': 'Pengaturan',
   'launcher.play': 'Main',
-  'genre.action': 'Aksi',
+  'genre.platformer': 'Platformer',
+  'genre.shooter': 'Tembak-tembakan',
+  'genre.arcadeShooter': 'Tembak arkade',
+  'genre.racing': 'Balapan',
+  'genre.rpg': 'RPG',
   'genre.puzzle': 'Teka-teki',
 
   'tier.free': 'Gratis',

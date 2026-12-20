@@ -8,7 +8,11 @@ export const tr: Messages = {
   'launcher.subtitle': 'Oynamak için bir oyun seç',
   'launcher.openSettings': 'Ayarlar',
   'launcher.play': 'Oyna',
-  'genre.action': 'Aksiyon',
+  'genre.platformer': 'Platform',
+  'genre.shooter': 'Nişancı',
+  'genre.arcadeShooter': 'Atari nişancı',
+  'genre.racing': 'Yarış',
+  'genre.rpg': 'RYO',
   'genre.puzzle': 'Bulmaca',
 
   'tier.free': 'Ücretsiz',

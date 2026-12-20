@@ -7,7 +7,11 @@ export const en = {
   'launcher.subtitle': 'Pick a game to play',
   'launcher.openSettings': 'Settings',
   'launcher.play': 'Play',
-  'genre.action': 'Action',
+  'genre.platformer': 'Platformer',
+  'genre.shooter': 'Shooter',
+  'genre.arcadeShooter': 'Arcade Shooter',
+  'genre.racing': 'Racing',
+  'genre.rpg': 'RPG',
   'genre.puzzle': 'Puzzle',
 
   'tier.free': 'Free',

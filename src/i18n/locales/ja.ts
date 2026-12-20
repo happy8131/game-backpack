@@ -8,7 +8,11 @@ export const ja: Messages = {
   'launcher.subtitle': '遊びたいゲームを選んでください',
   'launcher.openSettings': '設定',
   'launcher.play': 'プレイ',
-  'genre.action': 'アクション',
+  'genre.platformer': 'プラットフォーマー',
+  'genre.shooter': 'シューティング',
+  'genre.arcadeShooter': 'アーケードシューティング',
+  'genre.racing': 'レース',
+  'genre.rpg': 'RPG',
   'genre.puzzle': 'パズル',
 
   'tier.free': '無料',

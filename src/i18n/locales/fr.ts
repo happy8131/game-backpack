@@ -8,7 +8,11 @@ export const fr: Messages = {
   'launcher.subtitle': 'Choisissez un jeu',
   'launcher.openSettings': 'Réglages',
   'launcher.play': 'Jouer',
-  'genre.action': 'Action',
+  'genre.platformer': 'Plateforme',
+  'genre.shooter': 'Tir',
+  'genre.arcadeShooter': 'Tir arcade',
+  'genre.racing': 'Course',
+  'genre.rpg': 'RPG',
   'genre.puzzle': 'Réflexion',
 
   'tier.free': 'Gratuit',

@@ -8,7 +8,11 @@ export const zhHant: Messages = {
   'launcher.subtitle': '選擇想玩的遊戲',
   'launcher.openSettings': '設定',
   'launcher.play': '開始玩',
-  'genre.action': '動作',
+  'genre.platformer': '平台跳躍',
+  'genre.shooter': '射擊',
+  'genre.arcadeShooter': '街機射擊',
+  'genre.racing': '賽車',
+  'genre.rpg': '角色扮演',
   'genre.puzzle': '益智',
 
   'tier.free': '免費',

@@ -19,7 +19,8 @@ function chunk(games: GameInfo[]): GameInfo[][] {
 }
 
 export function buildLauncherSections(games: GameInfo[], now: number): LauncherSection[] {
-  const action = games.filter((game) => game.genre === 'action');
+  // 큰 추천 카드는 퍼즐이 아닌 게임(액션 계열)에서 고른다
+  const action = games.filter((game) => game.genre !== 'puzzle');
   const day = Math.floor(now / DAY_MS);
   const featured =
     action.length === 0

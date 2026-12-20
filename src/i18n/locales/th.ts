@@ -8,7 +8,11 @@ export const th: Messages = {
   'launcher.subtitle': 'เลือกเกมที่อยากเล่น',
   'launcher.openSettings': 'การตั้งค่า',
   'launcher.play': 'เล่น',
-  'genre.action': 'แอ็กชัน',
+  'genre.platformer': 'แพลตฟอร์ม',
+  'genre.shooter': 'ยิงปืน',
+  'genre.arcadeShooter': 'ยิงอาร์เคด',
+  'genre.racing': 'แข่งรถ',
+  'genre.rpg': 'RPG',
   'genre.puzzle': 'ปริศนา',
 
   'tier.free': 'ฟรี',

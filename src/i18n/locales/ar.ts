@@ -8,7 +8,11 @@ export const ar: Messages = {
   'launcher.subtitle': 'اختر لعبة لتلعبها',
   'launcher.openSettings': 'الإعدادات',
   'launcher.play': 'العب',
-  'genre.action': 'أكشن',
+  'genre.platformer': 'منصات',
+  'genre.shooter': 'إطلاق نار',
+  'genre.arcadeShooter': 'إطلاق نار أركيد',
+  'genre.racing': 'سباق',
+  'genre.rpg': 'تقمص أدوار',
   'genre.puzzle': 'ألغاز',
 
   'tier.free': 'مجاني',

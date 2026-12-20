@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { GameInfo } from '@/games/types';
+import { GENRE_LABEL_KEYS, type GameInfo } from '@/games/types';
 import { useI18n } from '@/i18n';
 
 import { CardBadge } from './card-badge';
@@ -31,7 +31,7 @@ export function FeaturedCard({ game, access, onPress }: FeaturedCardProps) {
           <Text style={styles.title} numberOfLines={1}>
             {t(game.titleKey)}
           </Text>
-          <Text style={styles.genre}>{t(game.genre === 'action' ? 'genre.action' : 'genre.puzzle')}</Text>
+          <Text style={styles.genre}>{t(GENRE_LABEL_KEYS[game.genre])}</Text>
         </View>
         <View style={styles.play}>
           <Text style={styles.playText}>{access === 'locked' ? '🔒' : t('launcher.play')}</Text>

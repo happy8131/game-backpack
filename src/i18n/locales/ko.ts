@@ -8,7 +8,11 @@ export const ko: Messages = {
   'launcher.subtitle': '하고 싶은 게임을 골라보세요',
   'launcher.openSettings': '설정',
   'launcher.play': '플레이',
-  'genre.action': '액션',
+  'genre.platformer': '플랫포머',
+  'genre.shooter': '슈팅',
+  'genre.arcadeShooter': '아케이드 슈팅',
+  'genre.racing': '레이싱',
+  'genre.rpg': 'RPG',
   'genre.puzzle': '퍼즐',
 
   'tier.free': '무료',
