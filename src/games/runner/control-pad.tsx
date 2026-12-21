@@ -7,10 +7,12 @@ import { useI18n } from '@/i18n';
 import type { TouchInput } from '../action/touch-input';
 import { HoldButton } from '../action/ui/hold-button';
 import { HorizontalJoystick } from '../action/ui/joystick';
+import { RUNNER_SPRITE_SOURCES } from './sprites';
 
 const BUTTON_SIZE = 64;
 
-// 러너 조작 (2026-12-19 러너 개편 2): 왼쪽 ◀ ▶ 조이스틱(누르고 있는 동안 걷기), 오른쪽 점프·물풍선 던지기 버튼. 상태를 input에 바로 적는다 (UI 스레드)
+// 러너 조작 (2026-12-19 러너 개편 2): 왼쪽 ◀ ▶ 조이스틱(누르고 있는 동안 걷기), 오른쪽 점프·도토리 던지기 버튼. 상태를 input에 바로 적는다 (UI 스레드)
+// 2026-12-21: 점프 버튼은 글자 대신 주인공 점프 그림 (던지기는 🌰 그대로)
 export function RunnerControlPad({ input }: { input: SharedValue<TouchInput> }) {
   const { t } = useI18n();
 
@@ -47,7 +49,15 @@ export function RunnerControlPad({ input }: { input: SharedValue<TouchInput> }) 
     <View style={styles.row}>
       <HorizontalJoystick accessibilityLabel={t('runner.move')} onDirection={setDirection} />
       <View style={styles.group}>
-        <HoldButton label="⤴" accessibilityLabel={t('runner.jump')} onDown={pressJump} onUp={nothing} style={styles.button} />
+        <HoldButton
+          label="⤴"
+          icon={RUNNER_SPRITE_SOURCES['runner-jump']}
+          iconScale={0.8}
+          accessibilityLabel={t('runner.jump')}
+          onDown={pressJump}
+          onUp={nothing}
+          style={styles.button}
+        />
         <HoldButton label="🌰" accessibilityLabel={t('runner.throw')} onDown={pressThrow} onUp={nothing} style={styles.button} />
       </View>
     </View>

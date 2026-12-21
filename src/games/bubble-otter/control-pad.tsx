@@ -9,6 +9,8 @@ import { HoldButton } from '../action/ui/hold-button';
 import { HorizontalJoystick } from '../action/ui/joystick';
 
 const BUTTON_SIZE = 64;
+// 점프 버튼 그림 (2026-12-21): 해달 점프 그림. 게임 속에서는 안 쓰고 버튼에만 쓴다
+const JUMP_ICON = require('@/assets/images/games/bubble-otter/otter-jump.png');
 
 // 버블 해달 조작 (2026-12-17 결정): 왼쪽 좌우 조이스틱, 오른쪽 점프·쏘기 버튼. 상태를 input에 바로 적는다 (UI 스레드)
 // cannon: 물대포가 남아 있으면 쏘기 버튼 그림을 💦로 바꾼다
@@ -50,6 +52,8 @@ export function ControlPad({ input, cannon }: { input: SharedValue<TouchInput>; 
       <View style={styles.group}>
         <HoldButton
           label="⤴"
+          icon={JUMP_ICON}
+          iconScale={0.8}
           accessibilityLabel={t('bubbleOtter.jump')}
           onDown={pressJump}
           onUp={nothing}
