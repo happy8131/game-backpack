@@ -36,6 +36,17 @@ export const GAME_CATALOG: GameInfo[] = [
     thumbnail: require('@/assets/images/thumbnails/lights-off.jpg'),
     minTier: 'free',
   },
+  // 숫자 밀기 (2026-12-21, 19-1): 무료 퍼즐
+  {
+    id: 'number-slide',
+    titleKey: 'games.numberSlide.title',
+    descriptionKey: 'games.numberSlide.description',
+    emoji: '🔢',
+    genre: 'puzzle',
+    color: '#d9822b',
+    thumbnail: require('@/assets/images/thumbnails/number-slide.jpg'),
+    minTier: 'free',
+  },
   {
     id: 'runner',
     trialStages: 5,

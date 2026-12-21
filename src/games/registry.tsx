@@ -5,6 +5,7 @@ import { BUBBLE_OTTER_LOADING, BUBBLE_OTTER_MUSIC, BubbleOtterGame } from './bub
 import { LightsOffGame } from './lights-off';
 import type { GameLoadingInfo } from './loading';
 import { MemoryMatchGame } from './memory-match';
+import { NumberSlideGame } from './number-slide';
 import { ROAD_RACER_LOADING, ROAD_RACER_MUSIC, RoadRacerGame } from './road-racer';
 import { RUNNER_LOADING, RUNNER_MUSIC, RunnerGame } from './runner';
 import { SKY_SHOOTER_LOADING, SKY_SHOOTER_MUSIC, SkyShooterGame } from './sky-shooter';
@@ -19,11 +20,12 @@ type GameModule = {
 };
 
 // 게임 id → 게임 모듈. 아직 만들지 않은 게임은 여기에 없다.
-// 틱택토, 짝 맞추기, 불 끄기는 배경음 없음 (2026-12-14 결정).
+// 틱택토, 짝 맞추기, 불 끄기, 숫자 밀기는 배경음 없음 (2026-12-14 결정).
 const GAME_MODULES: Record<string, GameModule> = {
   'tic-tac-toe': { render: () => <TicTacToeGame />, music: null },
   'memory-match': { render: () => <MemoryMatchGame />, music: null },
   'lights-off': { render: () => <LightsOffGame />, music: null },
+  'number-slide': { render: () => <NumberSlideGame />, music: null },
   runner: { render: () => <RunnerGame />, music: RUNNER_MUSIC, loading: RUNNER_LOADING },
   'sky-shooter': { render: () => <SkyShooterGame />, music: SKY_SHOOTER_MUSIC, loading: SKY_SHOOTER_LOADING },
   'bubble-otter': { render: () => <BubbleOtterGame />, music: BUBBLE_OTTER_MUSIC, loading: BUBBLE_OTTER_LOADING },
