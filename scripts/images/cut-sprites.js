@@ -16,7 +16,7 @@ const path = require('path');
 const Jimp = require('jimp-compact');
 
 const ROOT = path.join(__dirname, '..', '..');
-const GAMES = ['sky-shooter', 'bubble-otter', 'runner'];
+const GAMES = ['sky-shooter', 'bubble-otter', 'runner', 'road-racer'];
 // 배경 판정 (색 거리):
 // - HARD 안쪽이면 배경
 // - 배경이 가장자리로 갈수록 조금씩 밝아지는 그림이 있어서, 이웃 배경 칸과 STEP 안쪽으로 비슷하고
@@ -31,6 +31,8 @@ const MAX_SIDES = {
   'sky-shooter': { normal: 256, boss: 384 },
   'bubble-otter': { normal: 160, boss: 320 },
   runner: { normal: 160, boss: 320 },
+  // 로드 레이서: 차·장애물이 작게 그려진다 (운전사 얼굴은 약 18)
+  'road-racer': { normal: 128, boss: 128 },
 };
 const PADDING = 2;
 // 배경 그림 가로 크기, 블록(무늬) 세로 크기 (가로는 비율대로: 러너 물 무늬는 2:1)

@@ -93,7 +93,8 @@ export type RaceEvent =
   | { type: 'rank'; rank: number; previous: number }
   | { type: 'finish'; time: number; rank: number };
 
-const RIVAL_DRIVERS: readonly Driver[] = ['rabbit', 'bear', 'cat', 'panda', 'frog'];
+// 운전사 순서: 내가 고른 동물을 빼고 남은 순서대로 상대가 된다 (2026-12-21 운전사 고르기)
+export const ALL_DRIVERS: readonly Driver[] = ['fox', 'rabbit', 'bear', 'cat', 'panda', 'frog'];
 // 출발 칸 (앞줄부터 왼쪽·오른쪽). 내 차는 맨 뒤 오른쪽에서 출발해 추월해 나간다
 const PLAYER_SLOT = 5;
 // AI가 몇 번째 칸에 서는지 (실력 순서 0~4 → 칸): 잘하는 차가 앞쪽에 몰리지 않게 섞는다
@@ -125,13 +126,14 @@ function slotPosition(road: Road, slot: number): { x: number; d: number } {
   return { x: roadCenterAt(road, 0) + (slot % 2 === 0 ? -1 : 1) * GRID_COLUMN_OFFSET, d };
 }
 
-export function createRaceWorld(config: RacerConfig, viewHeight: number): RaceWorld {
+export function createRaceWorld(config: RacerConfig, viewHeight: number, driver: Driver = 'fox'): RaceWorld {
+  const rivalDrivers = ALL_DRIVERS.filter((item) => item !== driver);
   const road = buildRoad(config.sections);
   const objects = placeTrackObjects(road, config.traffic);
   const start = slotPosition(road, PLAYER_SLOT);
   const rivals: Rival[] = config.rivals.slice(0, RIVAL_COUNT).map((skill, index) => {
     const slot = slotPosition(road, RIVAL_SLOTS[index]);
-    return { ...makeCar(RIVAL_DRIVERS[index], slot.x, slot.d), skill, targetX: slot.x, think: 0, blind: 0, boostWait: 2 };
+    return { ...makeCar(rivalDrivers[index], slot.x, slot.d), skill, targetX: slot.x, think: 0, blind: 0, boostWait: 2 };
   });
   return {
     phase: 'countdown',
@@ -142,7 +144,7 @@ export function createRaceWorld(config: RacerConfig, viewHeight: number): RaceWo
     theme: config.theme,
     viewHeight,
     road,
-    car: makeCar('fox', start.x, start.d),
+    car: makeCar(driver, start.x, start.d),
     rivals,
     rank: rivals.length + 1,
     finishRank: 0,

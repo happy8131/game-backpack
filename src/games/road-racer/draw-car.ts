@@ -1,5 +1,7 @@
 import { fillBox, fillCircle, fillPolygon, type DrawContext } from '../action/drawing';
+import { drawSprite } from '../action/sprites';
 import { CAR_HEIGHT, CAR_WIDTH, LEAN_SPEED } from './physics';
+import type { RacerSprites } from './sprites';
 import type { Car, Driver } from './world';
 
 // 차 그리기 (worklet): 위에서 본 차에 운전사 동물 얼굴. 내 차는 빨간 차에 여우, AI는 운전사마다 색이 다르다.
@@ -93,7 +95,10 @@ function drawBoostFlame(ctx: DrawContext, x: number, bottom: number, time: numbe
   }
 }
 
-export function drawCar(ctx: DrawContext, car: Car, screenY: number, time: number): void {
+// 운전사 얼굴 그림 크기 (차 폭 26보다 조금 작게, 2026-12-21)
+const DRIVER_FACE = 22;
+
+export function drawCar(ctx: DrawContext, car: Car, screenY: number, time: number, sprites: RacerSprites): void {
   'worklet';
   const look = LOOKS[car.driver];
   // 부딪힌 뒤에는 깜빡이며 크게 흔들리고, 길 밖에서는 덜덜 떨린다
@@ -116,7 +121,9 @@ export function drawCar(ctx: DrawContext, car: Car, screenY: number, time: numbe
   fillBox(ctx, { x: left, y: top, width: CAR_WIDTH, height: CAR_HEIGHT }, look.body, 8);
   fillBox(ctx, { x: left + 3, y: top + 1, width: CAR_WIDTH - 6, height: 4 }, look.dark, 2);
   fillBox(ctx, { x: left + 4, y: top + 9, width: CAR_WIDTH - 8, height: 7 }, GLASS, 3);
-  drawDriver(ctx, car.driver, look, x, top + 22);
+  const face = sprites[`driver-${car.driver}`];
+  if (face !== null) drawSprite(ctx, face, x, top + 23, DRIVER_FACE, DRIVER_FACE * (face.height() / face.width()));
+  else drawDriver(ctx, car.driver, look, x, top + 22);
   // 뒤 날개
   fillBox(ctx, { x: left + 1, y: top + CAR_HEIGHT - 6, width: CAR_WIDTH - 2, height: 4 }, look.dark, 2);
 }

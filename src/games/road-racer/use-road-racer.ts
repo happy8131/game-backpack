@@ -9,11 +9,12 @@ import { getStageResults, recordStageResult, useStageResults } from '../stage-pr
 import { useStageSession } from '../stage-session';
 import { getSessionStartStage } from '../stage-start';
 import { getNextStage, getStageNumber, isStageUnlocked, passedStages, type StarCount } from '../stages';
+import { loadDriver, saveDriver } from './driver-choice';
 import { playRoadRacerFeedback } from './feedback';
 import { RACER_WORLD_SIZE, RIVAL_COUNT, viewHeightFor } from './physics';
 import { DEV_UNLOCK_ALL_STAGES, QUALIFY_STARS, ROAD_RACER_GAME_ID, ROAD_RACER_STAGES, findRoadRacerStage } from './stages';
 import { stepRoadRacer } from './step';
-import { createRaceWorld, type RaceEvent, type RacePhase, type SpeedState } from './world';
+import { createRaceWorld, type Driver, type RaceEvent, type RacePhase, type SpeedState } from './world';
 
 // 화면(React)에 보여 줄 상태. 매 프레임 바뀌는 값(위치 등)은 캔버스가 직접 그리고, 여기에는 사건으로 바뀌는 것만 둔다
 type RoundState = {
@@ -48,7 +49,9 @@ export function useRoadRacer(goText: string) {
   const stage = findRoadRacerStage(round.stageId);
   // 세계 세로 길이: 도로 화면 칸의 크기를 재서 빈 곳을 꽉 채운다
   const [viewHeight, setViewHeight] = useState(RACER_WORLD_SIZE.height);
-  const world = useSharedValue(createRaceWorld(stage.config, viewHeight));
+  // 내 차 운전사 (겉모습만, 기기에 저장)
+  const [driver, setDriver] = useState<Driver>(loadDriver);
+  const world = useSharedValue(createRaceWorld(stage.config, viewHeight, driver));
   const input = useSharedValue(createTouchInput());
   const { paused, pause, resume } = usePause();
   const effectivePaused = paused && round.phase !== 'finished';
@@ -93,8 +96,8 @@ export function useRoadRacer(goText: string) {
   useGameLoop({ world, input, step: stepRoadRacer, running: !effectivePaused, onEvents: handleEvents });
 
   // 코스를 처음부터 새로 시작한다
-  const startStage = (stageId: string) => {
-    world.set(createRaceWorld(findRoadRacerStage(stageId).config, viewHeight));
+  const startStage = (stageId: string, nextDriver: Driver = driver) => {
+    world.set(createRaceWorld(findRoadRacerStage(stageId).config, viewHeight, nextDriver));
     input.set(createTouchInput());
     setRound((current) => createRoundState(stageId, current.number + 1));
     resume();
@@ -120,6 +123,14 @@ export function useRoadRacer(goText: string) {
     }
     if (!DEV_UNLOCK_ALL_STAGES && !isStageUnlocked(ROAD_RACER_STAGES, passedStages(bestResults, QUALIFY_STARS), stageId)) return;
     startStage(stageId);
+  };
+
+  // 운전사를 바꾸면 저장하고 이 코스를 처음부터 다시 (출발 전·결승 뒤·일시정지 때만 고를 수 있다)
+  const selectDriver = (next: Driver) => {
+    if (next === driver) return;
+    setDriver(next);
+    saveDriver(next);
+    startStage(stage.id, next);
   };
 
   const nextStage = getNextStage(ROAD_RACER_STAGES, stage.id);
@@ -148,6 +159,8 @@ export function useRoadRacer(goText: string) {
     resume,
     restart: () => startStage(stage.id),
     selectStage,
+    driver,
+    selectDriver,
     // 방금 결승한 코스의 다음 코스. 3위 안에 들어 (이번이나 전에) 열려 있을 때만 (마지막이면 null)
     goToNextStage:
       round.phase === 'finished' &&

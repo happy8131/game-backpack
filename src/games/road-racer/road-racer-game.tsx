@@ -1,22 +1,28 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
+import { View } from 'react-native';
 
 import { useSoundSet } from '@/feedback';
 import { useI18n } from '@/i18n';
 
+import type { DrawContext } from '../action/drawing';
 import { GameCanvas } from '../action/game-canvas';
 import { ActionHud } from '../action/ui/action-hud';
 import { ActionScreen } from '../action/ui/action-screen';
 import { PauseOverlay } from '../action/ui/pause-overlay';
+import { useSkiaImages } from '../action/use-skia-images';
 import { ClearPanel } from '../ui/clear-panel';
 import { StagePicker } from '../ui/stage-picker';
 import { BoostButton } from './boost-button';
+import { DriverPicker } from './driver-picker';
 import { Speedometer } from './speedometer';
 import { CountdownBanner } from './countdown-banner';
 import { drawRoadRacerWorld } from './draw';
+import { RACER_SPRITE_SOURCES } from './sprites';
 import { RACER_WORLD_SIZE } from './physics';
 import { roadRacerSounds } from './sounds';
 import { DEV_UNLOCK_ALL_STAGES, QUALIFY_RANK, QUALIFY_STARS, ROAD_RACER_MAX_STARS, ROAD_RACER_STAGES } from './stages';
 import { useRoadRacer } from './use-road-racer';
+import type { RaceWorld } from './world';
 
 // 결승선을 넘고 차가 서는 모습을 본 뒤 결과 창을 띄운다
 const FINISH_PANEL_DELAY_MS = 1200;
@@ -28,6 +34,15 @@ export function RoadRacerGame() {
   const game = useRoadRacer(t('roadRacer.go'));
   const playing = game.phase !== 'finished';
   const worldSize = useMemo(() => ({ width: RACER_WORLD_SIZE.width, height: game.viewHeight }), [game.viewHeight]);
+  // 그림은 로딩 화면에서 미리 불러 둔다. 혹시 아직이면 그림이 없는 것은 도형으로 그린다
+  const { images: sprites } = useSkiaImages(RACER_SPRITE_SOURCES);
+  const draw = useCallback(
+    (ctx: DrawContext, world: RaceWorld) => {
+      'worklet';
+      drawRoadRacerWorld(ctx, world, sprites);
+    },
+    [sprites]
+  );
 
   return (
     <ActionScreen
@@ -40,17 +55,20 @@ export function RoadRacerGame() {
       onPause={game.phase === 'racing' && !game.paused ? game.pause : null}
       stagePicker={
         game.phase !== 'racing' || game.paused ? (
-          <StagePicker
-            stages={ROAD_RACER_STAGES}
-            stageId={game.stage.id}
-            bestResults={game.bestResults}
-            onSelect={game.selectStage}
-            maxStars={ROAD_RACER_MAX_STARS}
-            unlockAll={DEV_UNLOCK_ALL_STAGES}
-            minStarsToUnlock={QUALIFY_STARS}
-            getLabel={(_, number) => `${number}`}
-            getAccessibilityLabel={(_, number, stars) => t('roadRacer.courseOption', { number, stars })}
-          />
+          <View>
+            <StagePicker
+              stages={ROAD_RACER_STAGES}
+              stageId={game.stage.id}
+              bestResults={game.bestResults}
+              onSelect={game.selectStage}
+              maxStars={ROAD_RACER_MAX_STARS}
+              unlockAll={DEV_UNLOCK_ALL_STAGES}
+              minStarsToUnlock={QUALIFY_STARS}
+              getLabel={(_, number) => `${number}`}
+              getAccessibilityLabel={(_, number, stars) => t('roadRacer.courseOption', { number, stars })}
+            />
+            <DriverPicker driver={game.driver} onSelect={game.selectDriver} />
+          </View>
         ) : null
       }
       onCanvasLayout={game.onCanvasLayout}
@@ -60,7 +78,7 @@ export function RoadRacerGame() {
         worldSize={worldSize}
         world={game.world}
         input={game.input}
-        draw={drawRoadRacerWorld}
+        draw={draw}
         touchEnabled={!game.paused && game.phase !== 'finished'}
       />
       {playing && <BoostButton key={game.roundNumber} input={game.input} cans={game.boostCans} />}
