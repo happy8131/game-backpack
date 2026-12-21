@@ -16,8 +16,7 @@ export const th: Messages = {
   'genre.puzzle': 'ปริศนา',
 
   'tier.free': 'ฟรี',
-  'tier.basic': 'เบสิก',
-  'tier.premium': 'พรีเมียม',
+  'tier.basic': 'สมาชิก',
 
   'gameCard.lockedLabel': '{title} ถูกล็อก เล่นได้ด้วยแพ็กเกจ {tier} ขึ้นไป',
   'dev.tierSwitcher': '🛠 แพ็กเกจสำหรับพัฒนา',
@@ -103,7 +102,7 @@ export const th: Messages = {
   'gameCard.trial': 'ทดลอง',
   'gameCard.trialLabel': '{title}, เล่นฟรีถึงด่าน {count}',
   'subscribe.title': 'สนุกกับทุกด่าน',
-  'subscribe.body': 'ผู้เล่นฟรีเล่นได้ถึงด่าน {count} สมัคร {tier} เพื่อเปิดทุกด่าน',
+  'subscribe.body': 'ผู้เล่นฟรีเล่นได้ถึงด่าน {count} สมัครสมาชิกเพื่อเปิดทุกด่านและไม่มีโฆษณา',
   'subscribe.close': 'ปิด',
 
   'lightsOff.stageOption': 'ด่าน {number}, {size} x {size}, ดีที่สุด {stars} จาก 3 ดาว',

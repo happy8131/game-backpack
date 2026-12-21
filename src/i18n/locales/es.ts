@@ -16,8 +16,7 @@ export const es: Messages = {
   'genre.puzzle': 'Puzle',
 
   'tier.free': 'Gratis',
-  'tier.basic': 'Básico',
-  'tier.premium': 'Premium',
+  'tier.basic': 'Socio',
 
   'gameCard.lockedLabel': '{title}, bloqueado, disponible con {tier} o superior',
   'dev.tierSwitcher': '🛠 Nivel dev',
@@ -103,7 +102,7 @@ export const es: Messages = {
   'gameCard.trial': 'Prueba',
   'gameCard.trialLabel': '{title}, gratis hasta el nivel {count}',
   'subscribe.title': 'Disfruta de todos los niveles',
-  'subscribe.body': 'Gratis puedes jugar hasta el nivel {count}. Todos los niveles se abren con {tier}.',
+  'subscribe.body': 'Gratis puedes jugar hasta el nivel {count}. Suscríbete para abrir todos los niveles y quitar los anuncios.',
   'subscribe.close': 'Cerrar',
 
   'lightsOff.stageOption': 'Nivel {number}, {size} por {size}, récord {stars} de 3 estrellas',

@@ -16,8 +16,7 @@ export const id: Messages = {
   'genre.puzzle': 'Teka-teki',
 
   'tier.free': 'Gratis',
-  'tier.basic': 'Basic',
-  'tier.premium': 'Premium',
+  'tier.basic': 'Pelanggan',
 
   'gameCard.lockedLabel': '{title}, terkunci, tersedia untuk {tier} atau lebih tinggi',
   'dev.tierSwitcher': '🛠 Tingkat dev',
@@ -103,7 +102,7 @@ export const id: Messages = {
   'gameCard.trial': 'Coba',
   'gameCard.trialLabel': '{title}, gratis sampai tahap {count}',
   'subscribe.title': 'Nikmati semua tahap',
-  'subscribe.body': 'Pemain gratis bisa bermain sampai tahap {count}. Semua tahap terbuka dengan {tier}.',
+  'subscribe.body': 'Pemain gratis bisa bermain sampai tahap {count}. Berlangganan untuk membuka semua tahap dan menghapus iklan.',
   'subscribe.close': 'Tutup',
 
   'lightsOff.stageOption': 'Tahap {number}, {size} x {size}, terbaik {stars} dari 3 bintang',

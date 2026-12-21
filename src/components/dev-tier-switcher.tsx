@@ -8,7 +8,7 @@ import { TIER_LABEL_KEYS, type Tier } from '@/games/types';
 import { useI18n } from '@/i18n';
 import { useTheme } from '@/hooks/use-theme';
 
-const TIERS: Tier[] = ['free', 'basic', 'premium'];
+const TIERS: Tier[] = ['free', 'basic'];
 
 type DevTierSwitcherProps = {
   currentTier: Tier;

@@ -4,7 +4,6 @@ import type { GameInfo, Tier } from './types';
 const TIER_RANK: Record<Tier, number> = {
   free: 0,
   basic: 1,
-  premium: 2,
 };
 
 // 사용자 등급으로 이 게임 전체를 할 수 있는지 판단한다.

@@ -16,8 +16,7 @@ export const ja: Messages = {
   'genre.puzzle': 'パズル',
 
   'tier.free': '無料',
-  'tier.basic': 'ベーシック',
-  'tier.premium': 'プレミアム',
+  'tier.basic': 'サブスク',
 
   'gameCard.lockedLabel': '{title}、ロック中、{tier}以上で利用可能',
   'dev.tierSwitcher': '🛠 開発用プラン',
@@ -103,7 +102,7 @@ export const ja: Messages = {
   'gameCard.trial': 'おためし',
   'gameCard.trialLabel': '{title}、ステージ{count}まで無料',
   'subscribe.title': 'すべてのステージを楽しもう',
-  'subscribe.body': '無料ではステージ{count}まで遊べます。{tier}ですべてのステージが開きます。',
+  'subscribe.body': '無料ではステージ{count}まで遊べます。サブスクですべてのステージが開き、広告もなくなります。',
   'subscribe.close': '閉じる',
 
   'lightsOff.stageOption': 'ステージ {number}、{size}×{size}、最高 星{stars}つ',

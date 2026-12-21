@@ -16,8 +16,7 @@ export const it: Messages = {
   'genre.puzzle': 'Rompicapo',
 
   'tier.free': 'Gratis',
-  'tier.basic': 'Base',
-  'tier.premium': 'Premium',
+  'tier.basic': 'Abbonato',
 
   'gameCard.lockedLabel': '{title}, bloccato, disponibile con {tier} o superiore',
   'dev.tierSwitcher': '🛠 Livello dev',
@@ -103,7 +102,7 @@ export const it: Messages = {
   'gameCard.trial': 'Prova',
   'gameCard.trialLabel': '{title}, gratis fino al livello {count}',
   'subscribe.title': 'Goditi tutti i livelli',
-  'subscribe.body': 'Gratis puoi giocare fino al livello {count}. Tutti i livelli si aprono con {tier}.',
+  'subscribe.body': 'Gratis puoi giocare fino al livello {count}. Abbonati per aprire tutti i livelli e togliere la pubblicità.',
   'subscribe.close': 'Chiudi',
 
   'lightsOff.stageOption': 'Livello {number}, {size} per {size}, record {stars} stelle su 3',

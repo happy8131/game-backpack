@@ -16,8 +16,7 @@ export const fr: Messages = {
   'genre.puzzle': 'Réflexion',
 
   'tier.free': 'Gratuit',
-  'tier.basic': 'Basique',
-  'tier.premium': 'Premium',
+  'tier.basic': 'Abonné',
 
   'gameCard.lockedLabel': '{title}, verrouillé, disponible avec {tier} ou plus',
   'dev.tierSwitcher': '🛠 Niveau dev',
@@ -103,7 +102,7 @@ export const fr: Messages = {
   'gameCard.trial': 'Essai',
   'gameCard.trialLabel': "{title}, gratuit jusqu'au niveau {count}",
   'subscribe.title': 'Profitez de tous les niveaux',
-  'subscribe.body': "En gratuit, vous pouvez jouer jusqu'au niveau {count}. Tous les niveaux s'ouvrent avec {tier}.",
+  'subscribe.body': "En gratuit, vous pouvez jouer jusqu'au niveau {count}. Abonnez-vous pour ouvrir tous les niveaux et retirer les publicités.",
   'subscribe.close': 'Fermer',
 
   'lightsOff.stageOption': 'Niveau {number}, {size} sur {size}, meilleur score {stars} étoiles sur 3',

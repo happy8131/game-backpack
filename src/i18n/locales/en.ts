@@ -15,8 +15,7 @@ export const en = {
   'genre.puzzle': 'Puzzle',
 
   'tier.free': 'Free',
-  'tier.basic': 'Basic',
-  'tier.premium': 'Premium',
+  'tier.basic': 'Member',
 
   'gameCard.lockedLabel': '{title}, locked, available with {tier} or higher',
   'dev.tierSwitcher': '🛠 Dev tier',
@@ -102,7 +101,7 @@ export const en = {
   'gameCard.trial': 'Try',
   'gameCard.trialLabel': '{title}, free up to stage {count}',
   'subscribe.title': 'Enjoy every stage',
-  'subscribe.body': 'Free players can play up to stage {count}. Every stage opens with {tier}.',
+  'subscribe.body': 'Free players can play up to stage {count}. Subscribe to open every stage and remove ads.',
   'subscribe.close': 'Close',
 
   'lightsOff.stageOption': 'Stage {number}, {size} by {size}, best {stars} of 3 stars',

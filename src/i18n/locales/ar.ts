@@ -16,8 +16,7 @@ export const ar: Messages = {
   'genre.puzzle': 'ألغاز',
 
   'tier.free': 'مجاني',
-  'tier.basic': 'أساسي',
-  'tier.premium': 'مميز',
+  'tier.basic': 'مشترك',
 
   'gameCard.lockedLabel': '{title}، مقفلة، متاحة مع {tier} أو أعلى',
   'dev.tierSwitcher': '🛠 مستوى التطوير',
@@ -103,7 +102,7 @@ export const ar: Messages = {
   'gameCard.trial': 'تجربة',
   'gameCard.trialLabel': '{title}، مجانًا حتى المرحلة {count}',
   'subscribe.title': 'استمتع بكل المراحل',
-  'subscribe.body': 'يمكن للمستخدم المجاني اللعب حتى المرحلة {count}. تُفتح كل المراحل مع {tier}.',
+  'subscribe.body': 'يمكن للمستخدم المجاني اللعب حتى المرحلة {count}. اشترك لفتح كل المراحل وإزالة الإعلانات.',
   'subscribe.close': 'إغلاق',
 
   'lightsOff.stageOption': 'المرحلة {number}، {size} × {size}، الأفضل {stars} من 3 نجوم',

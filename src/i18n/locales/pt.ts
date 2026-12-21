@@ -16,8 +16,7 @@ export const pt: Messages = {
   'genre.puzzle': 'Quebra-cabeça',
 
   'tier.free': 'Grátis',
-  'tier.basic': 'Básico',
-  'tier.premium': 'Premium',
+  'tier.basic': 'Assinante',
 
   'gameCard.lockedLabel': '{title}, bloqueado, disponível com {tier} ou superior',
   'dev.tierSwitcher': '🛠 Nível dev',
@@ -103,7 +102,7 @@ export const pt: Messages = {
   'gameCard.trial': 'Teste',
   'gameCard.trialLabel': '{title}, grátis até a fase {count}',
   'subscribe.title': 'Aproveite todas as fases',
-  'subscribe.body': 'Grátis, você pode jogar até a fase {count}. Todas as fases abrem com {tier}.',
+  'subscribe.body': 'Grátis, você pode jogar até a fase {count}. Assine para abrir todas as fases e remover os anúncios.',
   'subscribe.close': 'Fechar',
 
   'lightsOff.stageOption': 'Fase {number}, {size} por {size}, recorde {stars} de 3 estrelas',

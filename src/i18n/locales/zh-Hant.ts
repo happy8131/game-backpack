@@ -16,8 +16,7 @@ export const zhHant: Messages = {
   'genre.puzzle': '益智',
 
   'tier.free': '免費',
-  'tier.basic': '基本版',
-  'tier.premium': '進階版',
+  'tier.basic': '訂閱',
 
   'gameCard.lockedLabel': '{title}，已鎖定，{tier}以上可使用',
   'dev.tierSwitcher': '🛠 開發用方案',
@@ -103,7 +102,7 @@ export const zhHant: Messages = {
   'gameCard.trial': '試玩',
   'gameCard.trialLabel': '{title}，免費玩到第 {count} 關',
   'subscribe.title': '暢玩所有關卡',
-  'subscribe.body': '免費可玩到第 {count} 關。訂閱{tier}即可開啟所有關卡。',
+  'subscribe.body': '免費可玩到第 {count} 關。訂閱即可開啟所有關卡並移除廣告。',
   'subscribe.close': '關閉',
 
   'lightsOff.stageOption': '第 {number} 關，{size}×{size}，最佳 {stars} 顆星',

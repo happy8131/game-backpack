@@ -7,6 +7,7 @@ import { Spacing } from '@/constants/theme';
 import { commonSounds } from '@/feedback';
 import { useI18n } from '@/i18n';
 
+import { useStageSession } from '../stage-session';
 import { DEFAULT_MAX_STARS, type StarCount } from '../stages';
 import { ResultButton, ResultButtons, ResultOverlay } from './result-overlay';
 
@@ -38,6 +39,8 @@ export function ClearPanel({
   maxStars = DEFAULT_MAX_STARS,
 }: ClearPanelProps) {
   const { t } = useI18n();
+  // 다음 스테이지로 갈 때 광고 차례인지 공통 화면이 본다
+  const session = useStageSession();
   const firstStarDelayMs = delayMs + FIRST_STAR_EXTRA_DELAY_MS;
   const slots = Array.from({ length: maxStars }, (_, index) => index + 1);
   const size = maxStars > DEFAULT_MAX_STARS ? STAR_SIZE.small : STAR_SIZE.normal;
@@ -82,7 +85,7 @@ export function ClearPanel({
       </ThemedText>
       <ResultButtons>
         <ResultButton label={t('stages.restart')} onPress={onRestart} secondary={onNextStage !== null} />
-        {onNextStage && <ResultButton label={t('stages.nextStage')} onPress={onNextStage} />}
+        {onNextStage && <ResultButton label={t('stages.nextStage')} onPress={() => session.beforeNextStage(onNextStage)} />}
       </ResultButtons>
     </ResultOverlay>
   );

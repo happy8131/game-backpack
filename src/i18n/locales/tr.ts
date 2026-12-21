@@ -16,8 +16,7 @@ export const tr: Messages = {
   'genre.puzzle': 'Bulmaca',
 
   'tier.free': 'Ücretsiz',
-  'tier.basic': 'Temel',
-  'tier.premium': 'Premium',
+  'tier.basic': 'Abone',
 
   'gameCard.lockedLabel': '{title}, kilitli, {tier} veya üstüyle kullanılabilir',
   'dev.tierSwitcher': '🛠 Geliştirici seviyesi',
@@ -103,7 +102,7 @@ export const tr: Messages = {
   'gameCard.trial': 'Dene',
   'gameCard.trialLabel': '{title}, {count}. bölüme kadar ücretsiz',
   'subscribe.title': 'Tüm bölümlerin tadını çıkar',
-  'subscribe.body': 'Ücretsiz oyuncular {count}. bölüme kadar oynayabilir. Tüm bölümler {tier} ile açılır.',
+  'subscribe.body': 'Ücretsiz oyuncular {count}. bölüme kadar oynayabilir. Abone olarak tüm bölümleri açın ve reklamları kaldırın.',
   'subscribe.close': 'Kapat',
 
   'lightsOff.stageOption': 'Bölüm {number}, {size} x {size}, en iyi 3 yıldızdan {stars}',

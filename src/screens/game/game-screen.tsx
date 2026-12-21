@@ -1,14 +1,17 @@
 import { StatusBar } from 'expo-status-bar';
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { showInterstitialAd } from '@/api/ads';
+import { AdPlaceholder } from '@/components/ad-placeholder';
 import { SubscribeGuideModal } from '@/components/subscribe-guide-modal';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useBackgroundMusic } from '@/feedback';
 import { canEnterGame, canPlayStage } from '@/games/access';
+import { isAdDue } from '@/games/ad-schedule';
 import { findGame } from '@/games/catalog';
 import { getGameLoading, getGameMusic, renderGame } from '@/games/registry';
 import { StageSessionProvider, type StageSession } from '@/games/stage-session';
@@ -25,13 +28,20 @@ type GameScreenProps = {
 };
 
 // 게임 하나를 띄우는 공통 화면. 구독 등급으로 다시 확인해서 잠긴 게임은 열지 않는다.
-// 무료 사용자는 베이직 게임을 맛보기 스테이지(러너 5, 비행기 슈팅 4)까지만 할 수 있다: 게임 안 스테이지 탭과
+// 무료 사용자는 액션 게임을 맛보기 스테이지(러너 5, 비행기 슈팅 4, 버블 해달 5, 로드 레이서 3)까지만 할 수 있다: 게임 안 스테이지 탭과
 // "다음 스테이지"가 StageSession으로 등급을 확인하고, 막히면 구독 안내 창을 띄운다
 export function GameScreen({ gameId }: GameScreenProps) {
   const game = findGame(gameId);
   const userTier = useUserTier();
   const { t } = useI18n();
   const [guideVisible, setGuideVisible] = useState(false);
+  // 광고가 끝나면 넘어갈 다음 스테이지 (개발 빌드에서 광고 자리를 보여 주는 동안)
+  const [afterAd, setAfterAd] = useState<(() => void) | null>(null);
+  const finishAd = useCallback(() => {
+    const go = afterAd;
+    setAfterAd(null);
+    if (go) showInterstitialAd().finally(go);
+  }, [afterAd]);
 
   // 등급을 확인했고 들어갈 수 있을 때만 게임을 띄운다
   const canEnter = game !== undefined && userTier !== null && canEnterGame(userTier, game);
@@ -54,10 +64,10 @@ export function GameScreen({ gameId }: GameScreenProps) {
       )}
       {/* 로딩 화면에서도 나가기·소리 버튼 */}
       {showLoading && <GameTopBar />}
+      <AdPlaceholder visible={afterAd !== null} onDone={finishAd} />
       {game && (
         <SubscribeGuideModal
           visible={guideVisible}
-          tier={game.minTier}
           trialStages={game.trialStages ?? 0}
           onClose={() => setGuideVisible(false)} />
       )}
@@ -75,6 +85,15 @@ export function GameScreen({ gameId }: GameScreenProps) {
       canPlayStage: (stageIndex) => canPlayStage(tier, game, stageIndex),
       showSubscribeGuide: () => setGuideVisible(true),
       lockedTierLabel: t(TIER_LABEL_KEYS[game.minTier]),
+      // 무료 사용자만 3번에 한 번 광고 (구독하면 없음)
+      beforeNextStage: (go) => {
+        if (tier !== 'free' || !isAdDue()) {
+          go();
+          return;
+        }
+        if (__DEV__) setAfterAd(() => go);
+        else showInterstitialAd().finally(go);
+      },
     };
     // 로딩 화면을 누를 때까지 게임을 띄우지 않는다
     if (showLoading) return null;

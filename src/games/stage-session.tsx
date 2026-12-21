@@ -7,8 +7,10 @@ export type StageSession = {
   canPlayStage: (stageIndex: number) => boolean;
   // 등급이 모자란 스테이지를 고르면 구독 안내를 띄운다
   showSubscribeGuide: () => void;
-  // 등급 잠금 탭에 보일 등급 이름 (예: 베이직)
+  // 등급 잠금 탭에 보일 등급 이름 (예: 구독)
   lockedTierLabel: string;
+  // 결과 창의 "다음 스테이지": 무료 사용자는 3번에 한 번 광고를 본 뒤 go를 부른다 (2026-12-21)
+  beforeNextStage: (go: () => void) => void;
 };
 
 // 공통 화면 없이 게임만 띄울 때 (모든 스테이지 허용)
@@ -16,6 +18,7 @@ const DEFAULT_SESSION: StageSession = {
   canPlayStage: () => true,
   showSubscribeGuide: () => {},
   lockedTierLabel: '',
+  beforeNextStage: (go) => go(),
 };
 
 const StageSessionContext = createContext<StageSession>(DEFAULT_SESSION);

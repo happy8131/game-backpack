@@ -16,8 +16,7 @@ export const ko: Messages = {
   'genre.puzzle': '퍼즐',
 
   'tier.free': '무료',
-  'tier.basic': '베이직',
-  'tier.premium': '프리미엄',
+  'tier.basic': '구독',
 
   'gameCard.lockedLabel': '{title}, 잠김, {tier} 이상 이용 가능',
   'dev.tierSwitcher': '🛠 개발용 등급',
@@ -103,7 +102,7 @@ export const ko: Messages = {
   'gameCard.trial': '맛보기',
   'gameCard.trialLabel': '{title}, {count}스테이지까지 무료',
   'subscribe.title': '모든 스테이지를 즐겨 보세요',
-  'subscribe.body': '무료로는 {count}스테이지까지 할 수 있어요. {tier} 구독에서 모든 스테이지가 열려요.',
+  'subscribe.body': '무료로는 {count}스테이지까지 할 수 있어요. 구독하면 모든 스테이지가 열리고 광고도 사라져요.',
   'subscribe.close': '닫기',
 
   'lightsOff.stageOption': '스테이지 {number}, {size}×{size}, 최고 별 {stars}개',

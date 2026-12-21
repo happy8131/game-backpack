@@ -1,13 +1,12 @@
 import type { MessageKey } from '@/i18n';
 
-// 구독 등급: 무료 / 베이직 / 프리미엄
-export type Tier = 'free' | 'basic' | 'premium';
+// 구독 등급: 무료 / 구독 (2026-12-21: 프리미엄 없음, 구독 하나 월 2,900원. 코드 이름은 basic 그대로)
+export type Tier = 'free' | 'basic';
 
 // 등급 이름의 번역 키
 export const TIER_LABEL_KEYS: Record<Tier, MessageKey> = {
   free: 'tier.free',
   basic: 'tier.basic',
-  premium: 'tier.premium',
 };
 
 // 런처에 보여줄 게임 기본 정보

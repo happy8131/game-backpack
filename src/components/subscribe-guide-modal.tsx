@@ -3,13 +3,10 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
-import { TIER_LABEL_KEYS, type Tier } from '@/games/types';
 import { useI18n } from '@/i18n';
 
 type SubscribeGuideModalProps = {
   visible: boolean;
-  // 열려면 필요한 등급 (예: 베이직)
-  tier: Tier;
   // 무료로 할 수 있는 스테이지 수
   trialStages: number;
   onClose: () => void;
@@ -17,9 +14,8 @@ type SubscribeGuideModalProps = {
 
 // 구독 안내 창: 무료 맛보기 밖의 스테이지를 고르거나 맛보기 마지막 스테이지를 깬 뒤 다음 스테이지를 누르면 뜬다.
 // 지금은 닫기만 있고, 29번(결제 화면)에서 결제 화면으로 가는 버튼을 붙인다
-export function SubscribeGuideModal({ visible, tier, trialStages, onClose }: SubscribeGuideModalProps) {
+export function SubscribeGuideModal({ visible, trialStages, onClose }: SubscribeGuideModalProps) {
   const { t } = useI18n();
-  const tierLabel = t(TIER_LABEL_KEYS[tier]);
   return (
     <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
       <View style={styles.backdrop}>
@@ -36,7 +32,7 @@ export function SubscribeGuideModal({ visible, tier, trialStages, onClose }: Sub
             {t('subscribe.title')}
           </ThemedText>
           <ThemedText type="default" themeColor="textSecondary" style={styles.center}>
-            {t('subscribe.body', { tier: tierLabel, count: trialStages })}
+            {t('subscribe.body', { count: trialStages })}
           </ThemedText>
           <Pressable
             onPress={onClose}
