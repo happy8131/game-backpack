@@ -18,6 +18,9 @@ export type TouchInput = {
   right: boolean;
   jumpPresses: number;
   shootPresses: number;
+  // 상하좌우 조이스틱 (테니스, action/ui/stick-joystick.tsx): -1~1, 오른쪽·아래가 +. 손을 떼면 0
+  stickX: number;
+  stickY: number;
 };
 
 export function createTouchInput(): TouchInput {
@@ -32,6 +35,8 @@ export function createTouchInput(): TouchInput {
     right: false,
     jumpPresses: 0,
     shootPresses: 0,
+    stickX: 0,
+    stickY: 0,
   };
 }
 

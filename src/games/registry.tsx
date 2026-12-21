@@ -9,6 +9,7 @@ import { NumberSlideGame } from './number-slide';
 import { ROAD_RACER_LOADING, ROAD_RACER_MUSIC, RoadRacerGame } from './road-racer';
 import { RUNNER_LOADING, RUNNER_MUSIC, RunnerGame } from './runner';
 import { SKY_SHOOTER_LOADING, SKY_SHOOTER_MUSIC, SkyShooterGame } from './sky-shooter';
+import { TENNIS_LOADING, TennisGame } from './tennis';
 import { TicTacToeGame } from './tic-tac-toe';
 
 // 게임 하나가 공통 화면에 알려 주는 것: 화면을 그리는 함수, 게임 중 배경음,
@@ -30,6 +31,8 @@ const GAME_MODULES: Record<string, GameModule> = {
   'sky-shooter': { render: () => <SkyShooterGame />, music: SKY_SHOOTER_MUSIC, loading: SKY_SHOOTER_LOADING },
   'bubble-otter': { render: () => <BubbleOtterGame />, music: BUBBLE_OTTER_MUSIC, loading: BUBBLE_OTTER_LOADING },
   'road-racer': { render: () => <RoadRacerGame />, music: ROAD_RACER_MUSIC, loading: ROAD_RACER_LOADING },
+  // 테니스 배경음은 19-2c
+  tennis: { render: () => <TennisGame />, music: null, loading: TENNIS_LOADING },
 };
 
 // 게임 화면을 그린다. 등록되지 않은 게임이면 null.

@@ -12,7 +12,7 @@ export const TIER_LABEL_KEYS: Record<Tier, MessageKey> = {
 // 런처에 보여줄 게임 기본 정보
 // 게임 장르 (홈 화면 카드에 표시)
 // 2026-12-21: 액션 하나로 묶던 것을 게임마다 나눔 (퍼즐이 아닌 장르는 큰 추천 카드 후보)
-export type GameGenre = 'puzzle' | 'platformer' | 'shooter' | 'arcadeShooter' | 'racing' | 'rpg';
+export type GameGenre = 'puzzle' | 'platformer' | 'shooter' | 'arcadeShooter' | 'racing' | 'sports' | 'rpg';
 
 // 장르마다 카드에 보여 줄 이름의 번역 키
 export const GENRE_LABEL_KEYS: Record<GameGenre, MessageKey> = {
@@ -21,6 +21,7 @@ export const GENRE_LABEL_KEYS: Record<GameGenre, MessageKey> = {
   shooter: 'genre.shooter',
   arcadeShooter: 'genre.arcadeShooter',
   racing: 'genre.racing',
+  sports: 'genre.sports',
   rpg: 'genre.rpg',
 };
 

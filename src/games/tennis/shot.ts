@@ -1,0 +1,29 @@
+import { COURT, GRAVITY, NET_HEIGHT } from './physics';
+import type { Ball, Side } from './world';
+
+// 공을 (targetX, targetY)에 떨어지게 친다: 땅에서 잰 거리를 speed로 가는 시간 T 동안 날아가게 위로 던지는 빠르기를 구한다.
+// 네트를 넉넉히 넘지 못하면 조금씩 느리게(높게) 바꾼다
+export function launchBall(ball: Ball, hitter: Side, targetX: number, targetY: number, speed: number, serve: boolean): void {
+  'worklet';
+  const dx = targetX - ball.x;
+  const dy = targetY - ball.y;
+  const distance = Math.max(40, Math.hypot(dx, dy));
+  let flight = distance / speed;
+  for (let tries = 0; tries < 8; tries++) {
+    const vz = (-ball.z + 0.5 * GRAVITY * flight * flight) / flight;
+    const vy = dy / flight;
+    const toNet = vy !== 0 ? (COURT.netY - ball.y) / vy : -1;
+    if (toNet <= 0 || toNet >= flight) break;
+    const atNet = ball.z + vz * toNet - 0.5 * GRAVITY * toNet * toNet;
+    if (atNet >= NET_HEIGHT + 10) break;
+    flight *= 1.12;
+  }
+  ball.vx = dx / flight;
+  ball.vy = dy / flight;
+  ball.vz = (-ball.z + 0.5 * GRAVITY * flight * flight) / flight;
+  ball.lastHitter = hitter;
+  ball.bounces = 0;
+  ball.serve = serve;
+  ball.dead = false;
+  ball.visible = true;
+}

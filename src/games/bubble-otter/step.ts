@@ -28,6 +28,8 @@ const NO_INPUT: TouchInput = {
   right: false,
   jumpPresses: 0,
   shootPresses: 0,
+  stickX: 0,
+  stickY: 0,
 };
 
 // 버블 해달 한 프레임 진행 (worklet):

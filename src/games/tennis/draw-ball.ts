@@ -1,0 +1,55 @@
+import { Skia } from '@shopify/react-native-skia';
+
+import { fillCircle, strokeCircle, type DrawContext } from '../action/drawing';
+import { BALL_RADIUS } from './physics';
+import { tossHeight } from './serve';
+import type { TennisWorld } from './world';
+
+const BALL_COLOR = '#e3f24a';
+const BALL_EDGE = '#9aa82a';
+// 공 높이를 화면에서 위로 띄워 보이는 비율 (위에서 내려다보는 느낌)
+export const HEIGHT_LIFT = 0.5;
+const MARK_TIME = 0.9;
+
+function fillShadow(ctx: DrawContext, x: number, y: number, width: number, height: number, alpha: number): void {
+  'worklet';
+  ctx.paint.setColor(Skia.Color('#000000'));
+  ctx.paint.setAlphaf(alpha);
+  ctx.canvas.drawOval(Skia.XYWHRect(x - width / 2, y - height / 2, width, height), ctx.paint);
+  ctx.paint.setAlphaf(1);
+}
+
+function drawBallAt(ctx: DrawContext, x: number, y: number, z: number): void {
+  'worklet';
+  const shrink = Math.max(0.3, 0.45 - z / 400);
+  fillShadow(ctx, x, y, 11, 6, shrink);
+  const radius = BALL_RADIUS + z / 45;
+  fillCircle(ctx, { x, y: y - z * HEIGHT_LIFT, radius: radius + 1 }, BALL_EDGE);
+  fillCircle(ctx, { x, y: y - z * HEIGHT_LIFT, radius }, BALL_COLOR);
+}
+
+// 공과 그림자. 서브 전에는 서버 손에, 올리는 중에는 머리 위로
+export function drawBall(ctx: DrawContext, world: TennisWorld): void {
+  'worklet';
+  if (world.phase === 'serve') {
+    const server = world.server === 'me' ? world.me : world.ai;
+    const forward = world.server === 'me' ? -1 : 1;
+    const z = world.toss >= 0 ? tossHeight(world.toss) : 16;
+    drawBallAt(ctx, server.x + (world.server === 'me' ? -8 : 8), server.y + forward * 4, z);
+    return;
+  }
+  const ball = world.ball;
+  if (!ball.visible) return;
+  drawBallAt(ctx, ball.x, ball.y, ball.z);
+}
+
+// 공이 처음 튄 자리 고리 (아웃이면 빨강): 잠깐 보였다 사라진다
+export function drawMark(ctx: DrawContext, world: TennisWorld): void {
+  'worklet';
+  const mark = world.mark;
+  if (!mark || mark.age > MARK_TIME) return;
+  const fade = 1 - mark.age / MARK_TIME;
+  strokeCircle(ctx, { x: mark.x, y: mark.y, radius: 6 + mark.age * 10 }, mark.out ? '#ff4d4f' : '#ffffff', 2.5, fade);
+}
+
+export { fillShadow };
