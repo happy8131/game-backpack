@@ -91,10 +91,10 @@ export const GAME_CATALOG: GameInfo[] = [
     thumbnail: require('@/assets/images/thumbnails/road-racer.jpg'),
     minTier: 'basic',
   },
-  // 테니스 (2026-12-21, 19-2): 대회 방식, 첫 대회만 무료 (대회 화면은 19-2b, 썸네일은 19-2c)
+  // 테니스 (2026-12-21, 19-2): 대회 하나, 8강까지 무료·4강부터 구독 (내 경기 차례 0~5 중 앞 4개, 2026-12-22 사용자 결정)
   {
     id: 'tennis',
-    trialStages: 1,
+    trialStages: 4,
     titleKey: 'games.tennis.title',
     descriptionKey: 'games.tennis.description',
     emoji: '🎾',

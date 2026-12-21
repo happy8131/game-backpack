@@ -38,7 +38,7 @@ export function setupServe(world: TennisWorld, events: TennisEvent[]): void {
   world.aiPlanned = false;
   world.phase = 'serve';
   world.phaseTime = 0;
-  const matchPoint = world.config.callMatchPoint ? matchPointFor(score, world.config.gamesToWin) : null;
+  const matchPoint = world.config.callMatchPoint ? matchPointFor(score, world.config.gamesPerSet, world.config.setsToWin) : null;
   events.push({ type: 'serveTurn', server, matchPoint });
 }
 

@@ -20,8 +20,10 @@ export type Opponent = {
 
 export type MatchConfig = {
   opponent: Opponent;
-  // 먼저 이 게임 수를 따면 승리 (예선·8강 1, 4강·결승 2)
-  gamesToWin: number;
+  // 세트 하나: 이 게임 수를 먼저 따면 그 세트를 딴다 (2026-12-22 사용자 결정: 2게임)
+  gamesPerSet: number;
+  // 이 세트 수를 먼저 따면 승리 (사용자 결정: 모든 경기 3세트 = 2세트 먼저)
+  setsToWin: number;
   // 매치 포인트 알림 (2026-12-21 사용자 결정: 8강부터, 연습 경기도)
   callMatchPoint: boolean;
 };
@@ -62,19 +64,25 @@ export type PointReason = 'out' | 'net' | 'missed';
 export type Score = {
   mePoints: number;
   aiPoints: number;
+  // 지금 세트의 게임 수 (세트가 끝나면 0으로)
   meGames: number;
   aiGames: number;
+  meSets: number;
+  aiSets: number;
   // 경기 전체에서 몇 번째 점인지 (서브 차례)
   pointNumber: number;
+  // 경기 전체에서 딴 점 수 (대회 조 순위 득실에 쓴다)
+  meTotal: number;
+  aiTotal: number;
 };
 
 export type TennisEvent =
   | { type: 'hit'; side: Side; serve: boolean }
   | { type: 'bounce'; out: boolean }
   | { type: 'net' }
-  | { type: 'point'; winner: Side; reason: PointReason; score: Score; gameWinner: Side | null }
+  | { type: 'point'; winner: Side; reason: PointReason; score: Score; gameWinner: Side | null; setWinner: Side | null }
   | { type: 'serveTurn'; server: Side; matchPoint: Side | null }
-  | { type: 'matchEnd'; won: boolean; meGames: number; aiGames: number };
+  | { type: 'matchEnd'; won: boolean; meSets: number; aiSets: number; meTotal: number; aiTotal: number };
 
 export type TennisWorld = {
   config: MatchConfig;
@@ -130,7 +138,7 @@ export function createTennisWorld(config: MatchConfig): TennisWorld {
     aiChasing: false,
     aiPlanned: false,
     aiHurry: 0,
-    score: { mePoints: 0, aiPoints: 0, meGames: 0, aiGames: 0, pointNumber: 0 },
+    score: { mePoints: 0, aiPoints: 0, meGames: 0, aiGames: 0, meSets: 0, aiSets: 0, pointNumber: 0, meTotal: 0, aiTotal: 0 },
     mark: null,
     time: 0,
   };

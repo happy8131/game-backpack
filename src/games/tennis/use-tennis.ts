@@ -7,9 +7,8 @@ import { createTouchInput } from '../action/touch-input';
 import { useGameLoop } from '../action/use-game-loop';
 import { usePause } from '../action/use-pause';
 import { playTennisFeedback } from './feedback';
-import { PRACTICE_MATCH } from './match-config';
 import { stepTennis } from './step';
-import { createTennisWorld, type PointReason, type Score, type Side, type TennisEvent, type TennisPhase } from './world';
+import { createTennisWorld, type MatchConfig, type PointReason, type Score, type Side, type TennisEvent, type TennisPhase } from './world';
 
 // 한 점이 끝난 뒤 띄울 글자 (번역 키와 값)
 export type PointNotice = {
@@ -17,7 +16,10 @@ export type PointNotice = {
   title: MessageKey;
   good: boolean;
   gameWinner: Side | null;
+  setWinner: Side | null;
 };
+
+export type MatchOutcome = { won: boolean; meSets: number; aiSets: number; meTotal: number; aiTotal: number };
 
 type MatchState = {
   number: number;
@@ -28,10 +30,10 @@ type MatchState = {
   matchPointKey: number;
   score: Score;
   notice: PointNotice | null;
-  result: { won: boolean; meGames: number; aiGames: number } | null;
+  result: MatchOutcome | null;
 };
 
-const EMPTY_SCORE: Score = { mePoints: 0, aiPoints: 0, meGames: 0, aiGames: 0, pointNumber: 0 };
+const EMPTY_SCORE: Score = { mePoints: 0, aiPoints: 0, meGames: 0, aiGames: 0, meSets: 0, aiSets: 0, pointNumber: 0, meTotal: 0, aiTotal: 0 };
 
 function createMatchState(number: number): MatchState {
   return { number, phase: 'serve', server: 'me', matchPoint: null, matchPointKey: 0, score: EMPTY_SCORE, notice: null, result: null };
@@ -43,10 +45,10 @@ function noticeTitle(winner: Side, reason: PointReason): MessageKey {
   return reason === 'missed' ? 'tennis.pointLost' : reason === 'out' ? 'tennis.out' : 'tennis.net';
 }
 
-// 테니스 연습 경기 진행 상태 (19-2a): 게임 반복, 사건 처리(점수·글자·결과), 일시정지, 다시 하기
-export function useTennis() {
+// 테니스 경기 한 판 진행 상태: 게임 반복, 사건 처리(점수·글자·결과), 일시정지, 처음부터
+export function useTennisMatch(config: MatchConfig) {
   const [match, setMatch] = useState<MatchState>(() => createMatchState(0));
-  const world = useSharedValue(createTennisWorld(PRACTICE_MATCH));
+  const world = useSharedValue(createTennisWorld(config));
   const input = useSharedValue(createTouchInput());
   const { paused, pause, resume } = usePause();
   const effectivePaused = paused && match.phase !== 'matchOver';
@@ -77,6 +79,7 @@ export function useTennis() {
               title: noticeTitle(event.winner, event.reason),
               good: event.winner === 'me',
               gameWinner: event.gameWinner,
+              setWinner: event.setWinner,
             },
           }));
           break;
@@ -84,7 +87,7 @@ export function useTennis() {
           setMatch((current) => ({
             ...current,
             phase: 'matchOver',
-            result: { won: event.won, meGames: event.meGames, aiGames: event.aiGames },
+            result: { won: event.won, meSets: event.meSets, aiSets: event.aiSets, meTotal: event.meTotal, aiTotal: event.aiTotal },
           }));
           break;
         default:
@@ -101,8 +104,9 @@ export function useTennis() {
     onEvents: handleEvents,
   });
 
+  // 같은 경기를 처음부터 (일시정지 "처음부터", 연습 경기 "다시 하기")
   const restart = () => {
-    world.set(createTennisWorld(PRACTICE_MATCH));
+    world.set(createTennisWorld(config));
     input.set(createTouchInput());
     setMatch((current) => createMatchState(current.number + 1));
     resume();

@@ -5,27 +5,29 @@ import { useI18n } from '@/i18n';
 
 import { ResultButton, ResultButtons, ResultOverlay } from '../ui/result-overlay';
 
-// 경기 결과 (19-2a 연습 경기): 승리·패배, 게임 수, 다시 하기. 대회 화면은 19-2b
+// 경기 결과: 승리·패배와 세트 수. 대회 경기는 "계속"(대회 화면으로), 연습 경기는 "다시 하기"
 export function MatchResultPanel({
   won,
-  meGames,
-  aiGames,
-  onRestart,
+  meSets,
+  aiSets,
+  buttonLabel,
+  onPress,
 }: {
   won: boolean;
-  meGames: number;
-  aiGames: number;
-  onRestart: () => void;
+  meSets: number;
+  aiSets: number;
+  buttonLabel: string;
+  onPress: () => void;
 }) {
   const { t } = useI18n();
   return (
     <ResultOverlay delayMs={500}>
       <ThemedText type="subtitle">{won ? `🏆 ${t('tennis.win')}` : t('tennis.lose')}</ThemedText>
       <ThemedText type="smallBold" style={styles.detail}>
-        {t('tennis.resultDetail', { me: meGames, ai: aiGames })}
+        {t('tennis.resultDetail', { me: meSets, ai: aiSets })}
       </ThemedText>
       <ResultButtons>
-        <ResultButton label={t('stages.restart')} onPress={onRestart} />
+        <ResultButton label={buttonLabel} onPress={onPress} />
       </ResultButtons>
     </ResultOverlay>
   );

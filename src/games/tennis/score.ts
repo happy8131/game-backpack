@@ -8,11 +8,11 @@ export function gameWinner(score: Score): Side | null {
   return null;
 }
 
-// 다음 한 점을 따면 경기를 이기는 쪽 (매치 포인트). 게임 포인트: 3점 이상이고 앞서 있으면 다음 점에 그 게임을 딴다
-export function matchPointFor(score: Score, gamesToWin: number): Side | null {
+// 다음 한 점을 따면 경기를 이기는 쪽 (매치 포인트): 게임 포인트(3점 이상이고 앞섬) + 이 게임을 따면 세트, 그 세트면 경기
+export function matchPointFor(score: Score, gamesPerSet: number, setsToWin: number): Side | null {
   'worklet';
-  if (score.mePoints >= 3 && score.mePoints > score.aiPoints && score.meGames === gamesToWin - 1) return 'me';
-  if (score.aiPoints >= 3 && score.aiPoints > score.mePoints && score.aiGames === gamesToWin - 1) return 'ai';
+  if (score.mePoints >= 3 && score.mePoints > score.aiPoints && score.meGames === gamesPerSet - 1 && score.meSets === setsToWin - 1) return 'me';
+  if (score.aiPoints >= 3 && score.aiPoints > score.mePoints && score.aiGames === gamesPerSet - 1 && score.aiSets === setsToWin - 1) return 'ai';
   return null;
 }
 

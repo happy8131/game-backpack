@@ -75,10 +75,17 @@ export function stepTennis(world: TennisWorld, dt: number, touch: TouchInput, ev
 
   if (world.phase === 'pointOver' && world.phaseTime >= POINT_PAUSE) {
     const score = world.score;
-    const target = world.config.gamesToWin;
-    if (score.meGames >= target || score.aiGames >= target) {
+    const target = world.config.setsToWin;
+    if (score.meSets >= target || score.aiSets >= target) {
       world.phase = 'matchOver';
-      events.push({ type: 'matchEnd', won: score.meGames >= target, meGames: score.meGames, aiGames: score.aiGames });
+      events.push({
+        type: 'matchEnd',
+        won: score.meSets >= target,
+        meSets: score.meSets,
+        aiSets: score.aiSets,
+        meTotal: score.meTotal,
+        aiTotal: score.aiTotal,
+      });
     } else setupServe(world, events);
   }
 }
