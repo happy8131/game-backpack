@@ -1,12 +1,20 @@
-import { COURT, SERVE_OFFSET_X, SERVE_SPEED, SERVE_TOSS_TIME, SWING_TIME } from './physics';
+import { COURT, SERVE_OFFSET_X, SERVE_SPEED, SERVE_SWEET_TIME, SERVE_TIMING_WINDOW, SERVE_TOSS_TIME, SWING_TIME } from './physics';
 import { matchPointFor } from './score';
 import { launchBall } from './shot';
-import type { Side, TennisEvent, TennisWorld } from './world';
+import type { ServeQuality, Side, TennisEvent, TennisWorld } from './world';
 
 // 받는 쪽이 서는 곳: 서비스 박스 가운데쯤 끝줄
 const RECEIVER_OFFSET_X = 70;
+// 어긋남 칸 수 (SERVE_TIMING_WINDOW 단위): 이 안이면 딱 맞음, 늦게 이만큼 넘으면 네트
+const PERFECT_RANGE = 0.35;
+const NET_RANGE = 1.4;
+// 올린 공 높이: 손(30)에서 0.5초에 92까지 올라갔다가 1초에 손으로 돌아온다
+const TOSS_HAND = 30;
+const TOSS_UP_SPEED = 248;
+const TOSS_GRAVITY = 496;
 
-// 다음 점 준비: 서브는 한 점마다 번갈아 (개발 결정). 게임 안 점수 합이 짝수면 오른쪽(듀스 코트), 홀수면 왼쪽에서 넣는다
+// 다음 점 준비: 서브는 한 점마다 번갈아 (개발 결정). 게임 안 점수 합이 짝수면 오른쪽(듀스 코트), 홀수면 왼쪽에서 넣는다.
+// 폴트 뒤 세컨드 서브도 이걸로 다시 준비한다 (serveTry는 부르는 쪽이 정한다)
 export function setupServe(world: TennisWorld, events: TennisEvent[]): void {
   'worklet';
   const score = world.score;
@@ -42,38 +50,92 @@ export function setupServe(world: TennisWorld, events: TennisEvent[]): void {
   events.push({ type: 'serveTurn', server, matchPoint });
 }
 
-// 공을 올린 뒤 SERVE_TOSS_TIME이 지나면 대각선 서비스 박스로 친다. 내 서브는 조이스틱 좌우로 방향을 정한다
-export function hitServe(world: TennisWorld, events: TennisEvent[]): void {
+// 서브를 친 때가 가장 좋은 순간에서 얼마나 어긋났는지 (음수 = 일찍, 양수 = 늦게. 1 = SERVE_TIMING_WINDOW초)
+export function serveOffset(toss: number): number {
   'worklet';
-  const server = world.server === 'me' ? world.me : world.ai;
+  return (toss - SERVE_SWEET_TIME) / SERVE_TIMING_WINDOW;
+}
+
+export function serveQuality(offset: number): ServeQuality {
+  'worklet';
+  if (offset >= NET_RANGE) return 'net';
+  if (offset > PERFECT_RANGE) return 'low';
+  if (offset < -PERFECT_RANGE) return 'long';
+  return 'perfect';
+}
+
+// 서브 치기: 어긋남에 따라 (사용자 요청)
+// - 딱 맞음: 정확하고 강하게 서비스 박스 깊숙이
+// - 일찍(공 윗부분): 멀리 날아가 많이 어긋나면 서비스 라인을 넘는다 (폴트)
+// - 늦게(공 아랫부분): 낮고 세게 짧게 꽂힌다. 너무 늦으면 네트에 걸린다 (폴트)
+// 내 서브는 조이스틱 좌우로 방향을 정한다
+export function hitServe(world: TennisWorld, offset: number, events: TennisEvent[]): void {
+  'worklet';
+  const mine = world.server === 'me';
+  const server = mine ? world.me : world.ai;
   const ball = world.ball;
+  const quality = serveQuality(offset);
   const boxLeft = ball.serveBoxLeft;
   const boxMin = boxLeft ? COURT.left : COURT.centerX;
   const boxMax = boxLeft ? COURT.centerX : COURT.right;
   const boxCenter = (boxMin + boxMax) / 2;
   const boxHalf = (boxMax - boxMin) / 2;
-  let aim: number;
-  if (world.server === 'me') aim = world.aimX;
-  else aim = (Math.random() * 2 - 1) * (0.3 + world.config.opponent.aimWide * 0.6);
-  const targetX = Math.max(boxMin + 12, Math.min(boxMax - 12, boxCenter + aim * boxHalf * 0.8));
-  const targetY = world.server === 'me' ? COURT.serviceTop + 22 : COURT.serviceBottom - 22;
+  const aim = mine ? world.aimX : (Math.random() * 2 - 1) * (0.3 + world.config.opponent.aimWide * 0.6);
+  // 공이 가는 방향 (나는 위로 -1, 상대는 아래로 +1)과 서비스 라인
+  const dir = mine ? -1 : 1;
+  const serviceLine = mine ? COURT.serviceTop : COURT.serviceBottom;
+  // 박스 깊숙한 곳 (서비스 라인 24 앞)
+  let targetY = serviceLine - dir * 24;
+  let targetX = Math.max(boxMin + 12, Math.min(boxMax - 12, boxCenter + aim * boxHalf * 0.8));
+  let speed = mine ? SERVE_SPEED : SERVE_SPEED * (0.82 + world.config.opponent.power * 0.22);
+  let startZ = 55;
+  let keepLow = false;
+  if (quality === 'perfect') {
+    speed *= 1.12;
+  } else if (quality === 'long') {
+    // 일찍 칠수록 길게: 1칸 넘게 일찍이면 서비스 라인을 넘는다
+    const early = Math.min(2, -offset - PERFECT_RANGE);
+    targetY += dir * early * 40;
+    targetX += (Math.random() * 2 - 1) * early * 20;
+    speed *= 0.95;
+  } else if (quality === 'low') {
+    // 늦게 칠수록 낮고 세게, 짧게
+    const late = offset - PERFECT_RANGE;
+    targetY -= dir * late * 60;
+    speed *= 1.1 + late * 0.12;
+    startZ = 55 - late * 22;
+  } else {
+    // 너무 늦음: 네트 바로 앞을 겨눈 낮은 공 → 네트에 걸린다
+    targetY = COURT.netY + dir * 6;
+    speed *= 1.2;
+    startZ = 30;
+    keepLow = true;
+  }
   ball.x = server.x;
-  ball.y = server.y + (world.server === 'me' ? -6 : 6);
-  ball.z = 55;
-  const speed = world.server === 'me' ? SERVE_SPEED : SERVE_SPEED * (0.82 + world.config.opponent.power * 0.22);
-  launchBall(ball, world.server, targetX, targetY, speed, true);
+  ball.y = server.y + (mine ? -6 : 6);
+  ball.z = startZ;
+  launchBall(ball, world.server, targetX, targetY, speed, true, keepLow);
   server.swing = SWING_TIME;
   world.toss = -1;
   world.phase = 'rally';
   world.phaseTime = 0;
   world.aiPlanned = false;
-  world.aiDelay = world.server === 'me' ? world.config.opponent.reaction : 0;
-  events.push({ type: 'hit', side: world.server, serve: true });
+  world.aiDelay = mine ? world.config.opponent.reaction : 0;
+  events.push({ type: 'hit', side: world.server, serve: true, quality });
 }
 
-// 서브를 올리는 동안 공 높이 (그리기용): 서버 머리 위로 올라갔다 내려온다
+// 올린 공 높이 (그리기·판정용)
 export function tossHeight(toss: number): number {
   'worklet';
-  const progress = Math.min(1, toss / SERVE_TOSS_TIME);
-  return 30 + Math.sin(progress * Math.PI * 0.85) * 46;
+  const time = Math.max(0, Math.min(SERVE_TOSS_TIME, toss));
+  return TOSS_HAND + TOSS_UP_SPEED * time - 0.5 * TOSS_GRAVITY * time * time;
+}
+
+// 상대 서브: 올릴 때 이번 어긋남을 정한다 (정확할수록 딱 맞는 순간 가까이)
+export function aiServeOffset(world: TennisWorld): number {
+  'worklet';
+  const spread = 0.4 + (1 - world.config.opponent.accuracy) * 2.4;
+  // 첫 서브는 세게(어긋나기 쉽게), 세컨드 서브는 조심해서
+  const careful = world.serveTry === 0 ? 1.3 : 0.7;
+  return (Math.random() * 2 - 1) * spread * careful;
 }

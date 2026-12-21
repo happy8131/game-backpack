@@ -2,14 +2,14 @@ import { COURT, GRAVITY, NET_HEIGHT } from './physics';
 import type { Ball, Side } from './world';
 
 // 공을 (targetX, targetY)에 떨어지게 친다: 땅에서 잰 거리를 speed로 가는 시간 T 동안 날아가게 위로 던지는 빠르기를 구한다.
-// 네트를 넉넉히 넘지 못하면 조금씩 느리게(높게) 바꾼다
-export function launchBall(ball: Ball, hitter: Side, targetX: number, targetY: number, speed: number, serve: boolean): void {
+// 네트를 넉넉히 넘지 못하면 조금씩 느리게(높게) 바꾼다. keepLow면 고치지 않는다 (잘못 맞은 서브는 네트에 걸릴 수 있게)
+export function launchBall(ball: Ball, hitter: Side, targetX: number, targetY: number, speed: number, serve: boolean, keepLow = false): void {
   'worklet';
   const dx = targetX - ball.x;
   const dy = targetY - ball.y;
   const distance = Math.max(40, Math.hypot(dx, dy));
   let flight = distance / speed;
-  for (let tries = 0; tries < 8; tries++) {
+  for (let tries = 0; tries < (keepLow ? 0 : 8); tries++) {
     const vz = (-ball.z + 0.5 * GRAVITY * flight * flight) / flight;
     const vy = dy / flight;
     const toNet = vy !== 0 ? (COURT.netY - ball.y) / vy : -1;

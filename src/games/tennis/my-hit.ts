@@ -29,5 +29,5 @@ export function hitByMe(world: TennisWorld, events: TennisEvent[]): void {
   world.aiPlanned = false;
   world.aiChasing = false;
   world.aiDelay = world.config.opponent.reaction;
-  events.push({ type: 'hit', side: 'me', serve: false });
+  events.push({ type: 'hit', side: 'me', serve: false, quality: null });
 }

@@ -44,6 +44,22 @@ export function endPoint(world: TennisWorld, winner: Side, reason: PointReason, 
   events.push({ type: 'point', winner, reason, score: { ...score }, gameWinner: game, setWinner: set });
 }
 
+// 서브가 서비스 박스 밖이나 네트: 첫 서브면 폴트(세컨드 서브), 세컨드 서브면 더블 폴트로 서버 실점
+function serveFault(world: TennisWorld, events: TennisEvent[]): void {
+  'worklet';
+  const server = world.ball.lastHitter;
+  if (world.serveTry === 0) {
+    world.ball.dead = true;
+    world.faultPending = true;
+    world.phase = 'pointOver';
+    world.phaseTime = 0;
+    world.aiChasing = false;
+    events.push({ type: 'fault', server });
+    return;
+  }
+  endPoint(world, otherSide(server), 'doubleFault', events);
+}
+
 // 공이 튀었을 때: 친 뒤 처음 튄 자리가 밖이면 아웃(친 쪽 실점), 받는 쪽에서 두 번 튀면 받는 쪽 실점
 export function handleBounce(world: TennisWorld, events: TennisEvent[]): void {
   'worklet';
@@ -54,7 +70,10 @@ export function handleBounce(world: TennisWorld, events: TennisEvent[]): void {
     const inside = landedIn(ball, ball.x, ball.y);
     world.mark = { x: ball.x, y: ball.y, age: 0, out: !inside };
     events.push({ type: 'bounce', out: !inside });
-    if (!inside) endPoint(world, otherSide(ball.lastHitter), 'out', events);
+    if (!inside) {
+      if (ball.serve) serveFault(world, events);
+      else endPoint(world, otherSide(ball.lastHitter), 'out', events);
+    }
     return;
   }
   events.push({ type: 'bounce', out: false });
@@ -66,5 +85,6 @@ export function handleNet(world: TennisWorld, events: TennisEvent[]): void {
   'worklet';
   if (world.ball.dead) return;
   events.push({ type: 'net' });
-  endPoint(world, otherSide(world.ball.lastHitter), 'net', events);
+  if (world.ball.serve && world.ball.bounces === 0) serveFault(world, events);
+  else endPoint(world, otherSide(world.ball.lastHitter), 'net', events);
 }

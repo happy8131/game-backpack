@@ -69,7 +69,7 @@ export function aiHit(world: TennisWorld, events: TennisEvent[]): void {
   launchBall(ball, 'ai', targetX, targetY, 360 + opponent.power * 160, false);
   ai.swing = 0.28;
   world.aiChasing = false;
-  events.push({ type: 'hit', side: 'ai', serve: false });
+  events.push({ type: 'hit', side: 'ai', serve: false, quality: null });
 }
 
 // 상대 움직임: 받으러 가거나, 할 일이 없으면 끝줄 가운데로 돌아간다

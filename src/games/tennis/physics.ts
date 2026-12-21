@@ -40,9 +40,15 @@ export const SHOT_SPEED_SOFT = 170;
 // 빗나감: 공이 알맞은 자리에서 REACH만큼 벗어나면 옆으로 이만큼
 export const MISTIME_SPREAD = 64;
 
-// 서브: 공을 올린 뒤 치기까지 시간, 빠르기, 서버가 가운데에서 떨어져 서는 거리
-export const SERVE_TOSS_TIME = 0.4;
+// 서브 (2026-12-22 사용자 요청: 한 번 눌러 공을 올리고, 공에 맞춰 한 번 더 눌러 친다).
+// 올린 공은 0.5초에 가장 높이 올라갔다가 1초에 손으로 돌아온다 (그때까지 안 치면 다시 올린다)
+export const SERVE_TOSS_TIME = 1;
+// 가장 잘 맞는 순간 (공이 내려오며 동그라미를 지날 때)과 어긋남 1칸의 시간
+export const SERVE_SWEET_TIME = 0.7;
+export const SERVE_TIMING_WINDOW = 0.16;
 export const SERVE_SPEED = 470;
+// 폴트 뒤 세컨드 서브까지
+export const FAULT_PAUSE = 1;
 export const SERVE_OFFSET_X = 40;
 // 상대가 서브를 넣기 전 기다리는 시간
 export const AI_SERVE_DELAY = 0.9;

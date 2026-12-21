@@ -15,6 +15,7 @@ import { TENNIS_WORLD_SIZE } from './physics';
 import { PointBanner } from './point-banner';
 import { callPoints } from './score';
 import { ServeHint } from './serve-hint';
+import { ServeToastView } from './serve-toast';
 import { useTennisMatch, type MatchOutcome } from './use-tennis';
 import type { MatchConfig, TennisWorld } from './world';
 
@@ -47,7 +48,9 @@ export function MatchView({ config, title, onDone }: MatchViewProps) {
   const gamesText = t('tennis.games', { me: score.meGames, ai: score.aiGames });
   const notice = game.notice;
   const noticeDetail = notice
-    ? notice.setWinner
+    ? notice.detail
+      ? t(notice.detail)
+      : notice.setWinner
       ? t(notice.setWinner === 'me' ? 'tennis.setMe' : 'tennis.setOpponent')
       : notice.gameWinner
         ? t(notice.gameWinner === 'me' ? 'tennis.gameMe' : 'tennis.gameOpponent')
@@ -64,19 +67,20 @@ export function MatchView({ config, title, onDone }: MatchViewProps) {
       <GameCanvas worldSize={TENNIS_WORLD_SIZE} world={game.world} input={game.input} draw={draw} touchEnabled={false} />
       {game.matchPoint && (
         <MatchPointBanner
-          key={game.matchPointKey}
+          key={`match-point-${game.matchPointKey}`}
           title={t('tennis.matchPoint')}
           detail={t(game.matchPoint === 'me' ? 'tennis.matchPointMe' : 'tennis.matchPointOpponent')}
           mine={game.matchPoint === 'me'}
         />
       )}
       {game.phase === 'serve' && game.server === 'me' && <ServeHint text={t('tennis.serveHint')} />}
+      {game.serveToast && <ServeToastView key={`serve-${game.serveToast.key}`} quality={game.serveToast.quality} />}
       {notice && game.phase === 'pointOver' && (
-        <PointBanner key={notice.key} title={t(notice.title)} detail={noticeDetail} good={notice.good} />
+        <PointBanner key={`notice-${notice.key}`} title={t(notice.title)} detail={noticeDetail} good={notice.good} />
       )}
       {result && (
         <MatchResultPanel
-          key={game.roundNumber}
+          key={`result-${game.roundNumber}`}
           won={result.won}
           meSets={result.meSets}
           aiSets={result.aiSets}

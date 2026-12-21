@@ -1,7 +1,7 @@
 import { Skia } from '@shopify/react-native-skia';
 
 import { fillCircle, strokeCircle, type DrawContext } from '../action/drawing';
-import { BALL_RADIUS } from './physics';
+import { BALL_RADIUS, SERVE_SWEET_TIME } from './physics';
 import { tossHeight } from './serve';
 import type { TennisWorld } from './world';
 
@@ -35,7 +35,15 @@ export function drawBall(ctx: DrawContext, world: TennisWorld): void {
     const server = world.server === 'me' ? world.me : world.ai;
     const forward = world.server === 'me' ? -1 : 1;
     const z = world.toss >= 0 ? tossHeight(world.toss) : 16;
-    drawBallAt(ctx, server.x + (world.server === 'me' ? -8 : 8), server.y + forward * 4, z);
+    const x = server.x + (world.server === 'me' ? -8 : 8);
+    const y = server.y + forward * 4;
+    // 내 서브: 공이 이 동그라미를 지날 때 누르면 딱 맞는다 (가까워지면 밝게)
+    if (world.server === 'me' && world.toss >= 0) {
+      const sweetZ = tossHeight(SERVE_SWEET_TIME);
+      const near = Math.max(0, 1 - Math.abs(world.toss - SERVE_SWEET_TIME) / 0.25);
+      strokeCircle(ctx, { x, y: y - sweetZ * HEIGHT_LIFT, radius: 11 }, near > 0.6 ? '#e3f24a' : '#ffffff', 2.5, 0.45 + near * 0.55);
+    }
+    drawBallAt(ctx, x, y, z);
     return;
   }
   const ball = world.ball;

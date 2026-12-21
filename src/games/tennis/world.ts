@@ -59,7 +59,10 @@ export type Ball = {
 export type TennisPhase = 'serve' | 'rally' | 'pointOver' | 'matchOver';
 
 // 점이 끝난 까닭: 아웃 / 네트 / 받는 쪽이 못 침(두 번 튐)
-export type PointReason = 'out' | 'net' | 'missed';
+export type PointReason = 'out' | 'net' | 'missed' | 'doubleFault';
+
+// 서브가 맞은 곳 (사용자 요청): 일찍 = 공 윗부분(멀리), 딱 맞음 = 가운데(정확·강하게), 늦게 = 아랫부분(낮고 세게), 너무 늦게 = 네트
+export type ServeQuality = 'perfect' | 'long' | 'low' | 'net';
 
 export type Score = {
   mePoints: number;
@@ -77,7 +80,8 @@ export type Score = {
 };
 
 export type TennisEvent =
-  | { type: 'hit'; side: Side; serve: boolean }
+  | { type: 'hit'; side: Side; serve: boolean; quality: ServeQuality | null }
+  | { type: 'fault'; server: Side }
   | { type: 'bounce'; out: boolean }
   | { type: 'net' }
   | { type: 'point'; winner: Side; reason: PointReason; score: Score; gameWinner: Side | null; setWinner: Side | null }
@@ -95,6 +99,12 @@ export type TennisWorld = {
   server: Side;
   // 서브 공을 올린 뒤 흐른 시간 (-1이면 아직 안 올림)
   toss: number;
+  // 0 = 첫 서브, 1 = 세컨드 서브 (폴트 뒤). 세컨드 서브도 폴트면 더블 폴트로 실점
+  serveTry: number;
+  // 폴트가 나서 잠깐 멈춘 뒤 세컨드 서브로 다시 넣는 중
+  faultPending: boolean;
+  // 상대가 이번 서브를 칠 때 어긋남 (0이면 딱 맞음, 서브를 올릴 때 정한다)
+  aiServeOffset: number;
   // 내가 치기 버튼을 누른 기억 (남은 시간, 0이면 없음)과 그때 조이스틱 방향
   pressLeft: number;
   aimX: number;
@@ -129,6 +139,9 @@ export function createTennisWorld(config: MatchConfig): TennisWorld {
     ball: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, lastHitter: 'me', bounces: 0, serve: false, serveBoxLeft: false, dead: true, visible: false },
     server: 'me',
     toss: -1,
+    serveTry: 0,
+    faultPending: false,
+    aiServeOffset: 0,
     pressLeft: 0,
     aimX: 0,
     aimY: 0,

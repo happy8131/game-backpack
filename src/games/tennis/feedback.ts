@@ -16,6 +16,10 @@ export function playTennisFeedback(event: TennisEvent): void {
     case 'net':
       tennisSounds.play('net');
       break;
+    case 'fault':
+      // 소리는 튐·네트 소리로 이미 났다. 내 폴트면 살짝 떨림
+      if (event.server === 'me') vibrate('light');
+      break;
     case 'point':
       tennisSounds.play(event.winner === 'me' ? 'pointWon' : 'pointLost');
       if (event.winner === 'ai') vibrate('medium');
