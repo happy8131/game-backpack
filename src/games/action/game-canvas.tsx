@@ -21,10 +21,12 @@ export type GameCanvasProps<World> = {
   draw: (ctx: DrawContext, world: World) => void;
   // false면 터치를 받지 않는다 (일시정지 중 등)
   touchEnabled: boolean;
+  // true면 세계 밖 여백에도 그린다 (테니스: 화면 비율이 달라 남는 양옆을 바깥 바닥으로 채움). 기본은 세계 밖을 자른다
+  bleed?: boolean;
 };
 
 // 액션 게임 화면 (공통): Skia 캔버스에 매 프레임 세계를 그리고, 터치를 세계 좌표로 바꿔 input에 넣는다.
-export function GameCanvas<World>({ worldSize, world, input, draw, touchEnabled }: GameCanvasProps<World>) {
+export function GameCanvas<World>({ worldSize, world, input, draw, touchEnabled, bleed = false }: GameCanvasProps<World>) {
   const screen = useSharedValue<Size>({ width: 0, height: 0 });
   // 판 크기를 안 뒤에만 캔버스를 만든다. 화면이 열리는 중 크기 0으로 만든 Skia 캔버스가
   // 앱을 새로 불러온 뒤 첫 진입에서 빈 화면으로 남던 문제 (2026-12-18)
@@ -76,8 +78,12 @@ export function GameCanvas<World>({ worldSize, world, input, draw, touchEnabled 
     canvas.save();
     canvas.translate(offsetX, offsetY);
     canvas.scale(scale, scale);
-    // 세계 밖(여백)으로 삐져나온 그림은 자른다
-    canvas.clipRect(Skia.XYWHRect(0, 0, worldSize.width, worldSize.height), ClipOp.Intersect, true);
+    // 세계 밖(여백)으로 삐져나온 그림은 자른다. bleed면 화면 끝까지 그린다
+    if (bleed) {
+      canvas.clipRect(Skia.XYWHRect(-offsetX / scale, -offsetY / scale, width / scale, height / scale), ClipOp.Intersect, true);
+    } else {
+      canvas.clipRect(Skia.XYWHRect(0, 0, worldSize.width, worldSize.height), ClipOp.Intersect, true);
+    }
     const paint = Skia.Paint();
     paint.setAntiAlias(true);
     draw({ canvas, paint }, world.get());

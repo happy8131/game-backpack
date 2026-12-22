@@ -17,6 +17,7 @@ import { PointBanner } from './point-banner';
 import { callPoints } from './score';
 import { ServeHint } from './serve-hint';
 import { ServeToastView } from './serve-toast';
+import { UmpireBubble } from './umpire-bubble';
 import { TENNIS_SPRITE_SOURCES } from './sprites';
 import { useTennisMatch, type MatchOutcome } from './use-tennis';
 import type { MatchConfig, TennisWorld } from './world';
@@ -72,7 +73,7 @@ export function MatchView({ config, title, onDone }: MatchViewProps) {
       onPause={game.phase !== 'matchOver' && !game.paused ? game.pause : null}
       stagePicker={null}
       bottom={<ControlPad input={game.input} />}>
-      <GameCanvas worldSize={TENNIS_WORLD_SIZE} world={game.world} input={game.input} draw={draw} touchEnabled={false} />
+      <GameCanvas worldSize={TENNIS_WORLD_SIZE} world={game.world} input={game.input} draw={draw} touchEnabled={false} bleed />
       {game.matchPoint && (
         <MatchPointBanner
           key={`match-point-${game.matchPointKey}`}
@@ -83,6 +84,10 @@ export function MatchView({ config, title, onDone }: MatchViewProps) {
       )}
       {game.phase === 'serve' && game.server === 'me' && <ServeHint text={t('tennis.serveHint')} />}
       {game.serveToast && <ServeToastView key={`serve-${game.serveToast.key}`} quality={game.serveToast.quality} />}
+      {game.inCall > 0 && game.phase === 'rally' && <UmpireBubble key={`in-${game.inCall}`} text={t('tennis.umpire.in')} />}
+      {notice && game.phase === 'pointOver' && (
+        <UmpireBubble key={`umpire-${notice.key}`} text={notice.umpireCall ? t(notice.umpireCall) : pointsText} />
+      )}
       {notice && game.phase === 'pointOver' && (
         <PointBanner key={`notice-${notice.key}`} title={t(notice.title)} detail={noticeDetail} good={notice.good} />
       )}

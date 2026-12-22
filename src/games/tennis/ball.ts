@@ -52,3 +52,19 @@ export function landedIn(ball: Ball, x: number, y: number): boolean {
   }
   return x >= left - margin && x <= right + margin && y >= near - margin && y <= far + margin;
 }
+
+// 안에 떨어진 공이 선에서 얼마나 가까운지 (네트 쪽 끝은 선이 아니라 뺀다). 심판 "인!" 판정용
+export function distanceToLine(ball: Ball, x: number, y: number): number {
+  'worklet';
+  const target = ball.lastHitter === 'me' ? 'ai' : 'me';
+  let left: number = COURT.left;
+  let right: number = COURT.right;
+  // 네트에서 먼 쪽 선: 끝줄, 서브면 서비스 라인
+  let line: number = target === 'ai' ? COURT.top : COURT.bottom;
+  if (ball.serve) {
+    line = target === 'ai' ? COURT.serviceTop : COURT.serviceBottom;
+    if (ball.serveBoxLeft) right = COURT.centerX;
+    else left = COURT.centerX;
+  }
+  return Math.min(Math.abs(x - left), Math.abs(x - right), Math.abs(y - line));
+}

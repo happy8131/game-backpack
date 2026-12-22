@@ -27,3 +27,11 @@ export function launchBall(ball: Ball, hitter: Side, targetX: number, targetY: n
   ball.dead = false;
   ball.visible = true;
 }
+
+// 네트에 걸리는 실수 공: 네트 바로 너머를 낮게 노려 네트를 못 넘는다
+export function launchIntoNet(ball: Ball, hitter: Side, targetX: number, speed: number): void {
+  'worklet';
+  const targetY = COURT.netY + (hitter === 'me' ? -10 : 10);
+  ball.z = Math.min(ball.z, 26);
+  launchBall(ball, hitter, targetX, targetY, speed * 1.1, false, true);
+}

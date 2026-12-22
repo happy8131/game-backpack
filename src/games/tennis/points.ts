@@ -1,4 +1,5 @@
-import { landedIn } from './ball';
+import { distanceToLine, landedIn } from './ball';
+import { IN_CALL_DISTANCE } from './physics';
 import { gameWinner } from './score';
 import type { PointReason, Side, TennisEvent, TennisWorld } from './world';
 
@@ -69,14 +70,14 @@ export function handleBounce(world: TennisWorld, events: TennisEvent[]): void {
   if (ball.bounces === 1) {
     const inside = landedIn(ball, ball.x, ball.y);
     world.mark = { x: ball.x, y: ball.y, age: 0, out: !inside };
-    events.push({ type: 'bounce', out: !inside });
+    events.push({ type: 'bounce', out: !inside, closeIn: inside && distanceToLine(ball, ball.x, ball.y) <= IN_CALL_DISTANCE });
     if (!inside) {
       if (ball.serve) serveFault(world, events);
       else endPoint(world, otherSide(ball.lastHitter), 'out', events);
     }
     return;
   }
-  events.push({ type: 'bounce', out: false });
+  events.push({ type: 'bounce', out: false, closeIn: false });
   endPoint(world, ball.lastHitter, 'missed', events);
 }
 

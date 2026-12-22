@@ -1,7 +1,7 @@
 import { landedIn, moveBall } from './ball';
 import { clampPlayer, moveToward, timingOffset } from './players';
-import { COURT, IDEAL_FRONT, MISTIME_SPREAD } from './physics';
-import { launchBall } from './shot';
+import { AI_NET_MISTAKE_SHARE, COURT, IDEAL_FRONT, MISTIME_SPREAD } from './physics';
+import { launchBall, launchIntoNet } from './shot';
 import type { TennisEvent, TennisWorld } from './world';
 
 const PREDICT_STEP = 1 / 60;
@@ -61,12 +61,15 @@ export function aiHit(world: TennisWorld, events: TennisEvent[]): void {
   const mistake = Math.random() < error * (0.6 + world.aiHurry);
   let targetX = COURT.centerX + toward * halfWidth * wide + (Math.random() * 2 - 1) * error * 40 - off * MISTIME_SPREAD * 0.5;
   let depth = 0.55 + Math.random() * 0.37;
-  if (mistake) {
+  // 실수: 네트에 걸리거나(AI_NET_MISTAKE_SHARE), 옆줄·끝줄 밖으로
+  const intoNet = mistake && Math.random() < AI_NET_MISTAKE_SHARE;
+  if (mistake && !intoNet) {
     if (Math.random() < 0.5) targetX = COURT.centerX + toward * (halfWidth + 12 + Math.random() * 30);
     else depth = 1.05 + Math.random() * 0.15;
   }
   const targetY = COURT.netY + depth * (COURT.bottom - COURT.netY);
-  launchBall(ball, 'ai', targetX, targetY, 360 + opponent.power * 160, false);
+  if (intoNet) launchIntoNet(ball, 'ai', targetX, 360 + opponent.power * 160);
+  else launchBall(ball, 'ai', targetX, targetY, 360 + opponent.power * 160, false);
   ai.swing = 0.28;
   world.aiChasing = false;
   events.push({ type: 'hit', side: 'ai', serve: false, quality: null });

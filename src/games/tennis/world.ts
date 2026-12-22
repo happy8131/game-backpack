@@ -84,7 +84,7 @@ export type Score = {
 export type TennisEvent =
   | { type: 'hit'; side: Side; serve: boolean; quality: ServeQuality | null }
   | { type: 'fault'; server: Side }
-  | { type: 'bounce'; out: boolean }
+  | { type: 'bounce'; out: boolean; closeIn: boolean }
   | { type: 'net' }
   | { type: 'point'; winner: Side; reason: PointReason; score: Score; gameWinner: Side | null; setWinner: Side | null }
   | { type: 'serveTurn'; server: Side; matchPoint: Side | null }

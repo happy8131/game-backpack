@@ -17,6 +17,8 @@ export type PointNotice = {
   // 아래 줄 글자를 정해 줄 때 (폴트 = 세컨드 서브). 없으면 점수·게임·세트
   detail: MessageKey | null;
   good: boolean;
+  // 심판 말풍선 (2026-12-23): 아웃·네트·폴트·더블 폴트는 그 말, null이면 점수를 부른다
+  umpireCall: MessageKey | null;
   gameWinner: Side | null;
   setWinner: Side | null;
 };
@@ -29,6 +31,8 @@ export type ServeToast = { key: number; quality: ServeQuality };
 type MatchState = {
   number: number;
   serveToast: ServeToast | null;
+  // 심판 "인!" (선 가까이 들어간 공). 숫자가 바뀌면 말풍선을 새로 띄운다. 0이면 없음
+  inCall: number;
   phase: TennisPhase;
   server: Side;
   // 이번 점이 매치 포인트면 그 쪽 (서브 전에 알림)
@@ -42,13 +46,21 @@ type MatchState = {
 const EMPTY_SCORE: Score = { mePoints: 0, aiPoints: 0, meGames: 0, aiGames: 0, meSets: 0, aiSets: 0, pointNumber: 0, meTotal: 0, aiTotal: 0 };
 
 function createMatchState(number: number): MatchState {
-  return { number, serveToast: null, phase: 'serve', server: 'me', matchPoint: null, matchPointKey: 0, score: EMPTY_SCORE, notice: null, result: null };
+  return { number, serveToast: null, inCall: 0, phase: 'serve', server: 'me', matchPoint: null, matchPointKey: 0, score: EMPTY_SCORE, notice: null, result: null };
 }
 
 // 점이 끝난 까닭과 이긴 쪽으로 글자 고르기
 function noticeTitle(winner: Side, reason: PointReason): MessageKey {
   if (winner === 'me') return reason === 'missed' ? 'tennis.pointWon' : reason === 'out' ? 'tennis.opponentOut' : 'tennis.opponentNet';
   return reason === 'missed' ? 'tennis.pointLost' : reason === 'out' ? 'tennis.out' : 'tennis.net';
+}
+
+// 심판이 외치는 말: 상대가 못 받은 점은 점수를 부른다(null)
+function umpireCallFor(reason: PointReason): MessageKey | null {
+  if (reason === 'out') return 'tennis.umpire.out';
+  if (reason === 'net') return 'tennis.umpire.net';
+  if (reason === 'doubleFault') return 'tennis.umpire.doubleFault';
+  return null;
 }
 
 // 더블 폴트는 서버 쪽으로 글자를 고른다
@@ -78,6 +90,9 @@ export function useTennisMatch(config: MatchConfig) {
             matchPointKey: current.matchPointKey + (event.matchPoint ? 1 : 0),
           }));
           break;
+        case 'bounce':
+          if (event.closeIn) setMatch((current) => ({ ...current, inCall: current.inCall + 1 }));
+          break;
         case 'hit':
           if (event.serve) {
             const quality = event.side === 'me' ? event.quality : null;
@@ -97,6 +112,7 @@ export function useTennisMatch(config: MatchConfig) {
               title: 'tennis.fault',
               detail: 'tennis.secondServe',
               good: event.server !== 'me',
+              umpireCall: 'tennis.umpire.fault',
               gameWinner: null,
               setWinner: null,
             },
@@ -112,6 +128,7 @@ export function useTennisMatch(config: MatchConfig) {
               title: pointTitle(event.winner, event.reason),
               detail: null,
               good: event.winner === 'me',
+              umpireCall: umpireCallFor(event.reason),
               gameWinner: event.gameWinner,
               setWinner: event.setWinner,
             },
@@ -156,6 +173,7 @@ export function useTennisMatch(config: MatchConfig) {
     score: match.score,
     notice: match.notice,
     serveToast: match.serveToast,
+    inCall: match.inCall,
     result: match.result,
     roundNumber: match.number,
     paused: effectivePaused,

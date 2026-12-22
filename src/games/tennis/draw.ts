@@ -2,6 +2,7 @@ import type { DrawContext } from '../action/drawing';
 import { drawBall, drawMark } from './draw-ball';
 import { drawCourt, drawNet } from './draw-court';
 import { drawPlayer } from './draw-players';
+import { drawUmpire } from './draw-umpire';
 import { COURT } from './physics';
 import type { TennisSprites } from './sprites';
 import type { TennisWorld } from './world';
@@ -18,6 +19,7 @@ export function drawTennisWorld(ctx: DrawContext, world: TennisWorld, sprites: T
   drawPlayer(ctx, world, 'ai', sprites);
   if (ballFar) drawBall(ctx, world, holds, aiHolds);
   drawNet(ctx);
+  drawUmpire(ctx, sprites);
   drawPlayer(ctx, world, 'me', sprites);
   if (!ballFar) drawBall(ctx, world, holds, aiHolds);
 }

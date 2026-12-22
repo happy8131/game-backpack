@@ -15,7 +15,17 @@ export const COURT = {
   centerX: 180,
 } as const;
 
-export const NET_HEIGHT = 18;
+// 네트 높이 (2026-12-23 "너무 낮은 느낌" 18 → 28): 공이 이보다 낮게 지나가면 걸린다. 치는 공은 자동으로 넉넉히 넘긴다
+export const NET_HEIGHT = 28;
+// 심판 (2026-12-23): 왼쪽 네트 기둥 옆 바깥 바닥에 선다. 의자 다리 끝(발)이 이 자리, 그림 높이
+export const UMPIRE = { x: 12, footY: COURT.netY + 12, height: 74 } as const;
+// 선에서 이만큼 안쪽에 떨어진 공은 심판이 "인!"이라고 외친다 (아슬아슬하게 들어감)
+export const IN_CALL_DISTANCE = 12;
+// 네트 실수 (2026-12-23 "네트에 걸리는 경우도 있어야 재밌어"): 타이밍이 이만큼 이상 어긋나면 네트에 걸릴 수 있다.
+// 어긋날수록 확률이 커져 NET_CHANCE_MAX까지. 상대는 실수 중 이 비율이 네트
+export const NET_MISTIME_FROM = 0.5;
+export const NET_CHANCE_MAX = 0.6;
+export const AI_NET_MISTAKE_SHARE = 0.35;
 // 공: 중력, 튈 때 남는 위아래·앞뒤 빠르기 (코트 종류는 19-2c에서 바꾼다)
 export const GRAVITY = 620;
 export const BOUNCE_KEEP_Z = 0.62;

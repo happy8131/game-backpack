@@ -17,6 +17,7 @@ export type TennisSpriteName =
   | 'player-ai-serve'
   | 'player-ai-serve-ready'
   | 'player-ai-serve-toss'
+  | 'umpire'
   | 'tile-court'
   | 'tile-apron';
 
@@ -39,6 +40,8 @@ export const TENNIS_SPRITE_SOURCES: Record<TennisSpriteName, number> = {
   // 상대 서브 (2026-12-23, 왼손잡이): 공 든 준비(그림에 공이 있음) → 공 올리고 라켓 뒤로
   'player-ai-serve-ready': require('@/assets/images/games/tennis/player-ai-serve-ready.png'),
   'player-ai-serve-toss': require('@/assets/images/games/tennis/player-ai-serve-toss.png'),
+  // 심판 (2026-12-23): 높은 의자, 오른쪽(코트)을 본다
+  umpire: require('@/assets/images/games/tennis/umpire.png'),
   'tile-court': require('@/assets/images/games/tennis/tile-court.jpg'),
   'tile-apron': require('@/assets/images/games/tennis/tile-apron.jpg'),
 };
