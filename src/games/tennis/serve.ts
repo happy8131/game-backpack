@@ -9,7 +9,24 @@ const RECEIVER_OFFSET_X = 70;
 const PERFECT_RANGE = 0.35;
 const NET_RANGE = 1.4;
 // 올린 공 높이: 손(30)에서 0.5초에 92까지 올라갔다가 1초에 손으로 돌아온다
-const TOSS_HAND = 30;
+export const TOSS_HAND = 30;
+
+// 내 서브 그림에 맞춘 공 자리 (2026-12-22 옆모습 그림을 재서): 손에 든 공은 몸 오른쪽 15,
+// 딱 맞는 자리는 들어 올린 왼손 바로 위(오른쪽 10)
+const MY_HAND_X = 15;
+export const MY_RACKET_X = 10;
+// 상대 서브 그림에 맞춘 공 자리: 가슴 앞 공(왼쪽 5) → 위로 뻗은 손 위(왼쪽 10)
+const AI_HAND_X = -5;
+const AI_TOP_X = -10;
+
+// 서버가 공을 올리는 손의 화면 x. 나는 올라가며 라켓 끝 쪽으로 조금 들어온다
+export function tossX(world: TennisWorld): number {
+  'worklet';
+  const progress = world.toss < 0 ? 0 : Math.min(1, world.toss / SERVE_SWEET_TIME);
+  // 상대(왼손잡이)는 공을 화면 왼쪽(자기 오른손)에 든다: 가슴 앞 공에서 위로 뻗은 손 위로 (2026-12-23 그림을 재서)
+  if (world.server !== 'me') return world.ai.x + AI_HAND_X + (AI_TOP_X - AI_HAND_X) * progress;
+  return world.me.x + MY_HAND_X + (MY_RACKET_X - MY_HAND_X) * progress;
+}
 const TOSS_UP_SPEED = 248;
 const TOSS_GRAVITY = 496;
 
@@ -42,6 +59,8 @@ export function setupServe(world: TennisWorld, events: TennisEvent[]): void {
   world.ball.dead = true;
   world.toss = -1;
   world.pressLeft = 0;
+  world.me.run = 0;
+  world.ai.run = 0;
   world.aiChasing = false;
   world.aiPlanned = false;
   world.phase = 'serve';
@@ -111,7 +130,7 @@ export function hitServe(world: TennisWorld, offset: number, events: TennisEvent
     startZ = 30;
     keepLow = true;
   }
-  ball.x = server.x;
+  ball.x = tossX(world);
   ball.y = server.y + (mine ? -6 : 6);
   ball.z = startZ;
   launchBall(ball, world.server, targetX, targetY, speed, true, keepLow);

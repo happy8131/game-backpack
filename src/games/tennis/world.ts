@@ -33,6 +33,8 @@ export type Player = {
   y: number;
   // 라켓 휘두르는 중이면 남은 시간
   swing: number;
+  // 계속 달린 시간 (그림: 뛰는 모습과 다리 바꾸기). 멈추면 0
+  run: number;
 };
 
 export type Ball = {
@@ -125,7 +127,7 @@ export type TennisWorld = {
 };
 
 export function createPlayer(x: number, y: number): Player {
-  return { x, y, swing: 0 };
+  return { x, y, swing: 0, run: 0 };
 }
 
 // 새 경기: 첫 서브는 나부터

@@ -4,6 +4,7 @@ import {
   SHOT_SPEED,
   SHOT_SPEED_DEEP,
   SHOT_SPEED_SOFT,
+  SWING_CONTACT_AT,
   SWING_TIME,
 } from './physics';
 import { timingOffset } from './players';
@@ -24,7 +25,9 @@ export function hitByMe(world: TennisWorld, events: TennisEvent[]): void {
   const depth = 0.72 + up * 0.2 - down * 0.42;
   const targetY = COURT.netY - depth * (COURT.netY - COURT.top) + wobble * 30;
   launchBall(ball, 'me', targetX, targetY, SHOT_SPEED + up * SHOT_SPEED_DEEP - down * SHOT_SPEED_SOFT, false);
-  me.swing = SWING_TIME;
+  // 미리 눌러 젖히는 중이었으면 바로 '맞히는 순간' 그림으로 넘긴다. 아니면 젖히기부터
+  const contactLeft = SWING_TIME * (1 - SWING_CONTACT_AT);
+  me.swing = me.swing > contactLeft ? contactLeft : SWING_TIME;
   world.pressLeft = 0;
   world.aiPlanned = false;
   world.aiChasing = false;

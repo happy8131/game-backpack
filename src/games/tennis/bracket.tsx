@@ -1,8 +1,9 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { useI18n, type MessageKey } from '@/i18n';
 
 import { PlayerName } from './player-name';
+import { TENNIS_UI_IMAGES } from './sprites';
 import { playerName } from './player-names';
 import { MY_ID } from './tournament-groups';
 import { TOURNAMENT_COLORS as C } from './tournament-theme';
@@ -64,7 +65,7 @@ export function Bracket({ state, myName }: { state: TournamentState; myName: str
         })}
       </View>
       <View style={styles.champion}>
-        <Text style={styles.trophy}>🏆</Text>
+        <Image source={TENNIS_UI_IMAGES.trophy} style={styles.trophyImage} resizeMode="contain" accessibilityIgnoresInvertColors />
         <Text style={styles.championLabel}>{t('tennis.champion')}</Text>
         <PlayerName name={champion ? playerName(state, champion, myName) : '?'} mine={champion === MY_ID} style={styles.championName} />
       </View>
@@ -148,8 +149,9 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingTop: 4,
   },
-  trophy: {
-    fontSize: 22,
+  trophyImage: {
+    width: 26,
+    height: 34,
   },
   championLabel: {
     fontSize: 14,

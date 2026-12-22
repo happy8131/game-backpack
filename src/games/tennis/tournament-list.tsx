@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useI18n } from '@/i18n';
 
 import { useStageResults } from '../stage-progress';
 import { TENNIS_GAME_ID } from './match-config';
+import { TENNIS_UI_IMAGES } from './sprites';
 import { TournamentButton, TournamentLayout, TournamentNote } from './tournament-layout';
 import { TOURNAMENT_COLORS as C } from './tournament-theme';
 import type { TournamentState } from './tournament-types';
@@ -37,7 +38,10 @@ export function TournamentList({
         </>
       }>
       <View style={styles.card}>
-        <Text style={styles.emoji}>🏟️</Text>
+        {/* 그림은 틀(View) 안에 꽉 채운다: 아이폰에서 Image에 바로 크기를 주면 원본 크기로 커져 카드를 벗어났다 */}
+        <View style={styles.banner}>
+          <Image source={TENNIS_UI_IMAGES.banner} style={styles.bannerImage} resizeMode="cover" accessibilityIgnoresInvertColors />
+        </View>
         <Text style={styles.name}>{t('tennis.tournament.open')}</Text>
         <Text style={styles.stars}>
           {'★'.repeat(best)}
@@ -60,15 +64,25 @@ const styles = StyleSheet.create({
   card: {
     alignItems: 'center',
     gap: 6,
-    paddingVertical: 28,
-    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 20,
+    paddingHorizontal: 12,
     borderRadius: 16,
     borderWidth: 2,
     borderColor: C.accent,
     backgroundColor: C.card,
+    overflow: 'hidden',
   },
-  emoji: {
-    fontSize: 52,
+  banner: {
+    alignSelf: 'stretch',
+    aspectRatio: 16 / 9,
+    borderRadius: 12,
+    overflow: 'hidden',
+    marginBottom: 6,
+  },
+  bannerImage: {
+    width: '100%',
+    height: '100%',
   },
   name: {
     fontSize: 24,

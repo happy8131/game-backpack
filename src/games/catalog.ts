@@ -97,6 +97,7 @@ export const GAME_CATALOG: GameInfo[] = [
     trialStages: 4,
     titleKey: 'games.tennis.title',
     descriptionKey: 'games.tennis.description',
+    thumbnail: require('@/assets/images/thumbnails/tennis.jpg'),
     emoji: '🎾',
     genre: 'sports',
     color: '#2f9e44',

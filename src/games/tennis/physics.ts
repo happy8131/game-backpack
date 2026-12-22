@@ -31,7 +31,10 @@ export const HIT_MAX_Z = 78;
 export const IDEAL_FRONT = 10;
 // 치기 버튼을 조금 일찍 눌러도 이 시간 동안 기억했다가 공이 오면 친다
 export const PRESS_MEMORY = 0.25;
-export const SWING_TIME = 0.28;
+// 휘두르기 보이는 시간 (2026-12-23 휘두르기 3장: 0.36은 늘어져 보여 0.24로)
+export const SWING_TIME = 0.24;
+// 휘두르기 진행(0~1)에서 '맞히는 순간' 그림이 나오는 때
+export const SWING_CONTACT_AT = 0.22;
 
 // 내 샷: 기본 빠르기, 조이스틱을 위로 밀면 더 빠르게(깊게), 아래로 당기면 느리게(짧게)
 export const SHOT_SPEED = 430;

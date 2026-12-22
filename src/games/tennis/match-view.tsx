@@ -4,6 +4,7 @@ import { useI18n } from '@/i18n';
 
 import type { DrawContext } from '../action/drawing';
 import { GameCanvas } from '../action/game-canvas';
+import { useSkiaImages } from '../action/use-skia-images';
 import { ActionHud } from '../action/ui/action-hud';
 import { ActionScreen } from '../action/ui/action-screen';
 import { PauseOverlay } from '../action/ui/pause-overlay';
@@ -16,6 +17,7 @@ import { PointBanner } from './point-banner';
 import { callPoints } from './score';
 import { ServeHint } from './serve-hint';
 import { ServeToastView } from './serve-toast';
+import { TENNIS_SPRITE_SOURCES } from './sprites';
 import { useTennisMatch, type MatchOutcome } from './use-tennis';
 import type { MatchConfig, TennisWorld } from './world';
 
@@ -31,10 +33,16 @@ type MatchViewProps = {
 export function MatchView({ config, title, onDone }: MatchViewProps) {
   const { t } = useI18n();
   const game = useTennisMatch(config);
-  const draw = useCallback((ctx: DrawContext, world: TennisWorld) => {
-    'worklet';
-    drawTennisWorld(ctx, world);
-  }, []);
+  // 그림은 로딩 화면에서 미리 불러 둔다. 혹시 아직이면 다 불러올 때까지 코트를 비워 둔다
+  const { images: sprites, ready } = useSkiaImages(TENNIS_SPRITE_SOURCES);
+  const draw = useCallback(
+    (ctx: DrawContext, world: TennisWorld) => {
+      'worklet';
+      if (!ready) return;
+      drawTennisWorld(ctx, world, sprites);
+    },
+    [sprites, ready]
+  );
 
   const { score } = game;
   const call = callPoints(score.mePoints, score.aiPoints);

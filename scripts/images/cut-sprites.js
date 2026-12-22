@@ -16,7 +16,7 @@ const path = require('path');
 const Jimp = require('jimp-compact');
 
 const ROOT = path.join(__dirname, '..', '..');
-const GAMES = ['sky-shooter', 'bubble-otter', 'runner', 'road-racer'];
+const GAMES = ['sky-shooter', 'bubble-otter', 'runner', 'road-racer', 'tennis'];
 // 배경 판정 (색 거리):
 // - HARD 안쪽이면 배경
 // - 배경이 가장자리로 갈수록 조금씩 밝아지는 그림이 있어서, 이웃 배경 칸과 STEP 안쪽으로 비슷하고
@@ -33,6 +33,8 @@ const MAX_SIDES = {
   runner: { normal: 160, boss: 320 },
   // 로드 레이서: 차·장애물이 작게 그려진다 (운전사 얼굴은 약 18)
   'road-racer': { normal: 128, boss: 128 },
+  // 테니스: 선수는 화면에서 약 44, 트로피·버튼은 조금 크게
+  tennis: { normal: 160, boss: 160 },
 };
 const PADDING = 2;
 // 배경 그림 가로 크기, 블록(무늬) 세로 크기 (가로는 비율대로: 러너 물 무늬는 2:1)
@@ -401,7 +403,8 @@ async function main() {
         }
         continue;
       }
-      const isBackground = name.startsWith('bg-');
+      // 테니스 대회 첫 화면 큰 그림(banner-*)도 배경처럼 따내지 않는다
+      const isBackground = name.startsWith('bg-') || name.startsWith('banner-');
       const isTile = name.startsWith('tile-');
       const target = path.join(outputDir, `${name}.${isBackground || isTile ? 'jpg' : 'png'}`);
       const maxSide = MAX_SIDES[game][name.includes('boss') ? 'boss' : 'normal'];

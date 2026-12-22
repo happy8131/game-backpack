@@ -1,9 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { useI18n, type MessageKey } from '@/i18n';
 
 import { Bracket } from './bracket';
 import { GroupResults } from './group-results';
+import { TENNIS_UI_IMAGES } from './sprites';
 import { TournamentButton, TournamentLayout } from './tournament-layout';
 import { starsForPlacement } from './tournament-knockout';
 import { TOURNAMENT_COLORS as C } from './tournament-theme';
@@ -44,6 +45,7 @@ export function TournamentResultView({
         </>
       }>
       <View style={[styles.card, champion && styles.championCard]}>
+        <Image source={TENNIS_UI_IMAGES.trophy} style={[styles.trophy, !champion && styles.dimTrophy]} resizeMode="contain" accessibilityIgnoresInvertColors />
         <Text style={styles.placement}>{t(PLACEMENT_KEYS[placement])}</Text>
         <Text style={styles.stars}>
           {'★'.repeat(stars)}
@@ -69,6 +71,14 @@ const styles = StyleSheet.create({
   championCard: {
     borderWidth: 2,
     borderColor: C.me,
+  },
+  trophy: {
+    width: 84,
+    height: 112,
+  },
+  // 우승이 아니면 트로피를 흐리게
+  dimTrophy: {
+    opacity: 0.35,
   },
   placement: {
     fontSize: 26,

@@ -16,6 +16,7 @@ export function moveMe(world: TennisWorld, stickX: number, stickY: number, dt: n
   world.me.x += stickX * PLAYER_SPEED * dt;
   world.me.y += stickY * PLAYER_SPEED * dt;
   clampPlayer(world.me, 'me');
+  world.me.run = Math.abs(stickX) + Math.abs(stickY) > 0.2 ? world.me.run + dt : 0;
 }
 
 // 목표 자리로 speed만큼 다가간다 (상대 선수)
@@ -25,6 +26,7 @@ export function moveToward(player: Player, x: number, y: number, speed: number, 
   const dy = y - player.y;
   const distance = Math.hypot(dx, dy);
   const step = speed * dt;
+  player.run = distance > 1 ? player.run + dt : 0;
   if (distance <= step) {
     player.x = x;
     player.y = y;
