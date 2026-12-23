@@ -85,6 +85,11 @@ export const WALK_RATIO = 0.85;
 export const SHOES_WARN_SECONDS = 2;
 // 운동화가 끝난 뒤 잠깐 무적(깜빡임) 시간 (2026-12-20 사용자 요청: 끝나자마자 몹·장애물에 당하지 않게)
 export const SHOES_AFTER_INVINCIBLE = 2;
+// 번개 운동화 (2026-12-23 사용자 요청): 신으면 몸이 SHOES_SCALE배로 커진다(그림과 부딪히는 몸 같이). 커지고 작아지는 데 SHOES_GROW_SECONDS초.
+// 자전거를 타다 신으면 자전거에서 내리고, 신은 채 자전거를 먹으면 BIKE_TO_POINTS점이 된다
+export const SHOES_SCALE = 2;
+export const SHOES_GROW_SECONDS = 0.25;
+export const BIKE_TO_POINTS = 500;
 export const GIFT_BOX_ITEMS = ['bike', 'shoes', 'bike'] as const;
 
 // 간식은 듬성듬성 (2026-12-19 사용자 의견): 남긴 간식끼리 최소 이 시간(초) × 코스 속도만큼 떨어진다.

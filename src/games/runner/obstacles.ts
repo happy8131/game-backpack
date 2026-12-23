@@ -129,7 +129,7 @@ export function checkObstacles(world: RunnerWorld, events: RunnerEvent[]): void 
     if (obstacle.hit) continue;
     const x = courseToScreenX(world, obstacle.x);
     // 달리는 사람 근처의 장애물만 본다
-    if (x > playerX + PLAYER_SIZE.width || x + obstacle.width < playerX) continue;
+    if (x > playerBox.x + playerBox.width || x + obstacle.width < playerBox.x) continue;
     // 구덩이(빠짐은 player.ts)와 스프링은 부딪히지 않는다
     if (isPit(obstacle) || obstacle.kind === 'spring') continue;
     if (world.invincible > 0 && world.shoes <= 0) continue;

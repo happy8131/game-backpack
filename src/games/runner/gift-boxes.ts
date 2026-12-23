@@ -3,7 +3,8 @@ import { spawnBurst } from '../action/particles';
 import { groundTopAt } from './ground';
 import { mountBike } from './bike';
 import { putOnShoes } from './shoes';
-import { GIFT_BOX_SIZE, ITEM_GRAVITY, ITEM_POP_SPEED, ITEM_SIZE } from './physics';
+import { BIKE_TO_POINTS, GIFT_BOX_SIZE, ITEM_GRAVITY, ITEM_POP_SPEED, ITEM_SIZE } from './physics';
+import { addScorePopup } from './score-popups';
 import { getPlayerBox } from './player';
 import type { RunnerEvent, RunnerWorld } from './world';
 
@@ -73,8 +74,13 @@ export function updateGiftBoxes(world: RunnerWorld, dt: number, events: RunnerEv
     const itemBox: Box = { x: item.x - ITEM_SIZE / 2, y: item.y - ITEM_SIZE / 2, width: ITEM_SIZE, height: ITEM_SIZE };
     if (item.vy > -ITEM_POP_SPEED * 0.5 && boxesOverlap(bodyCourse, itemBox)) {
       item.taken = true;
-      if (item.kind === 'bike') mountBike(world, events);
-      else putOnShoes(world, events);
+      if (item.kind === 'shoes') putOnShoes(world, events);
+      else if (world.shoes > 0) {
+        // 번개 운동화를 신은 채 자전거를 먹으면 타지 않고 점수로 (2026-12-23 사용자 결정)
+        world.score += BIKE_TO_POINTS;
+        addScorePopup(world, item.x, item.y - ITEM_SIZE / 2 - 6, BIKE_TO_POINTS);
+        events.push({ type: 'coin', score: world.score });
+      } else mountBike(world, events);
     }
   }
 }

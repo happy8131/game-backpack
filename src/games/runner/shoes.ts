@@ -1,5 +1,5 @@
 import { spawnBurst } from '../action/particles';
-import { PLAYER_SIZE, SHOES_AFTER_INVINCIBLE, SHOES_SECONDS } from './physics';
+import { PLAYER_SIZE, SHOES_AFTER_INVINCIBLE, SHOES_GROW_SECONDS, SHOES_SCALE, SHOES_SECONDS } from './physics';
 import type { RunnerEvent, RunnerWorld } from './world';
 
 // 번개 운동화 (worklet, 2026-12-20 18-5b): 신으면 SHOES_SECONDS초 동안 무적.
@@ -8,9 +8,18 @@ import type { RunnerEvent, RunnerWorld } from './world';
 
 const SPARK_COLORS = ['#ffe14d', '#ffffff', '#7fd4ff'] as const;
 
-// 운동화를 신는다 (이미 신고 있으면 시간을 다시 가득)
+// 몸 크기 배율: 신는 순간 SHOES_GROW_SECONDS 동안 커지고, 끝나기 직전 같은 시간 동안 작아진다
+export function shoesScale(world: RunnerWorld): number {
+  'worklet';
+  if (world.shoes <= 0) return 1;
+  const grow = Math.min(1, (SHOES_SECONDS - world.shoes) / SHOES_GROW_SECONDS, world.shoes / SHOES_GROW_SECONDS);
+  return 1 + (SHOES_SCALE - 1) * Math.max(0, grow);
+}
+
+// 운동화를 신는다 (이미 신고 있으면 시간을 다시 가득). 자전거를 타고 있었으면 내린다 (번개 운동화 상태만 남음)
 export function putOnShoes(world: RunnerWorld, events: RunnerEvent[]): void {
   'worklet';
+  world.bike = false;
   world.shoes = SHOES_SECONDS;
   events.push({ type: 'shoes' });
 }

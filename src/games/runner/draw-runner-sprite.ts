@@ -2,6 +2,7 @@ import { drawSprite } from '../action/sprites';
 import type { DrawContext } from '../action/drawing';
 import { PLAYER_SIZE, SHOES_WARN_SECONDS } from './physics';
 import { playerScreenX } from './player';
+import { shoesScale } from './shoes';
 import type { RunnerSprites } from './sprites';
 import type { RunnerWorld } from './world';
 
@@ -67,8 +68,10 @@ export function drawRunnerSprite(ctx: DrawContext, world: RunnerWorld, sprites: 
     squash = 1 + Math.sin(world.time * 4) * 0.02;
   }
   if (image === null) return false;
-  const h = height * squash;
-  const w = (image.width() / image.height()) * height;
+  // 번개 운동화: 몸이 커진다 (쓰러진 모습은 그대로)
+  const grow = down ? 1 : shoesScale(world);
+  const h = height * squash * grow;
+  const w = (image.width() / image.height()) * height * grow;
   drawSprite(ctx, image, centerX, feetY - lift - h / 2 + 1, w, h, { rotation, flipX: world.facing < 0 });
   // 번개 운동화: 몸이 노랗게 번쩍인다 (끝나기 전에는 빠르게 깜빡임)
   if (world.shoes > 0) {

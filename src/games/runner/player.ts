@@ -2,6 +2,7 @@ import type { Box } from '../action/collision';
 import { spawnBurst } from '../action/particles';
 import { knockDown } from './damage';
 import { groundTopAt } from './ground';
+import { shoesScale } from './shoes';
 import {
   BIKE_CRUISE,
   BIKE_FAST,
@@ -50,8 +51,11 @@ export function playerScreenX(world: RunnerWorld): number {
 // 판정 상자 (화면 좌표)
 export function getPlayerBox(world: RunnerWorld): Box {
   'worklet';
-  const height = PLAYER_SIZE.height;
-  return { x: playerScreenX(world), y: world.player.y - height, width: PLAYER_SIZE.width, height };
+  // 번개 운동화로 커지면 부딪히는 몸도 같이 커진다 (발 자리와 몸 가운데는 그대로). 땅·구덩이 판정은 이 상자를 쓰지 않는다
+  const scale = shoesScale(world);
+  const height = PLAYER_SIZE.height * scale;
+  const width = PLAYER_SIZE.width * (1 + (scale - 1) * 0.6);
+  return { x: playerScreenX(world) + (PLAYER_SIZE.width - width) / 2, y: world.player.y - height, width, height };
 }
 
 // 몸 앞 PAD_LOOK 안에 물 위 발판(구름·스프링·흙섬)이 있는지. 있으면 뛴 길을 걷는 빠르기로 (자전거·운동화로 지나치지 않게)
