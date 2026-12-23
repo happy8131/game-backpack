@@ -62,7 +62,7 @@ export const tr: Messages = {
   'games.lightsOff.description': 'Tüm ışıkları söndürmek için karelere dokun',
   'games.numberSlide.title': 'Sayı Kaydır',
   'games.numberSlide.description': "Taşları 1'den başlayarak sıraya diz",
-  'games.tennis.title': 'Tenis',
+  'games.tennis.title': 'Minik Tenis Şampiyonu',
   'games.tennis.description': 'Turnuvalara katıl, kupayı kazan',
   'games.runner.title': 'Acorn Adventure',
   'games.runner.description': 'Engellerden kaç ve sona kadar koş',

@@ -61,7 +61,7 @@ export const en = {
   'games.lightsOff.description': 'Tap tiles to turn off every light',
   'games.numberSlide.title': 'Number Slide',
   'games.numberSlide.description': 'Slide the tiles into order from 1',
-  'games.tennis.title': 'Tennis',
+  'games.tennis.title': 'Tiny Tennis Champ',
   'games.tennis.description': 'Enter tournaments and go for the trophy',
   'games.runner.title': 'Acorn Adventure',
   'games.runner.description': 'Dodge obstacles and run to the end',

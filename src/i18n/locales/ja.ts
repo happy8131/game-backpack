@@ -62,7 +62,7 @@ export const ja: Messages = {
   'games.lightsOff.description': 'マスを押してすべてのライトを消そう',
   'games.numberSlide.title': '数字スライド',
   'games.numberSlide.description': 'タイルを動かして1から順にそろえよう',
-  'games.tennis.title': 'テニス',
+  'games.tennis.title': 'ちびっこテニス王',
   'games.tennis.description': '大会に出て優勝をめざそう',
   'games.runner.title': 'どんぐり大冒険',
   'games.runner.description': '障害物をよけてゴールまで走ろう',

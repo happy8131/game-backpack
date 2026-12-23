@@ -62,7 +62,7 @@ export const ko: Messages = {
   'games.lightsOff.description': '칸을 눌러 모든 불을 꺼요',
   'games.numberSlide.title': '숫자 밀기',
   'games.numberSlide.description': '조각을 밀어 1부터 순서대로 맞춰요',
-  'games.tennis.title': '테니스',
+  'games.tennis.title': '꼬마 테니스왕',
   'games.tennis.description': '대회에 나가 우승을 노려요',
   'games.runner.title': '도토리 대모험',
   'games.runner.description': '장애물을 피해 끝까지 달리기',

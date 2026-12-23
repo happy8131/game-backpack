@@ -62,7 +62,7 @@ export const it: Messages = {
   'games.lightsOff.description': 'Tocca le caselle per spegnere tutte le luci',
   'games.numberSlide.title': 'Scorri numeri',
   'games.numberSlide.description': 'Fai scorrere le tessere in ordine da 1',
-  'games.tennis.title': 'Tennis',
+  'games.tennis.title': 'Piccolo Campione di Tennis',
   'games.tennis.description': 'Gioca i tornei e punta al trofeo',
   'games.runner.title': 'Acorn Adventure',
   'games.runner.description': 'Evita gli ostacoli e corri fino al traguardo',

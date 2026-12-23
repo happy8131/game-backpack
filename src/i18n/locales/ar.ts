@@ -62,7 +62,7 @@ export const ar: Messages = {
   'games.lightsOff.description': 'انقر على المربعات لإطفاء كل الأضواء',
   'games.numberSlide.title': 'انزلاق الأرقام',
   'games.numberSlide.description': 'حرّك القطع لترتيبها بدءًا من 1',
-  'games.tennis.title': 'تنس',
+  'games.tennis.title': 'بطل التنس الصغير',
   'games.tennis.description': 'شارك في البطولات واسعَ إلى الكأس',
   'games.runner.title': 'Acorn Adventure',
   'games.runner.description': 'تفادَ العقبات واركض حتى النهاية',

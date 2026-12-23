@@ -62,7 +62,7 @@ export const th: Messages = {
   'games.lightsOff.description': 'แตะช่องเพื่อปิดไฟให้หมดทุกดวง',
   'games.numberSlide.title': 'เลื่อนตัวเลข',
   'games.numberSlide.description': 'เลื่อนแผ่นให้เรียงจาก 1',
-  'games.tennis.title': 'เทนนิส',
+  'games.tennis.title': 'แชมป์เทนนิสตัวจิ๋ว',
   'games.tennis.description': 'ลงแข่งทัวร์นาเมนต์และคว้าแชมป์',
   'games.runner.title': 'Acorn Adventure',
   'games.runner.description': 'หลบสิ่งกีดขวางแล้ววิ่งให้ถึงเส้นชัย',

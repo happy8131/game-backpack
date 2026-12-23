@@ -62,7 +62,7 @@ export const id: Messages = {
   'games.lightsOff.description': 'Ketuk petak untuk mematikan semua lampu',
   'games.numberSlide.title': 'Geser Angka',
   'games.numberSlide.description': 'Geser ubin agar urut mulai dari 1',
-  'games.tennis.title': 'Tenis',
+  'games.tennis.title': 'Juara Tenis Cilik',
   'games.tennis.description': 'Ikuti turnamen dan rebut trofinya',
   'games.runner.title': 'Acorn Adventure',
   'games.runner.description': 'Hindari rintangan dan lari sampai garis akhir',

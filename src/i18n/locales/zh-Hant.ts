@@ -62,7 +62,7 @@ export const zhHant: Messages = {
   'games.lightsOff.description': '點擊格子，把燈全部關掉',
   'games.numberSlide.title': '數字滑塊',
   'games.numberSlide.description': '滑動方塊，從 1 依序排好',
-  'games.tennis.title': '網球',
+  'games.tennis.title': '小小網球王',
   'games.tennis.description': '參加比賽，挑戰冠軍',
   'games.runner.title': 'Acorn Adventure',
   'games.runner.description': '閃避障礙物，跑到終點',
