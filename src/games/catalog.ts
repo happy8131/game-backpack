@@ -14,6 +14,7 @@ export const GAME_CATALOG: GameInfo[] = [
     genre: 'puzzle',
     color: '#e5484d',
     thumbnail: require('@/assets/images/thumbnails/tic-tac-toe.jpg'),
+    loadingImage: require('@/assets/images/loading/tic-tac-toe.jpg'),
     minTier: 'free',
   },
   {
@@ -24,6 +25,7 @@ export const GAME_CATALOG: GameInfo[] = [
     genre: 'puzzle',
     color: '#8e4ec6',
     thumbnail: require('@/assets/images/thumbnails/memory-match.jpg'),
+    loadingImage: require('@/assets/images/loading/memory-match.jpg'),
     minTier: 'free',
   },
   {
@@ -34,6 +36,7 @@ export const GAME_CATALOG: GameInfo[] = [
     genre: 'puzzle',
     color: '#f5a524',
     thumbnail: require('@/assets/images/thumbnails/lights-off.jpg'),
+    loadingImage: require('@/assets/images/loading/lights-off.jpg'),
     minTier: 'free',
   },
   // 숫자 밀기 (2026-12-21, 19-1): 무료 퍼즐
@@ -45,6 +48,7 @@ export const GAME_CATALOG: GameInfo[] = [
     genre: 'puzzle',
     color: '#d9822b',
     thumbnail: require('@/assets/images/thumbnails/number-slide.jpg'),
+    loadingImage: require('@/assets/images/loading/number-slide.jpg'),
     minTier: 'free',
   },
   {
@@ -56,6 +60,7 @@ export const GAME_CATALOG: GameInfo[] = [
     genre: 'platformer',
     color: '#3c87f7',
     thumbnail: require('@/assets/images/thumbnails/runner.jpg'),
+    loadingImage: require('@/assets/images/loading/runner.jpg'),
     minTier: 'basic',
   },
   {
@@ -67,6 +72,7 @@ export const GAME_CATALOG: GameInfo[] = [
     genre: 'shooter',
     color: '#1d3a8a',
     thumbnail: require('@/assets/images/thumbnails/sky-shooter.jpg'),
+    loadingImage: require('@/assets/images/loading/sky-shooter.jpg'),
     minTier: 'basic',
   },
   {
@@ -78,6 +84,7 @@ export const GAME_CATALOG: GameInfo[] = [
     genre: 'arcadeShooter',
     color: '#0e9fb8',
     thumbnail: require('@/assets/images/thumbnails/bubble-otter.jpg'),
+    loadingImage: require('@/assets/images/loading/bubble-otter.jpg'),
     minTier: 'basic',
   },
   {
@@ -89,6 +96,7 @@ export const GAME_CATALOG: GameInfo[] = [
     genre: 'racing',
     color: '#f76b15',
     thumbnail: require('@/assets/images/thumbnails/road-racer.jpg'),
+    loadingImage: require('@/assets/images/loading/road-racer.jpg'),
     minTier: 'basic',
   },
   // 테니스 (2026-12-21, 19-2): 대회 하나, 8강까지 무료·4강부터 구독 (내 경기 차례 0~5 중 앞 4개, 2026-12-22 사용자 결정)
@@ -98,6 +106,7 @@ export const GAME_CATALOG: GameInfo[] = [
     titleKey: 'games.tennis.title',
     descriptionKey: 'games.tennis.description',
     thumbnail: require('@/assets/images/thumbnails/tennis.jpg'),
+    loadingImage: require('@/assets/images/loading/tennis.jpg'),
     emoji: '🎾',
     genre: 'sports',
     color: '#2f9e44',

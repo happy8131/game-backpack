@@ -15,7 +15,9 @@ import { LoadingTips } from './loading-tips';
 const LOADING_MS = 1600;
 // 이때부터 "거의 다 왔어요..."
 const ALMOST_MS = 1000;
-const THUMB_WIDTH = 168;
+// 로딩 그림 크기 (2026-12-23 "더 크게" 168 → 화면 폭의 92%, 큰 화면에서는 최대 440)
+const THUMB_WIDTH = '92%';
+const THUMB_MAX_WIDTH = 440;
 
 type GameLoadingProps = {
   info: GameLoadingInfo;
@@ -119,11 +121,12 @@ const styles = StyleSheet.create({
   },
   thumbFrame: {
     width: THUMB_WIDTH,
+    maxWidth: THUMB_MAX_WIDTH,
     aspectRatio: 16 / 9,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    borderRadius: 12,
+    borderRadius: 16,
     backgroundColor: 'rgba(255, 255, 255, 0.12)',
   },
   thumb: {

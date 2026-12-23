@@ -366,3 +366,7 @@
 - 2026-12-23 선물 상자를 몸·자전거로 깨면 뒤로 밀림(pushBack, 약 16만큼: 0.24초·133, 아이템 튀는 빠르기 420→340). 시뮬: 자전거로 깬 뒤 아이템 먹음 2/33 → 27/33, ▶ 누른 채 23/35(못 먹은 건 시험 배치로 구덩이에 빠진 경우).
 - 2026-12-23 구름다리 살짝 줄임(하늘 구름 머무는 시간 0.07~0.19·늦게 0.06·여유 10, 하늘길 구름 56~80), 하마 줄임(머무는 시간 0.3~0.44, 물 위 높이 17). 봇 건너기 모두 9/9, 하마 멈춤 0, 문제 0.
 - 2026-12-23 테니스 이름 "꼬마 테니스왕"(Tiny Tennis Champ), 12개 언어 games.tennis.title.
+- 한 일: 로딩 그림 9장을 preview/loading/에 넣음(tennis·runner·sky-shooter·bubble-otter·road-racer·tic-tac-toe·memory-match·lights-off·number-slide). 16:9, 홈 카드와 다른 장면. 게임 코드·thumbnails 스크립트는 안 건드림.
+- 막힌 점: 없음.
+- 다음: 사용자가 npm run thumbnails 하고 로딩 화면에 연결.
+- 2026-12-23 로딩 화면 그림을 홈 카드와 다르게: preview/loading → assets/images/loading (npm run thumbnails가 같이 처리), catalog loadingImage(없으면 thumbnail).

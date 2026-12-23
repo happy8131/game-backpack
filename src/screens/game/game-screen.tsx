@@ -60,7 +60,7 @@ export function GameScreen({ gameId }: GameScreenProps) {
       {/* 스크롤은 게임 안(GameLayout의 판 영역)에서만 일어난다 */}
       {renderBody()}
       {showLoading && game && (
-        <GameLoading info={loadingInfo} thumbnail={game.thumbnail} emoji={game.emoji} title={t(game.titleKey)} onStart={() => setStarted(true)} />
+        <GameLoading info={loadingInfo} thumbnail={game.loadingImage ?? game.thumbnail} emoji={game.emoji} title={t(game.titleKey)} onStart={() => setStarted(true)} />
       )}
       {/* 로딩 화면에서도 나가기·소리 버튼 */}
       {showLoading && <GameTopBar />}
