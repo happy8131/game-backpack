@@ -11,6 +11,8 @@ import {
   STUMBLE_SLOW,
   WALK_RATIO,
   COYOTE_SECONDS,
+  GIFT_PUSH_SECONDS,
+  GIFT_PUSH_SPEED,
   GRAVITY,
   JUMP_SPEED,
   PLAYER_SIZE,
@@ -95,6 +97,13 @@ function blockedAt(world: RunnerWorld, x: number): boolean {
 // 번개 운동화는 보통처럼 ◀ ▶로 조종하고(안 누르면 멈춤) 빠르기만 빠르다 (2026-12-20 사용자 결정, 자전거보다 먼저)
 function stepWalk(world: RunnerWorld, dt: number): void {
   'worklet';
+  // 상자를 몸으로 깬 직후: 뒤로 밀려나며 점점 멈춘다 (앞으로 못 감, 벽·화면 왼쪽 끝에서 멈춤)
+  if (world.pushBack > 0) {
+    const back = GIFT_PUSH_SPEED * (world.pushBack / GIFT_PUSH_SECONDS) * dt;
+    const next = Math.max(world.distance - back, world.scroll + SCREEN_LEFT_MARGIN, 0);
+    if (!blockedAt(world, next + 3)) world.distance = next;
+    return;
+  }
   // 장애물에 부딪혀 휘청이는 동안은 느리게
   const slow = world.stumble > 0 ? STUMBLE_SLOW : 1;
   // 스프링 발판에서 튀어 오른 동안 앞으로는 걷는 빠르기 (자전거는 안 눌러도 앞으로)

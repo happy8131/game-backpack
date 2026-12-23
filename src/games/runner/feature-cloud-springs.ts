@@ -16,7 +16,8 @@ export type CloudSpringOptions = {
 };
 
 // 작은 구름 폭, 구름에 내려서는 자리(왼쪽 끝에서), 구름 오른쪽 끝에서 이만큼 앞에서 뛴다
-const CLOUD_WIDTH = { min: 64, max: 92 };
+// 2026-12-23 살짝 줄임 64~92 → 56~80
+const CLOUD_WIDTH = { min: 56, max: 80 };
 const CLOUD_LAND_IN = 26;
 const CLOUD_TAKEOFF_IN = 12;
 // 높이 범위 (윗면, 화면 좌표): 스프링은 물 바로 위~조금 위, 구름은 높이

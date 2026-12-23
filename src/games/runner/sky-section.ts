@@ -26,12 +26,13 @@ export type SectionOptions = {
 
 // 계획보다 이만큼 일찍 뛰어도 / 이만큼 늦게까지(구름 끝) 뛸 수 있게 (초)
 // 2026-12-21 "구름다리도 너무 커": 0.14·0.12 → 0.1·0.07 (구름 폭 약 70~110)
+// 2026-12-23 "구름다리 살짝 줄여": 늦게 0.07 → 0.06
 const EARLY_SECONDS = 0.1;
-const LATE_SECONDS = 0.07;
+const LATE_SECONDS = 0.06;
 // 구름 위에 머무는 시간 범위(초), 2단 점프로 뛰는 비율 (물고기 없을 때)
-// 2026-12-21: 0.38~0.7 → 0.1~0.24 (구름을 작게). 하마는 몸이 커서 예전 그대로
-const STAY_SECONDS = { min: 0.1, max: 0.24 };
-const HIPPO_STAY_SECONDS = { min: 0.38, max: 0.55 };
+// 2026-12-21: 0.38~0.7 → 0.1~0.24 (구름을 작게). 2026-12-23 살짝 더 작게 0.07~0.19, 하마도 0.38~0.55 → 0.3~0.44
+const STAY_SECONDS = { min: 0.07, max: 0.19 };
+const HIPPO_STAY_SECONDS = { min: 0.3, max: 0.44 };
 // 2026-12-19: 2단 점프가 없어져 0 (예전 0.3)
 const DOUBLE_SHARE = 0;
 // 구름 높이 범위 (발이 닿는 윗면, 화면 좌표)
@@ -116,7 +117,7 @@ export function createSkySection(entry: number, courseSpeed: number, level: numb
     const stayRange = hippo ? HIPPO_STAY_SECONDS : STAY_SECONDS;
     const stay = between(random, stayRange.min, stayRange.max);
     const nextTakeoff = landing + speed * stay;
-    const left = landing - speed * EARLY_SECONDS * options.window - 14 - ownMargin;
+    const left = landing - speed * EARLY_SECONDS * options.window - 10 - ownMargin;
     const right = nextTakeoff + speed * LATE_SECONDS * options.window + (moving ? speed * MOVING_MARGIN_SECONDS : 0);
     clouds.push({
       x: left,

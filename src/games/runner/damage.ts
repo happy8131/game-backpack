@@ -79,6 +79,7 @@ export function respawn(world: RunnerWorld, events: RunnerEvent[]): void {
   world.bike = false;
   world.shoes = 0;
   world.stumble = 0;
+  world.pushBack = 0;
   world.padFlight = false;
   world.playerVx = 0;
   world.energy = ENERGY_SECONDS;

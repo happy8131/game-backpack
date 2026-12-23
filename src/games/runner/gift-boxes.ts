@@ -3,7 +3,7 @@ import { spawnBurst } from '../action/particles';
 import { groundTopAt } from './ground';
 import { mountBike } from './bike';
 import { putOnShoes } from './shoes';
-import { BIKE_TO_POINTS, GIFT_BOX_SIZE, ITEM_GRAVITY, ITEM_POP_SPEED, ITEM_SIZE } from './physics';
+import { BIKE_TO_POINTS, GIFT_BOX_SIZE, GIFT_PUSH_SECONDS, ITEM_GRAVITY, ITEM_POP_SPEED, ITEM_SIZE } from './physics';
 import { addScorePopup } from './score-popups';
 import { getPlayerBox } from './player';
 import type { RunnerEvent, RunnerWorld } from './world';
@@ -58,7 +58,14 @@ export function updateGiftBoxes(world: RunnerWorld, dt: number, events: RunnerEv
   const body = getPlayerBox(world);
   const bodyCourse: Box = { x: world.distance, y: body.y, width: body.width, height: body.height };
   for (const box of world.giftBoxes) {
-    if (!box.opened && boxesOverlap(bodyCourse, giftBoxRect(box))) openGiftBox(world, box, events);
+    if (!box.opened && boxesOverlap(bodyCourse, giftBoxRect(box))) {
+      openGiftBox(world, box, events);
+      // 몸·자전거로 깨면 뒤로 살짝 밀려서 튀어나온 아이템을 먹을 수 있게 (도토리로 깨면 안 밀림)
+      if (world.shoes <= 0) {
+        world.pushBack = GIFT_PUSH_SECONDS;
+        world.shake = Math.max(world.shake, 0.12);
+      }
+    }
   }
   for (const item of world.items) {
     if (item.taken) continue;

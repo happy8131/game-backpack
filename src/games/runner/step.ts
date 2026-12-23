@@ -76,6 +76,7 @@ export function stepRunner(world: RunnerWorld, dt: number, touch: TouchInput, ev
   world.shake = Math.max(0, world.shake - dt);
   world.invincible = Math.max(0, world.invincible - dt);
   world.stumble = Math.max(0, world.stumble - dt);
+  world.pushBack = Math.max(0, world.pushBack - dt);
   updateClouds(world, dt);
   updateCamera(world, dt, world.phase === 'ready');
   updateFlyingBike(world, dt);

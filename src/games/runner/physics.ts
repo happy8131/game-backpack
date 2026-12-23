@@ -61,11 +61,15 @@ export const STUMBLE_SLOW = 0.5;
 export const MOB_KINDS = ['birdHigh'] as const;
 
 // 선물 상자와 아이템 (2026-12-19 18-5b, gift-boxes.ts): 상자 크기, 코스 안 상자 자리(길이 비율),
-// 깨면 아이템이 튀어 오르는 속도·떨어지는 중력·크기
+// 깨면 아이템이 튀어 오르는 속도(2026-12-23 420 → 340: 덜 높이 튀어 지나치지 않게)·떨어지는 중력·크기
 export const GIFT_BOX_SIZE = 30;
 export const GIFT_BOX_RATIOS = [0.14, 0.47, 0.8] as const;
-export const ITEM_POP_SPEED = 420;
+export const ITEM_POP_SPEED = 340;
 export const ITEM_GRAVITY = 1500;
+// 몸이나 자전거로 상자를 깨면 뒤로 살짝 밀린다 (2026-12-23 사용자 요청: 자전거로 깨면 아이템을 지나쳐 버려서).
+// GIFT_PUSH_SECONDS초 동안 처음 GIFT_PUSH_SPEED로 밀리다 점점 멈춘다 (약 16만큼, 35·22·18은 많이 밀려 줄임), 번개 운동화는 안 밀린다
+export const GIFT_PUSH_SECONDS = 0.24;
+export const GIFT_PUSH_SPEED = 133;
 export const ITEM_SIZE = 28;
 // 전기자전거: 앞으로만 간다. 그냥 두면 BIKE_CRUISE배, ▶ 누르면 BIKE_FAST배, ◀ 누르면 BIKE_SLOW배로 앞으로.
 // 탄 채 맞으면 쓰러지는 대신 자전거만 날아가고 BIKE_LOST_INVINCIBLE초 무적. 날아가는 자전거 회전 빠르기
@@ -85,9 +89,9 @@ export const WALK_RATIO = 0.85;
 export const SHOES_WARN_SECONDS = 2;
 // 운동화가 끝난 뒤 잠깐 무적(깜빡임) 시간 (2026-12-20 사용자 요청: 끝나자마자 몹·장애물에 당하지 않게)
 export const SHOES_AFTER_INVINCIBLE = 2;
-// 번개 운동화 (2026-12-23 사용자 요청): 신으면 몸이 SHOES_SCALE배로 커진다(그림과 부딪히는 몸 같이). 커지고 작아지는 데 SHOES_GROW_SECONDS초.
+// 번개 운동화 (2026-12-23 사용자 요청, 2배는 커서 1.75배로): 신으면 몸이 SHOES_SCALE배로 커진다(그림과 부딪히는 몸 같이). 커지고 작아지는 데 SHOES_GROW_SECONDS초.
 // 자전거를 타다 신으면 자전거에서 내리고, 신은 채 자전거를 먹으면 BIKE_TO_POINTS점이 된다
-export const SHOES_SCALE = 2;
+export const SHOES_SCALE = 1.75;
 export const SHOES_GROW_SECONDS = 0.25;
 export const BIKE_TO_POINTS = 500;
 export const GIFT_BOX_ITEMS = ['bike', 'shoes', 'bike'] as const;
@@ -126,7 +130,8 @@ export const CLOUD_SLIDE = 26;
 export const CLOUD_SLIDE_SPEED = 2.2;
 // 타면 가라앉는 하마 (18-5d): 물 위로 나온 높이, 서 있는 동안 가라앉는 빠르기, 내리면 떠오르는 빠르기,
 // 이만큼 가라앉으면 물속으로 들어가 더는 못 밟는다 (그 위에 있으면 물에 빠짐)
-export const HIPPO_ABOVE_WATER = 20;
+// 2026-12-23 하마 크기 줄임 20 → 17 (그림도 이 높이에 맞춰 작아짐)
+export const HIPPO_ABOVE_WATER = 17;
 export const HIPPO_SINK_SPEED = 30;
 export const HIPPO_RISE_SPEED = 45;
 export const HIPPO_SINK_MAX = 40;

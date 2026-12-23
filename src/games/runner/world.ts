@@ -69,6 +69,8 @@ export type RunnerWorld = {
   shoes: number;
   // 장애물에 부딪혀 휘청이는 남은 시간(초)과 에너지가 마지막으로 깎인 시각
   stumble: number;
+  // 몸(자전거)으로 선물 상자를 깨서 뒤로 밀려나는 남은 시간(초). 이 동안은 앞으로 못 간다
+  pushBack: number;
   // 스프링 발판(스프링 물길)에서 튀어 올라 공중에 있는 동안: 앞으로는 늘 걷는 빠르기로 (자전거·운동화도). 다음 발판에 맞게
   padFlight: boolean;
   // 이번 프레임 사람의 가로 빠르기 (코스 단위/초, 뒤로 가면 음수)
@@ -228,6 +230,7 @@ export function createRunnerWorld(stage: RunnerStage): RunnerWorld {
     bike: false,
     shoes: 0,
     stumble: 0,
+    pushBack: 0,
     padFlight: false,
     playerVx: 0,
     energyHitTime: -10,
