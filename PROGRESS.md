@@ -370,3 +370,4 @@
 - 막힌 점: 없음.
 - 다음: 사용자가 npm run thumbnails 하고 로딩 화면에 연결.
 - 2026-12-23 로딩 화면 그림을 홈 카드와 다르게: preview/loading → assets/images/loading (npm run thumbnails가 같이 처리), catalog loadingImage(없으면 thumbnail).
+- 2026-12-23 테니스 첫 화면 그림 틀 16:9 → 5:4 (세로로 늘림). 남는 자리 채우기(flexGrow)는 아이폰에서 그림 원래 크기로 커져 화면을 넘쳐 되돌림.

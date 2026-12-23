@@ -73,9 +73,11 @@ const styles = StyleSheet.create({
     backgroundColor: C.card,
     overflow: 'hidden',
   },
+  // 그림 틀 비율 (2026-12-23 아래 빈자리를 줄이려고 16:9 → 5:4로 세로를 늘림, 양옆은 조금 잘림.
+  // 남는 자리만큼 늘리기는 아이폰에서 그림 원래 크기로 커져 화면을 넘쳐서 쓰지 않는다)
   banner: {
     alignSelf: 'stretch',
-    aspectRatio: 16 / 9,
+    aspectRatio: 5 / 4,
     borderRadius: 12,
     overflow: 'hidden',
     marginBottom: 6,
