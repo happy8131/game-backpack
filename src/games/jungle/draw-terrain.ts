@@ -1,5 +1,5 @@
 import { fillBox, fillCircle, fillPolygon, type DrawContext } from '../action/drawing';
-import { JUNGLE_WORLD_SIZE } from './physics';
+import { DRAW_BLEED, JUNGLE_WORLD_SIZE } from './physics';
 import type { JungleWorld } from './world';
 
 // 땅·발판·깃발·결승 (코드 그림). 좌표는 코스 좌표 (화면 이동은 draw.ts에서)
@@ -14,12 +14,13 @@ const PLANK_DARK = '#84562a';
 export function drawGround(ctx: DrawContext, world: JungleWorld): void {
   'worklet';
   const left = world.cameraX - 20;
-  const right = world.cameraX + JUNGLE_WORLD_SIZE.width + 20;
+  const right = world.cameraX + JUNGLE_WORLD_SIZE.width + 60;
   const ground = world.level.ground;
   for (let i = 0; i < ground.length; i++) {
     const piece = ground[i];
     if (piece.x + piece.width < left || piece.x > right) continue;
-    const height = JUNGLE_WORLD_SIZE.height - piece.top + 40;
+    // 세로 화면에서 게임판 아래 남는 곳까지 흙으로
+    const height = JUNGLE_WORLD_SIZE.height - piece.top + DRAW_BLEED;
     fillBox(ctx, { x: piece.x, y: piece.top, width: piece.width, height }, DIRT);
     // 흙 무늬
     for (let x = piece.x + 14; x < piece.x + piece.width - 8; x += 38) {

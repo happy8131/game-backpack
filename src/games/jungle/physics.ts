@@ -1,8 +1,11 @@
 import type { Size } from '../action/viewport';
 
 // 정글 모험 규칙 상수 (19-3a, 2026-12-25). 단위는 게임 세계 단위와 초
-// 세계는 도토리 대모험과 같은 가로 비율. 땅 아래 띠(GROUND_Y 아래)에 조작 버튼이 겹친다
-export const JUNGLE_WORLD_SIZE: Size = { width: 586, height: 270 };
+// 세로 화면 (2026-12-25 사용자 요청, 가로 → 세로): 보이는 폭을 340으로 줄이고 높이(땅 위치)는 그대로.
+// 화면에 남는 위·아래는 하늘과 흙으로 채운다 (GameCanvas bleed). 조작 버튼은 게임판 아래
+export const JUNGLE_WORLD_SIZE: Size = { width: 340, height: 270 };
+// 세로 화면에서 세계 밖까지 그리는 여유 (하늘 위, 흙 아래, 양옆)
+export const DRAW_BLEED = 600;
 export const GROUND_Y = 215;
 // 이보다 아래로 떨어지면 구덩이에 빠진 것
 export const FALL_LIMIT = JUNGLE_WORLD_SIZE.height + 40;
@@ -43,8 +46,7 @@ export const ROLL_HEIGHT = 22;
 export const GRAB_DISTANCE = 30;
 export const CARRY_SPEED_RATE = 0.85;
 export const COCONUT_RADIUS = 9;
-// 던지기: 가슴 높이에서 앞으로 낮게 던져 땅에서 굴러간다 (높이 던지면 바로 앞 땅 적 위로 넘어가 버려서 낮게)
-export const THROW_SPEED_X = 380;
+// 던지기: 가슴 높이에서 앞으로 낮게 던져 땅에서 굴러간다 (높이 던지면 바로 앞 땅 적 위로 넘어가 버려서 낮게). 옆으로 빠르기는 heroes.ts
 export const THROW_SPEED_Y = -80;
 // 던지는 높이: 발에서 몸 높이보다 이만큼 아래 (가슴)
 export const THROW_HEIGHT_DROP = 6;
@@ -54,8 +56,14 @@ export const COCONUT_MAX_KILLS = 2;
 // 화면 밖으로 이만큼 나가면 없앤다
 export const COCONUT_OFFSCREEN = 80;
 
-// 맞음: 하트 3개. 쓰러진 뒤 잠시 뒤 마지막 깃발에서 다시, 잠깐 무적
-export const MAX_HEARTS = 3;
+// 목숨 (2026-12-25 사용자 결정): 🎈×1로 시작. 혼자일 때 맞거나 구덩이에 빠지면 하나 잃고, 0이 되면 게임 오버.
+// 쓰러진 뒤 잠시 뒤 마지막 깃발에서 다시, 잠깐 무적
+export const START_LIVES = 1;
+// 한 판에서 과일을 이만큼 모을 때마다 목숨 +1 (큰 송이는 과일 10개로 센다)
+export const FRUITS_PER_LIFE = 30;
+export const FRUIT_BUNCH_VALUE = 10;
+// 풍선: 닿으면 목숨 + (빨강 1, 초록 2, 파랑 3)
+export const BALLOON_RADIUS = 10;
 export const DOWN_SECONDS = 1.1;
 export const RESPAWN_INVINCIBLE = 1.5;
 
@@ -66,5 +74,29 @@ export const DOWN_PENALTY = 300;
 export const FRUIT_RADIUS = 8;
 
 // 화면 따라가기: 주인공이 화면 왼쪽에서 이 비율쯤에 오도록
-export const CAMERA_LEAD = 0.36;
+export const CAMERA_LEAD = 0.3;
 export const CAMERA_FOLLOW = 8;
+
+// 둘이 있을 때 맞으면 맞은 쪽은 도망가고 짝이 나온다. 그동안 잠깐 무적 (19-3b)
+export const SWAP_HIT_INVINCIBLE = 1.2;
+// 날다람쥐가 투구 쓴 적을 밟고 튕긴 직후 그 적과 다시 닿아도 봐주는 시간
+export const BOUNCE_GRACE = 0.15;
+// 상자 (짝 상자·동물 상자) 크기
+export const BOX_SIZE = 26;
+
+// 대나무 대포 (19-3b): 들어가면 숨는다. 자동 대포는 잠시 뒤 정해진 방향으로, 도는 대포는 ⤴를 누를 때 바라보는 방향으로 쏜다
+export const CANNON_RADIUS = 20;
+export const CANNON_AUTO_DELAY = 0.4;
+export const LAUNCH_SPEED = 520;
+// 쏜 뒤 이 시간 동안 곧게 날고, 그다음은 떨어진다
+export const LAUNCH_STRAIGHT_SECONDS = 0.6;
+// 막 나온 대포에 바로 다시 들어가지 않게
+export const CANNON_REENTER_SECONDS = 0.3;
+
+// 덩굴 (19-3b): 혼자 흔들린다. 공중에서 닿으면 매달리고, ⤴로 뛰어내린다 (◀ ▶를 누르고 있으면 그쪽, 아니면 흔들리는 쪽)
+export const VINE_SWING = 0.6;
+export const VINE_PERIOD = 2.2;
+export const VINE_GRAB_DISTANCE = 24;
+export const VINE_RELEASE_SPEED = 300;
+export const VINE_RELEASE_JUMP = 560;
+export const VINE_REGRAB_SECONDS = 0.35;

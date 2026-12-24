@@ -5,5 +5,5 @@ export const JUNGLE_LOADING: GameLoadingInfo = {
   backgroundTop: '#0f2a14',
   backgroundBottom: '#3f8a35',
   accentColor: '#ffd23f',
-  tips: ['loading.jungle.tip1', 'loading.jungle.tip2', 'loading.jungle.tip3'],
+  tips: ['loading.jungle.tip1', 'loading.jungle.tip2', 'loading.jungle.tip3', 'loading.jungle.tip4', 'loading.jungle.tip5', 'loading.jungle.tip6'],
 };

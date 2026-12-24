@@ -1,3 +1,4 @@
+import { GLIDE_FALL_SPEED, HERO_SPECS } from './heroes';
 import {
   AIR_ACCEL,
   CARRY_SPEED_RATE,
@@ -8,17 +9,16 @@ import {
   JUMP_SPEED,
   MAX_FALL_SPEED,
   MOMENTUM_DECAY,
-  PLAYER_WIDTH,
   ROLL_AIR_JUMP_SECONDS,
   ROLL_COOLDOWN,
   ROLL_SECONDS,
-  ROLL_SPEED,
-  WALK_SPEED,
 } from './physics';
+import { CHARGE_COOLDOWN, CHARGE_SECONDS, CHARGE_SPEED, RIDE_SPECS } from './ride-specs';
 import { blockHorizontal, landingTop, supportAt } from './terrain';
-import type { JungleEvent, JungleWorld } from './world';
+import { bodyHalfWidth, type JungleEvent, type JungleWorld } from './world';
 
-// 주인공 움직임 (worklet): 걷기, 누르는 시간만큼 점프, 구르기(구르다 뛰기), 중력, 땅·발판에 서기, 벽에 막히기
+// 주인공 움직임 (worklet): 걷기, 누르는 시간만큼 점프, 구르기(구르다 뛰기), 중력, 땅·발판에 서기, 벽에 막히기.
+// 19-3b: 주인공마다 빠르기가 다르고(heroes.ts), 탔으면 동물 빠르기·점프(ride-specs.ts), 날다람쥐 활강, 멧돼지 돌진
 
 export type JungleAction = {
   dir: -1 | 0 | 1;
@@ -32,13 +32,31 @@ function approach(value: number, target: number, amount: number): number {
   return Math.max(target, value - amount);
 }
 
-// 구르기 시작 (땅 위에서, 쉬는 시간이 끝났을 때만)
+// 걷는 빠르기 (탔으면 동물, 아니면 주인공. 코코넛을 들면 조금 느리게)
+function walkSpeedOf(world: JungleWorld): number {
+  'worklet';
+  if (world.ride >= 0) return RIDE_SPECS[world.animals[world.ride].kind].walkSpeed;
+  return HERO_SPECS[world.hero].walkSpeed * (world.player.carrying >= 0 ? CARRY_SPEED_RATE : 1);
+}
+
+// 구르기 시작 (땅 위에서, 쉬는 시간이 끝났을 때만, 안 탔을 때)
 export function startRoll(world: JungleWorld, events: JungleEvent[]): void {
   'worklet';
   const player = world.player;
+  if (world.ride >= 0) return;
   if (!player.onGround || player.rollTime > 0 || player.rollCooldown > 0 || player.carrying >= 0) return;
   player.rollTime = ROLL_SECONDS;
   events.push({ type: 'roll' });
+}
+
+// 멧돼지 돌진 시작 (땅 위에서)
+export function startCharge(world: JungleWorld, events: JungleEvent[]): void {
+  'worklet';
+  const player = world.player;
+  if (world.ride < 0 || world.animals[world.ride].kind !== 'boar') return;
+  if (!player.onGround || player.chargeTime > 0 || player.rollCooldown > 0) return;
+  player.chargeTime = CHARGE_SECONDS;
+  events.push({ type: 'charge' });
 }
 
 function tryJump(world: JungleWorld, events: JungleEvent[]): void {
@@ -48,14 +66,14 @@ function tryJump(world: JungleWorld, events: JungleEvent[]): void {
   const canJump =
     player.onGround || player.airTime < COYOTE_SECONDS || (rolling && player.airTime < ROLL_AIR_JUMP_SECONDS);
   if (!canJump || player.rising) return;
-  player.vy = -JUMP_SPEED;
+  player.vy = -(world.ride >= 0 ? RIDE_SPECS[world.animals[world.ride].kind].jumpSpeed : JUMP_SPEED);
   player.rising = true;
   player.onGround = false;
   // 한 번 뛰면 다시 땅에 닿을 때까지 또 못 뛴다
   player.airTime = 1;
   if (rolling) {
     // 구르다 뛰면 구르는 빠르기가 그대로 남아 멀리 뛴다
-    player.momentum = ROLL_SPEED;
+    player.momentum = HERO_SPECS[world.hero].rollSpeed;
     player.rollTime = 0;
     player.rollCooldown = ROLL_COOLDOWN;
   }
@@ -66,12 +84,13 @@ function moveHorizontal(world: JungleWorld, dt: number): void {
   'worklet';
   const player = world.player;
   const nextX = player.x + player.vx * dt;
-  const half = PLAYER_WIDTH / 2;
+  const half = bodyHalfWidth(world);
   const blocked = blockHorizontal(world.level.ground, nextX - half, nextX + half, player.y, player.vx);
   if (blocked !== null) {
     player.x = player.vx > 0 ? blocked - half : blocked + half;
     player.vx = 0;
     player.momentum = 0;
+    player.chargeTime = 0;
   } else {
     player.x = nextX;
   }
@@ -83,10 +102,11 @@ function moveHorizontal(world: JungleWorld, dt: number): void {
   if (player.x > world.level.length - half) player.x = world.level.length - half;
 }
 
-function moveVertical(world: JungleWorld, dt: number): void {
+function moveVertical(world: JungleWorld, dt: number, jumpHeld: boolean): void {
   'worklet';
   const player = world.player;
-  const half = PLAYER_WIDTH / 2;
+  const half = bodyHalfWidth(world);
+  player.gliding = false;
   if (player.onGround && !supportAt(world.level.ground, world.level.platforms, player.x - half, player.x + half, player.y)) {
     // 걸어서 끝을 벗어나면 떨어진다
     player.onGround = false;
@@ -94,6 +114,11 @@ function moveVertical(world: JungleWorld, dt: number): void {
   }
   if (player.onGround) return;
   player.vy = Math.min(MAX_FALL_SPEED, player.vy + GRAVITY * dt);
+  // 날다람쥐: 떨어질 때 ⤴를 누르고 있으면 천천히 내려온다
+  if (HERO_SPECS[world.hero].glide && world.ride < 0 && jumpHeld && player.vy > GLIDE_FALL_SPEED && player.carrying < 0) {
+    player.vy = GLIDE_FALL_SPEED;
+    player.gliding = true;
+  }
   const prevBottom = player.y;
   player.y += player.vy * dt;
   player.airTime += dt;
@@ -120,10 +145,18 @@ export function stepPlayer(world: JungleWorld, dt: number, action: JungleAction,
   }
 
   const rolling = player.rollTime > 0;
-  if (!rolling && action.dir !== 0) player.facing = action.dir;
-  const walk = WALK_SPEED * (player.carrying >= 0 ? CARRY_SPEED_RATE : 1);
-  if (rolling) {
-    player.vx = player.facing * ROLL_SPEED;
+  const charging = player.chargeTime > 0;
+  if (!rolling && !charging && action.dir !== 0) player.facing = action.dir;
+  const walk = walkSpeedOf(world);
+  if (charging) {
+    player.vx = player.facing * CHARGE_SPEED;
+    player.chargeTime -= dt;
+    if (player.chargeTime <= 0) {
+      player.chargeTime = 0;
+      player.rollCooldown = CHARGE_COOLDOWN;
+    }
+  } else if (rolling) {
+    player.vx = player.facing * HERO_SPECS[world.hero].rollSpeed;
     player.rollTime -= dt;
     if (player.rollTime <= 0) {
       player.rollTime = 0;
@@ -139,6 +172,6 @@ export function stepPlayer(world: JungleWorld, dt: number, action: JungleAction,
   }
 
   moveHorizontal(world, dt);
-  moveVertical(world, dt);
+  moveVertical(world, dt, action.jumpHeld);
   if (player.onGround) player.walkCycle += Math.abs(player.vx) * dt;
 }

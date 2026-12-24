@@ -1,13 +1,17 @@
 import type { Particle } from '../action/particles';
 import { ENEMY_SPECS, type EnemyKind } from './enemy-specs';
-import type { GroundPiece, JungleLevel, PlatformPiece } from './level';
-import { MAX_HEARTS, PLAYER_HEIGHT, PLAYER_WIDTH } from './physics';
+import { TRAIL_LENGTH, type HeroKind } from './heroes';
+import type { BalloonKind, BoxPlacement, GroundPiece, JungleLevel, PlatformPiece } from './level';
+import { PLAYER_HEIGHT, PLAYER_WIDTH, ROLL_HEIGHT, START_LIVES } from './physics';
+import { RIDE_HEIGHT, RIDE_WIDTH, type RideKind } from './ride-specs';
 import { groundTopAt } from './terrain';
 
 // 정글 모험 세계 상태 (UI 스레드에서 매 프레임 바뀜)
 
 export type JunglePhase = 'ready' | 'running' | 'down' | 'cleared' | 'failed';
 export type DownReason = 'hit' | 'pit';
+// 보통 / 대포 안 / 대포로 날아가는 중 / 덩굴에 매달림 (19-3b)
+export type PlayerMode = 'normal' | 'cannon' | 'launched' | 'vine';
 
 export type JunglePlayer = {
   // 몸 왼쪽 위가 아니라 발 가운데 기준: x = 가운데, y = 발바닥
@@ -30,6 +34,23 @@ export type JunglePlayer = {
   carrying: number;
   // 걷기 그림 흔들림용 누적 거리
   walkCycle: number;
+  // 날다람쥐 활강 중인지 (그림)
+  gliding: boolean;
+  mode: PlayerMode;
+  // 들어간 대포 번호와 들어간 뒤 흐른 시간, 쏜 뒤 곧게 날 남은 시간
+  cannon: number;
+  cannonTime: number;
+  launchTime: number;
+  // 막 나온 대포 (잠깐 다시 안 들어감)
+  lastCannon: number;
+  lastCannonTime: number;
+  // 매달린 덩굴 번호와 잡은 자리(매달린 곳부터 길이), 막 놓은 덩굴
+  vine: number;
+  vineLength: number;
+  lastVine: number;
+  lastVineTime: number;
+  // 멧돼지 돌진 남은 시간
+  chargeTime: number;
 };
 
 export type JungleEnemy = {
@@ -53,7 +74,11 @@ export type JungleEnemy = {
 
 export type CoconutState = 'idle' | 'held' | 'thrown' | 'broken';
 
+// 들고 던지는 것: 코코넛, 또는 🐾 짝 상자 (2026-12-25 사용자 요청: 짝 상자는 들어 던져 깨야 짝이 나온다)
+export type CarryKind = 'coconut' | 'partner';
+
 export type JungleCoconut = {
+  kind: CarryKind;
   x: number;
   // 가운데 높이
   y: number;
@@ -66,7 +91,46 @@ export type JungleCoconut = {
   homeY: number;
 };
 
-export type JungleFruit = { x: number; y: number; taken: boolean };
+// value: 과일 몇 개로 세는지 (보통 1, 큰 송이 10)
+export type JungleFruit = { x: number; y: number; value: number; taken: boolean };
+
+export type JungleBalloon = { kind: BalloonKind; x: number; y: number; taken: boolean };
+
+// 상자: 아래 가운데 기준
+export type JungleBox = { kind: BoxPlacement['kind']; x: number; y: number; broken: boolean };
+
+// 탈 것 동물: 상자 안 / 서 있음 / 타는 중 / 맞아서 달아나는 중 / 대포 앞에서 떠나는 중 / 없어짐
+export type AnimalState = 'boxed' | 'standing' | 'ridden' | 'fleeing' | 'leaving' | 'gone';
+export type JungleAnimal = {
+  kind: RideKind;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  facing: 1 | -1;
+  state: AnimalState;
+  onGround: boolean;
+  // 달아나는 남은 시간
+  fleeTime: number;
+  homeX: number;
+  homeY: number;
+  walkCycle: number;
+};
+
+export type JungleCannon = {
+  kind: 'auto' | 'rotate';
+  x: number;
+  y: number;
+  // 지금 바라보는 방향 (라디안, 0 = 오른쪽)
+  angle: number;
+  // 도는 빠르기 (라디안/초, 자동 대포는 0)
+  speed: number;
+};
+
+export type JungleVine = { x: number; y: number; length: number; phase: number };
+
+// 맞아서 화면 밖으로 도망가는 주인공 (그림만)
+export type JungleFleer = { kind: HeroKind; x: number; y: number; vx: number; vy: number; facing: 1 | -1; time: number };
 
 export type JungleEvent =
   | { type: 'start' }
@@ -78,7 +142,22 @@ export type JungleEvent =
   | { type: 'defeat'; score: number }
   | { type: 'coconutBreak' }
   | { type: 'checkpoint' }
-  | { type: 'down'; reason: DownReason; hearts: number; score: number }
+  // 앞 주인공·짝·탄 것이 바뀌었을 때 (화면 버튼 모양)
+  | { type: 'team'; hero: HeroKind; hasPartner: boolean; ride: RideKind | null }
+  | { type: 'swap' }
+  | { type: 'swapHit' }
+  | { type: 'partnerJoin' }
+  | { type: 'boxBreak' }
+  | { type: 'mount' }
+  | { type: 'rideLost' }
+  | { type: 'charge' }
+  | { type: 'bounce' }
+  | { type: 'cannonEnter' }
+  | { type: 'cannonFire' }
+  | { type: 'vineGrab' }
+  | { type: 'vineJump' }
+  | { type: 'lifeUp'; lives: number }
+  | { type: 'down'; reason: DownReason; lives: number; score: number }
   | { type: 'respawn' }
   | { type: 'fail'; reason: DownReason }
   | { type: 'clear'; score: number; fruits: number; hits: number };
@@ -93,11 +172,27 @@ export type JungleWorld = {
     platforms: readonly PlatformPiece[];
   };
   player: JunglePlayer;
+  // 앞에서 조종하는 주인공과 따라오는 짝 (없으면 null)
+  hero: HeroKind;
+  partner: HeroKind | null;
+  // 짝이 따라올 지난 자리 (오래된 것부터)
+  trail: { x: number; y: number; facing: 1 | -1 }[];
+  fleers: JungleFleer[];
+  // 타고 있는 동물 번호 (-1이면 안 탐)
+  ride: number;
+  animals: JungleAnimal[];
+  boxes: JungleBox[];
+  cannons: JungleCannon[];
+  vines: JungleVine[];
   enemies: JungleEnemy[];
   coconuts: JungleCoconut[];
   fruits: JungleFruit[];
+  balloons: JungleBalloon[];
   particles: Particle[];
-  hearts: number;
+  // 남은 목숨 (0이 되면 게임 오버)
+  lives: number;
+  // 과일로 받은 목숨 수 (FRUITS_PER_LIFE마다 하나)
+  fruitLives: number;
   score: number;
   hits: number;
   fruitsTaken: number;
@@ -106,6 +201,8 @@ export type JungleWorld = {
   downTime: number;
   downReason: DownReason;
   invincible: number;
+  // 날다람쥐가 투구 쓴 적을 밟고 튕긴 직후 봐주는 시간 (깜빡이지 않음)
+  grace: number;
   cameraX: number;
   time: number;
   shake: number;
@@ -127,6 +224,18 @@ function createPlayer(level: JungleLevel['ground'], x: number): JunglePlayer {
     momentum: 0,
     carrying: -1,
     walkCycle: 0,
+    gliding: false,
+    mode: 'normal',
+    cannon: -1,
+    cannonTime: 0,
+    launchTime: 0,
+    lastCannon: -1,
+    lastCannonTime: 0,
+    vine: -1,
+    vineLength: 0,
+    lastVine: -1,
+    lastVineTime: 0,
+    chargeTime: 0,
   };
 }
 
@@ -135,6 +244,8 @@ function pieceRange(ground: readonly GroundPiece[], x: number): { min: number; m
   const piece = ground.find((item) => x >= item.x && x <= item.x + item.width);
   return piece ? { min: piece.x + 4, max: piece.x + piece.width - 4 } : { min: x, max: x };
 }
+
+const DEG = Math.PI / 180;
 
 export function createJungleWorld(level: JungleLevel): JungleWorld {
   const enemies = level.enemies.map((placement): JungleEnemy => {
@@ -160,8 +271,38 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
   });
   const coconuts = level.coconuts.map((item): JungleCoconut => {
     const top = item.y ?? groundTopAt(level.ground, item.x) ?? 215;
-    return { x: item.x, y: top - 9, vx: 0, vy: 0, state: 'idle', kills: 0, spin: 0, homeX: item.x, homeY: top - 9 };
+    return { kind: 'coconut', x: item.x, y: top - 9, vx: 0, vy: 0, state: 'idle', kills: 0, spin: 0, homeX: item.x, homeY: top - 9 };
   });
+  // 짝 상자는 코코넛처럼 들고 던진다 (깨지면 짝이 나온다)
+  for (const item of level.boxes) {
+    if (item.kind !== 'partner') continue;
+    const top = item.y ?? groundTopAt(level.ground, item.x) ?? 215;
+    coconuts.push({ kind: 'partner', x: item.x, y: top - 9, vx: 0, vy: 0, state: 'idle', kills: 0, spin: 0, homeX: item.x, homeY: top - 9 });
+  }
+  // 동물 상자 (밟아서 깬다)
+  const boxes = level.boxes.filter((item) => item.kind !== 'partner').map(
+    (item): JungleBox => ({ kind: item.kind, x: item.x, y: item.y ?? groundTopAt(level.ground, item.x) ?? 215, broken: false })
+  );
+  // 동물 상자마다 그 안의 동물 하나
+  const animals: JungleAnimal[] = [];
+  for (const box of boxes) {
+    if (box.kind === 'partner') continue;
+    animals.push({
+      kind: box.kind,
+      x: box.x,
+      y: box.y,
+      vx: 0,
+      vy: 0,
+      facing: 1,
+      state: 'boxed',
+      onGround: true,
+      fleeTime: 0,
+      homeX: box.x,
+      homeY: box.y,
+      walkCycle: 0,
+    });
+  }
+  const player = createPlayer(level.ground, level.start);
   return {
     phase: 'ready',
     level: {
@@ -171,12 +312,32 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
       ground: level.ground,
       platforms: level.platforms,
     },
-    player: createPlayer(level.ground, level.start),
+    player,
+    // 곰 혼자 시작한다. 🐾 짝 상자를 깨야 날다람쥐가 합류한다 (2026-12-25 사용자 결정)
+    hero: 'bear',
+    partner: null,
+    trail: Array.from({ length: TRAIL_LENGTH }, () => ({ x: player.x - 20, y: player.y, facing: 1 as const })),
+    fleers: [],
+    ride: -1,
+    animals,
+    boxes,
+    cannons: level.cannons.map(
+      (item): JungleCannon => ({
+        kind: item.kind,
+        x: item.x,
+        y: item.y,
+        angle: item.angle * DEG,
+        speed: item.kind === 'rotate' ? item.speed * DEG : 0,
+      })
+    ),
+    vines: level.vines.map((item): JungleVine => ({ x: item.x, y: item.y, length: item.length, phase: item.phase ?? 0 })),
     enemies,
     coconuts,
-    fruits: level.fruits.map((fruit) => ({ x: fruit.x, y: fruit.y, taken: false })),
+    fruits: level.fruits.map((fruit) => ({ x: fruit.x, y: fruit.y, value: fruit.value ?? 1, taken: false })),
+    balloons: level.balloons.map((item) => ({ kind: item.kind, x: item.x, y: item.y, taken: false })),
     particles: [],
-    hearts: MAX_HEARTS,
+    lives: START_LIVES,
+    fruitLives: 0,
     score: 0,
     hits: 0,
     fruitsTaken: 0,
@@ -184,6 +345,7 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
     downTime: 0,
     downReason: 'hit',
     invincible: 0,
+    grace: 0,
     cameraX: 0,
     time: 0,
     shake: 0,
@@ -191,11 +353,31 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
   };
 }
 
-// 주인공 몸 상자 (구를 때는 낮아짐)
-export function playerBox(player: JunglePlayer, rollHeight: number): { x: number; y: number; width: number; height: number } {
+// 몸 폭의 절반 (탔으면 동물 크기)
+export function bodyHalfWidth(world: JungleWorld): number {
   'worklet';
-  const height = player.rollTime > 0 ? rollHeight : PLAYER_HEIGHT;
-  return { x: player.x - PLAYER_WIDTH / 2, y: player.y - height, width: PLAYER_WIDTH, height };
+  return (world.ride >= 0 ? RIDE_WIDTH : PLAYER_WIDTH) / 2;
+}
+
+// 주인공 몸 상자 (구를 때는 낮아지고, 탔으면 동물까지)
+export function playerBox(world: JungleWorld): { x: number; y: number; width: number; height: number } {
+  'worklet';
+  const player = world.player;
+  const riding = world.ride >= 0;
+  const width = riding ? RIDE_WIDTH : PLAYER_WIDTH;
+  const height = riding ? RIDE_HEIGHT : player.rollTime > 0 ? ROLL_HEIGHT : PLAYER_HEIGHT;
+  return { x: player.x - width / 2, y: player.y - height, width, height };
+}
+
+// 앞 주인공·짝·탄 것이 바뀌었음을 화면에 알린다
+export function pushTeam(world: JungleWorld, events: JungleEvent[]): void {
+  'worklet';
+  events.push({
+    type: 'team',
+    hero: world.hero,
+    hasPartner: world.partner !== null,
+    ride: world.ride >= 0 ? world.animals[world.ride].kind : null,
+  });
 }
 
 // 다시 시작할 때 주인공을 깃발 자리에 세운다
@@ -214,4 +396,16 @@ export function placePlayer(world: JungleWorld, x: number): void {
   player.rollCooldown = 0;
   player.momentum = 0;
   player.carrying = -1;
+  player.gliding = false;
+  player.mode = 'normal';
+  player.cannon = -1;
+  player.lastCannon = -1;
+  player.vine = -1;
+  player.lastVine = -1;
+  player.chargeTime = 0;
+  for (let i = 0; i < world.trail.length; i++) {
+    world.trail[i].x = x - 20;
+    world.trail[i].y = player.y;
+    world.trail[i].facing = 1;
+  }
 }

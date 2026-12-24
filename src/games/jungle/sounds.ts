@@ -11,6 +11,8 @@ export const jungleSounds = createSoundSet({
   grab: require('@/assets/sounds/games/runner/item.wav'),
   throw: require('@/assets/sounds/games/runner/throw.wav'),
   checkpoint: require('@/assets/sounds/games/runner/spring.wav'),
+  // 19-3b: 대포 쏘기
+  boom: require('@/assets/sounds/games/runner/bossHit.wav'),
 });
 
 // 배경음은 19-3d에서 만든다

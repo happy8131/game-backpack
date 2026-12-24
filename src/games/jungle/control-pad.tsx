@@ -7,12 +7,25 @@ import { useI18n } from '@/i18n';
 import type { TouchInput } from '../action/touch-input';
 import { HoldButton } from '../action/ui/hold-button';
 import { HorizontalJoystick } from '../action/ui/joystick';
+import type { RideKind } from './ride-specs';
 
 const BUTTON_SIZE = 64;
 
+type ControlPadProps = { input: SharedValue<TouchInput>; carrying: boolean; ride: RideKind | null };
+
+// 구르기 버튼 모양과 읽어 줄 말: 멧돼지를 타면 돌진, 캥거루를 타면 쉼(흐리게), 들고 있으면 던지기, 아니면 구르기
+function rollButtonLook(carrying: boolean, ride: RideKind | null) {
+  if (ride === 'boar') return { label: '🐗', key: 'jungle.charge', idle: false } as const;
+  if (ride === 'kangaroo') return { label: '🦘', key: 'jungle.rideIdle', idle: true } as const;
+  if (carrying) return { label: '🥥', key: 'jungle.throw', idle: false } as const;
+  return { label: '🌀', key: 'jungle.roll', idle: false } as const;
+}
+
 // 정글 모험 조작 (19-3a, 2026-12-25 사용자 결정): 왼쪽 ◀ ▶ 조이스틱, 오른쪽 점프·구르기 버튼.
-// 점프는 누르고 있는 동안 높이 뛴다 (jumpHeld). 구르기 버튼은 코코넛 옆이면 집기, 들고 있으면 던지기 (carrying일 때 🥥 모양)
-export function JungleControlPad({ input, carrying }: { input: SharedValue<TouchInput>; carrying: boolean }) {
+// 점프는 누르고 있는 동안 높이 뛴다 (jumpHeld, 날다람쥐는 떨어질 때 누르고 있으면 활강).
+// 구르기 버튼은 코코넛 옆이면 집기, 들고 있으면 던지기, 멧돼지를 타면 돌진 (19-3b)
+export function JungleControlPad({ input, carrying, ride }: ControlPadProps) {
+  const look = rollButtonLook(carrying, ride);
   const { t } = useI18n();
 
   const setDirection = (direction: -1 | 0 | 1) => {
@@ -59,11 +72,11 @@ export function JungleControlPad({ input, carrying }: { input: SharedValue<Touch
       <View style={styles.group}>
         <HoldButton label="⤴" accessibilityLabel={t('jungle.jump')} onDown={pressJump} onUp={releaseJump} style={styles.button} />
         <HoldButton
-          label={carrying ? '🥥' : '🌀'}
-          accessibilityLabel={t(carrying ? 'jungle.throw' : 'jungle.roll')}
+          label={look.label}
+          accessibilityLabel={t(look.key)}
           onDown={pressRoll}
           onUp={nothing}
-          style={styles.button}
+          style={look.idle ? { ...styles.button, ...styles.idle } : styles.button}
         />
       </View>
     </View>
@@ -84,5 +97,8 @@ const styles = StyleSheet.create({
   button: {
     width: BUTTON_SIZE,
     height: BUTTON_SIZE,
+  },
+  idle: {
+    opacity: 0.4,
   },
 });

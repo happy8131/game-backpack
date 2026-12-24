@@ -1,6 +1,7 @@
-import { fruitArc, fruitRow, type JungleLevel } from '../level';
+import { fruitArc, fruitBunch, fruitRow, type JungleLevel } from '../level';
 
-// 1스테이지: 걷기·점프·밟기를 익힌다 (두더지·개구리, 걸어서 넘는 구덩이 둘, 계단 하나)
+// 1스테이지: 걷기·점프·밟기를 익힌다 (두더지·개구리, 걸어서 넘는 구덩이 둘, 계단 하나).
+// 19-3b: 곰 혼자 시작. 앞쪽 짝 상자를 들어 던져 깨면 날다람쥐가 합류하고, 한 대 맞으면 짝이 대신 나온다. 깃발 뒤에도 짝 상자
 export const LEVEL_1: JungleLevel = {
   length: 2500,
   start: 60,
@@ -25,8 +26,18 @@ export const LEVEL_1: JungleLevel = {
     { kind: 'frog', x: 2220 },
   ],
   coconuts: [],
+  boxes: [
+    { kind: 'partner', x: 260 },
+    { kind: 'partner', x: 1360 },
+  ],
+  cannons: [],
+  vines: [],
+  // 빨강 풍선: 첫 발판 위에서 한 번 더 뛰어야 닿는다
+  balloons: [{ kind: 'red', x: 440, y: 80 }],
   fruits: [
     ...fruitRow(412, 132, 3),
+    // 큰 송이 (과일 10개): 높은 발판 위
+    fruitBunch(1125, 98),
     ...fruitArc(690, 192, 4, 90, 60),
     ...fruitRow(1098, 125, 3),
     ...fruitRow(1400, 162, 4),

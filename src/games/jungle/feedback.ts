@@ -52,7 +52,45 @@ export function playJungleFeedback(event: JungleEvent): void {
       commonSounds.play('fail');
       vibrate('error');
       break;
+    // 19-3b: 두 주인공·상자·탈 것·대포·덩굴 (소리는 19-3d에서 이 게임 것으로)
+    case 'swap':
+    case 'lifeUp':
+      jungleSounds.play('checkpoint');
+      vibrate('success');
+      break;
+    case 'partnerJoin':
+    case 'cannonEnter':
+      jungleSounds.play('grab');
+      vibrate('selection');
+      break;
+    case 'swapHit':
+    case 'rideLost':
+      jungleSounds.play('hit');
+      vibrate('medium');
+      break;
+    case 'boxBreak':
+      jungleSounds.play('stomp');
+      vibrate('light');
+      break;
+    case 'mount':
+    case 'bounce':
+      jungleSounds.play('checkpoint');
+      vibrate('light');
+      break;
+    case 'charge':
+    case 'vineGrab':
+      jungleSounds.play('roll');
+      vibrate('selection');
+      break;
+    case 'cannonFire':
+      jungleSounds.play('boom');
+      vibrate('medium');
+      break;
+    case 'vineJump':
+      jungleSounds.play('jump');
+      break;
     case 'respawn':
+    case 'team':
       break;
   }
 }

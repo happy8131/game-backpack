@@ -1,13 +1,18 @@
 import { updateParticles } from '../action/particles';
 import type { TouchInput } from '../action/touch-input';
+import { stepBoxes } from './boxes';
 import { updateCamera } from './camera';
+import { stepInCannon, stepLaunched, tryEnterCannon, updateCannons } from './cannons';
 import { grabCoconut, hitWithHeldCoconut, nearbyCoconut, throwCoconut, updateCoconuts } from './carry';
 import { resolveCombat } from './combat';
 import { stepDown } from './damage';
 import { updateEnemies } from './enemies';
 import { WALK_SPEED } from './physics';
-import { startRoll, stepPlayer, type JungleAction } from './player';
-import { checkProgress, collectFruits } from './progress';
+import { startCharge, startRoll, stepPlayer, type JungleAction } from './player';
+import { checkProgress, collectBalloons, collectFruits } from './progress';
+import { mountStanding, updateAnimals } from './rides';
+import { recordTrail, swapHeroes, updateFleers } from './team';
+import { stepOnVine, tryGrabVine, updateVineTimer } from './vines';
 import type { JungleEvent, JungleWorld } from './world';
 
 // 정글 모험 한 프레임 (worklet)
@@ -23,9 +28,13 @@ function readAction(touch: TouchInput): JungleAction {
   return { dir, jumpPressed: touch.jumpPresses > 0, jumpHeld: touch.jumpHeld };
 }
 
-// 구르기 버튼: 들고 있으면 던지기, 발밑에 코코넛이 있으면 집기, 아니면 구르기
+// 구르기 버튼: 탔으면 멧돼지 돌진(캥거루는 없음), 들고 있으면 던지기, 발밑에 코코넛이 있으면 집기, 아니면 구르기
 function pressRollButton(world: JungleWorld, events: JungleEvent[]): void {
   'worklet';
+  if (world.ride >= 0) {
+    startCharge(world, events);
+    return;
+  }
   if (world.player.carrying >= 0) {
     throwCoconut(world, events);
     return;
@@ -38,18 +47,51 @@ function pressRollButton(world: JungleWorld, events: JungleEvent[]): void {
   startRoll(world, events);
 }
 
+// 주인공 움직임: 대포 안 / 대포로 날아감 / 덩굴 / 보통
+function movePlayer(world: JungleWorld, dt: number, touch: TouchInput, action: JungleAction, events: JungleEvent[]): void {
+  'worklet';
+  const player = world.player;
+  if (player.mode === 'cannon') {
+    stepInCannon(world, dt, action.jumpPressed, events);
+    return;
+  }
+  if (player.mode === 'launched') {
+    stepLaunched(world, dt);
+    tryEnterCannon(world, events);
+    return;
+  }
+  if (player.mode === 'vine') {
+    stepOnVine(world, action.dir, action.jumpPressed, events);
+    return;
+  }
+  if (touch.shootPresses > 0) pressRollButton(world, events);
+  stepPlayer(world, dt, action, events);
+  tryEnterCannon(world, events);
+  tryGrabVine(world, events);
+}
+
 function stepRunning(world: JungleWorld, dt: number, touch: TouchInput, events: JungleEvent[]): void {
   'worklet';
   const action = readAction(touch);
-  if (touch.shootPresses > 0) pressRollButton(world, events);
+  world.grace = Math.max(0, world.grace - dt);
+  updateCannons(world, dt);
+  updateVineTimer(world, dt);
+  if (touch.swapPresses > 0) swapHeroes(world, events);
   const prevBottom = world.player.y;
-  stepPlayer(world, dt, action, events);
+  movePlayer(world, dt, touch, action, events);
   updateCoconuts(world, dt, events);
   updateEnemies(world, dt);
-  hitWithHeldCoconut(world, events);
-  resolveCombat(world, prevBottom, action.jumpHeld, events);
-  if (world.phase !== 'running') return;
+  updateAnimals(world, dt);
+  if (world.player.mode !== 'cannon') {
+    hitWithHeldCoconut(world, events);
+    resolveCombat(world, prevBottom, action.jumpHeld, events);
+    if (world.phase !== 'running') return;
+    stepBoxes(world, prevBottom, events);
+    mountStanding(world, prevBottom, events);
+  }
+  recordTrail(world);
   collectFruits(world, events);
+  collectBalloons(world, events);
   checkProgress(world, events);
 }
 
@@ -59,6 +101,7 @@ export function stepJungle(world: JungleWorld, dt: number, touch: TouchInput, ev
   world.particles = updateParticles(world.particles, dt);
   world.shake = Math.max(0, world.shake - dt);
   world.invincible = Math.max(0, world.invincible - dt);
+  updateFleers(world, dt);
 
   switch (world.phase) {
     case 'ready':
@@ -76,6 +119,7 @@ export function stepJungle(world: JungleWorld, dt: number, touch: TouchInput, ev
     case 'down':
       updateEnemies(world, dt);
       updateCoconuts(world, dt, events);
+      updateAnimals(world, dt);
       stepDown(world, dt, events);
       // 다시 시작했으면 화면을 바로 깃발 자리로
       if ((world.phase as string) === 'running') updateCamera(world, dt, true);
@@ -87,6 +131,8 @@ export function stepJungle(world: JungleWorld, dt: number, touch: TouchInput, ev
       if (world.player.x < world.level.length - 20) world.player.x += WALK_SPEED * 0.6 * dt;
       world.player.walkCycle += WALK_SPEED * 0.6 * dt;
       updateEnemies(world, dt);
+      updateAnimals(world, dt);
+      recordTrail(world);
       return;
     case 'failed':
       return;

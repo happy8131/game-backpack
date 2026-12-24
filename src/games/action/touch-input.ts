@@ -20,6 +20,8 @@ export type TouchInput = {
   shootPresses: number;
   // 점프 버튼을 누르고 있는지 (정글 모험: 누르는 시간으로 점프 높이 조절, 2026-12-25)
   jumpHeld: boolean;
+  // 바꾸기 버튼 누른 횟수 (정글 모험: 곰 ⇄ 날다람쥐, 2026-12-25)
+  swapPresses: number;
   // 상하좌우 조이스틱 (테니스, action/ui/stick-joystick.tsx): -1~1, 오른쪽·아래가 +. 손을 떼면 0
   stickX: number;
   stickY: number;
@@ -38,6 +40,7 @@ export function createTouchInput(): TouchInput {
     jumpPresses: 0,
     shootPresses: 0,
     jumpHeld: false,
+    swapPresses: 0,
     stickX: 0,
     stickY: 0,
   };
@@ -49,6 +52,7 @@ export function clearTouchFrame(input: TouchInput): void {
   input.presses = 0;
   input.jumpPresses = 0;
   input.shootPresses = 0;
+  input.swapPresses = 0;
   input.dragX = 0;
   input.dragY = 0;
 }

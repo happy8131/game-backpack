@@ -29,6 +29,7 @@ const NO_INPUT: TouchInput = {
   jumpPresses: 0,
   shootPresses: 0,
   jumpHeld: false,
+  swapPresses: 0,
   stickX: 0,
   stickY: 0,
 };
