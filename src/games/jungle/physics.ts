@@ -1,0 +1,70 @@
+import type { Size } from '../action/viewport';
+
+// 정글 모험 규칙 상수 (19-3a, 2026-12-25). 단위는 게임 세계 단위와 초
+// 세계는 도토리 대모험과 같은 가로 비율. 땅 아래 띠(GROUND_Y 아래)에 조작 버튼이 겹친다
+export const JUNGLE_WORLD_SIZE: Size = { width: 586, height: 270 };
+export const GROUND_Y = 215;
+// 이보다 아래로 떨어지면 구덩이에 빠진 것
+export const FALL_LIMIT = JUNGLE_WORLD_SIZE.height + 40;
+
+// 주인공 (아기 곰): 몸 크기, 걷기, 점프
+export const PLAYER_WIDTH = 24;
+export const PLAYER_HEIGHT = 30;
+export const WALK_SPEED = 150;
+// 땅에서 걷기 빠르기가 붙는 정도, 공중에서 방향을 바꾸는 정도 (초당)
+export const GROUND_ACCEL = 1600;
+export const AIR_ACCEL = 900;
+export const GRAVITY = 2000;
+// 점프: 꾹 누르면 약 100 높이, 짧게 누르면 손을 뗄 때 위로 가는 빠르기를 줄여 약 절반
+export const JUMP_SPEED = 640;
+export const JUMP_CUT = 0.5;
+// 땅 끝을 막 벗어난 뒤에도 점프를 받아 주는 시간
+export const COYOTE_SECONDS = 0.08;
+export const MAX_FALL_SPEED = 900;
+
+// 밟기: 밟으면 튕긴다. 점프를 누르고 있으면 더 높이
+export const STOMP_BOUNCE = 380;
+export const STOMP_BOUNCE_HELD = 600;
+// 이만큼 위에서 내려와 닿으면 밟은 것으로 본다
+export const STOMP_TOLERANCE = 8;
+
+// 구르기: 앞으로 빠르게 굴러 적을 쓰러뜨린다. 잡을 때마다 길어지고, 구르는 중엔 땅을 벗어나도 잠깐 점프할 수 있다
+export const ROLL_SECONDS = 0.45;
+export const ROLL_SPEED = 300;
+export const ROLL_EXTEND = 0.25;
+export const ROLL_COOLDOWN = 0.3;
+export const ROLL_AIR_JUMP_SECONDS = 0.15;
+// 구르다 뛰면 앞으로 가는 빠르기가 남는다. 공중에서 천천히 줄어든다 (초당 비율)
+export const MOMENTUM_DECAY = 0.6;
+// 구를 때 몸 높이 (공처럼 작아짐)
+export const ROLL_HEIGHT = 22;
+
+// 코코넛: 몸 앞 이 거리 안에서 구르기 버튼 = 집기. 들면 조금 느리게 걷는다
+export const GRAB_DISTANCE = 30;
+export const CARRY_SPEED_RATE = 0.85;
+export const COCONUT_RADIUS = 9;
+// 던지기: 가슴 높이에서 앞으로 낮게 던져 땅에서 굴러간다 (높이 던지면 바로 앞 땅 적 위로 넘어가 버려서 낮게)
+export const THROW_SPEED_X = 380;
+export const THROW_SPEED_Y = -80;
+// 던지는 높이: 발에서 몸 높이보다 이만큼 아래 (가슴)
+export const THROW_HEIGHT_DROP = 6;
+export const COCONUT_GRAVITY = 1400;
+// 굴러가며 잡을 수 있는 적 수. 다음 적·벽에 닿으면 깨진다
+export const COCONUT_MAX_KILLS = 2;
+// 화면 밖으로 이만큼 나가면 없앤다
+export const COCONUT_OFFSCREEN = 80;
+
+// 맞음: 하트 3개. 쓰러진 뒤 잠시 뒤 마지막 깃발에서 다시, 잠깐 무적
+export const MAX_HEARTS = 3;
+export const DOWN_SECONDS = 1.1;
+export const RESPAWN_INVINCIBLE = 1.5;
+
+// 점수: 과일, 적 잡기. 쓰러지면 깎인다 (별은 점수 비율로, 쓰러지면 그만큼 별이 줄어든다)
+export const FRUIT_POINTS = 100;
+export const ENEMY_POINTS = 200;
+export const DOWN_PENALTY = 300;
+export const FRUIT_RADIUS = 8;
+
+// 화면 따라가기: 주인공이 화면 왼쪽에서 이 비율쯤에 오도록
+export const CAMERA_LEAD = 0.36;
+export const CAMERA_FOLLOW = 8;

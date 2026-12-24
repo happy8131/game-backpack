@@ -1,0 +1,60 @@
+import { fillBox, fillCircle, fillPolygon, type DrawContext } from '../action/drawing';
+import { JUNGLE_WORLD_SIZE } from './physics';
+import type { JungleWorld } from './world';
+
+// 땅·발판·깃발·결승 (코드 그림). 좌표는 코스 좌표 (화면 이동은 draw.ts에서)
+
+const DIRT = '#8a5a2b';
+const DIRT_DARK = '#6b4220';
+const GRASS = '#4caf3c';
+const GRASS_LIGHT = '#7dd35a';
+const PLANK = '#b07a3e';
+const PLANK_DARK = '#84562a';
+
+export function drawGround(ctx: DrawContext, world: JungleWorld): void {
+  'worklet';
+  const left = world.cameraX - 20;
+  const right = world.cameraX + JUNGLE_WORLD_SIZE.width + 20;
+  const ground = world.level.ground;
+  for (let i = 0; i < ground.length; i++) {
+    const piece = ground[i];
+    if (piece.x + piece.width < left || piece.x > right) continue;
+    const height = JUNGLE_WORLD_SIZE.height - piece.top + 40;
+    fillBox(ctx, { x: piece.x, y: piece.top, width: piece.width, height }, DIRT);
+    // 흙 무늬
+    for (let x = piece.x + 14; x < piece.x + piece.width - 8; x += 38) {
+      fillCircle(ctx, { x, y: piece.top + 26 + ((x * 7) % 17), radius: 3 }, DIRT_DARK);
+    }
+    fillBox(ctx, { x: piece.x, y: piece.top, width: piece.width, height: 8 }, GRASS);
+    fillBox(ctx, { x: piece.x, y: piece.top, width: piece.width, height: 3 }, GRASS_LIGHT);
+  }
+  const platforms = world.level.platforms;
+  for (let i = 0; i < platforms.length; i++) {
+    const plat = platforms[i];
+    if (plat.x + plat.width < left || plat.x > right) continue;
+    fillBox(ctx, { x: plat.x, y: plat.y, width: plat.width, height: 9 }, PLANK, 3);
+    fillBox(ctx, { x: plat.x, y: plat.y + 6, width: plat.width, height: 3 }, PLANK_DARK, 2);
+  }
+}
+
+// 깃발 (지난 깃발은 노란 깃발), 결승 문
+export function drawFlags(ctx: DrawContext, world: JungleWorld): void {
+  'worklet';
+  const flags = world.level.checkpoints;
+  for (let i = 0; i < flags.length; i++) {
+    const x = flags[i];
+    let top = 215;
+    for (let k = 0; k < world.level.ground.length; k++) {
+      const piece = world.level.ground[k];
+      if (x >= piece.x && x <= piece.x + piece.width) top = piece.top;
+    }
+    const passed = world.checkpointX >= x;
+    fillBox(ctx, { x: x - 1.5, y: top - 46, width: 3, height: 46 }, '#5a4a3a');
+    fillPolygon(ctx, [[x + 1.5, top - 46], [x + 24, top - 39], [x + 1.5, top - 32]], passed ? '#ffd23f' : '#e5484d');
+  }
+  const finish = world.level.finish;
+  fillBox(ctx, { x: finish - 4, y: 215 - 70, width: 8, height: 70 }, '#7a5a3a');
+  fillBox(ctx, { x: finish + 36, y: 215 - 70, width: 8, height: 70 }, '#7a5a3a');
+  fillBox(ctx, { x: finish - 8, y: 215 - 80, width: 56, height: 14 }, '#ffd23f', 4);
+  fillCircle(ctx, { x: finish + 20, y: 215 - 73, radius: 4 }, '#e5484d');
+}

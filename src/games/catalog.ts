@@ -112,6 +112,17 @@ export const GAME_CATALOG: GameInfo[] = [
     color: '#2f9e44',
     minTier: 'basic',
   },
+  // 정글 모험 (가칭, 2026-12-25, 19-3): 플랫포머, 앞 5스테이지 무료. 썸네일·로딩 그림은 19-3d
+  {
+    id: 'jungle',
+    trialStages: 5,
+    titleKey: 'games.jungle.title',
+    descriptionKey: 'games.jungle.description',
+    emoji: '🌴',
+    genre: 'platformer',
+    color: '#2f7a3a',
+    minTier: 'basic',
+  },
   {
     id: 'rpg',
     titleKey: 'games.rpg.title',

@@ -1,0 +1,144 @@
+import {
+  AIR_ACCEL,
+  CARRY_SPEED_RATE,
+  COYOTE_SECONDS,
+  GRAVITY,
+  GROUND_ACCEL,
+  JUMP_CUT,
+  JUMP_SPEED,
+  MAX_FALL_SPEED,
+  MOMENTUM_DECAY,
+  PLAYER_WIDTH,
+  ROLL_AIR_JUMP_SECONDS,
+  ROLL_COOLDOWN,
+  ROLL_SECONDS,
+  ROLL_SPEED,
+  WALK_SPEED,
+} from './physics';
+import { blockHorizontal, landingTop, supportAt } from './terrain';
+import type { JungleEvent, JungleWorld } from './world';
+
+// 주인공 움직임 (worklet): 걷기, 누르는 시간만큼 점프, 구르기(구르다 뛰기), 중력, 땅·발판에 서기, 벽에 막히기
+
+export type JungleAction = {
+  dir: -1 | 0 | 1;
+  jumpPressed: boolean;
+  jumpHeld: boolean;
+};
+
+function approach(value: number, target: number, amount: number): number {
+  'worklet';
+  if (value < target) return Math.min(target, value + amount);
+  return Math.max(target, value - amount);
+}
+
+// 구르기 시작 (땅 위에서, 쉬는 시간이 끝났을 때만)
+export function startRoll(world: JungleWorld, events: JungleEvent[]): void {
+  'worklet';
+  const player = world.player;
+  if (!player.onGround || player.rollTime > 0 || player.rollCooldown > 0 || player.carrying >= 0) return;
+  player.rollTime = ROLL_SECONDS;
+  events.push({ type: 'roll' });
+}
+
+function tryJump(world: JungleWorld, events: JungleEvent[]): void {
+  'worklet';
+  const player = world.player;
+  const rolling = player.rollTime > 0;
+  const canJump =
+    player.onGround || player.airTime < COYOTE_SECONDS || (rolling && player.airTime < ROLL_AIR_JUMP_SECONDS);
+  if (!canJump || player.rising) return;
+  player.vy = -JUMP_SPEED;
+  player.rising = true;
+  player.onGround = false;
+  // 한 번 뛰면 다시 땅에 닿을 때까지 또 못 뛴다
+  player.airTime = 1;
+  if (rolling) {
+    // 구르다 뛰면 구르는 빠르기가 그대로 남아 멀리 뛴다
+    player.momentum = ROLL_SPEED;
+    player.rollTime = 0;
+    player.rollCooldown = ROLL_COOLDOWN;
+  }
+  events.push({ type: 'jump' });
+}
+
+function moveHorizontal(world: JungleWorld, dt: number): void {
+  'worklet';
+  const player = world.player;
+  const nextX = player.x + player.vx * dt;
+  const half = PLAYER_WIDTH / 2;
+  const blocked = blockHorizontal(world.level.ground, nextX - half, nextX + half, player.y, player.vx);
+  if (blocked !== null) {
+    player.x = player.vx > 0 ? blocked - half : blocked + half;
+    player.vx = 0;
+    player.momentum = 0;
+  } else {
+    player.x = nextX;
+  }
+  // 코스 왼쪽 끝 밖으로는 못 간다
+  if (player.x < half) {
+    player.x = half;
+    player.vx = 0;
+  }
+  if (player.x > world.level.length - half) player.x = world.level.length - half;
+}
+
+function moveVertical(world: JungleWorld, dt: number): void {
+  'worklet';
+  const player = world.player;
+  const half = PLAYER_WIDTH / 2;
+  if (player.onGround && !supportAt(world.level.ground, world.level.platforms, player.x - half, player.x + half, player.y)) {
+    // 걸어서 끝을 벗어나면 떨어진다
+    player.onGround = false;
+    player.airTime = 0;
+  }
+  if (player.onGround) return;
+  player.vy = Math.min(MAX_FALL_SPEED, player.vy + GRAVITY * dt);
+  const prevBottom = player.y;
+  player.y += player.vy * dt;
+  player.airTime += dt;
+  if (player.vy < 0) return;
+  player.rising = false;
+  const top = landingTop(world.level.ground, world.level.platforms, player.x - half, player.x + half, prevBottom, player.y);
+  if (top === null) return;
+  player.y = top;
+  player.vy = 0;
+  player.onGround = true;
+  player.airTime = 0;
+  player.momentum = 0;
+}
+
+export function stepPlayer(world: JungleWorld, dt: number, action: JungleAction, events: JungleEvent[]): void {
+  'worklet';
+  const player = world.player;
+  player.rollCooldown = Math.max(0, player.rollCooldown - dt);
+  if (action.jumpPressed) tryJump(world, events);
+  // 짧게 누르고 떼면 덜 높이 뛴다
+  if (player.rising && !action.jumpHeld && player.vy < 0) {
+    player.vy *= JUMP_CUT;
+    player.rising = false;
+  }
+
+  const rolling = player.rollTime > 0;
+  if (!rolling && action.dir !== 0) player.facing = action.dir;
+  const walk = WALK_SPEED * (player.carrying >= 0 ? CARRY_SPEED_RATE : 1);
+  if (rolling) {
+    player.vx = player.facing * ROLL_SPEED;
+    player.rollTime -= dt;
+    if (player.rollTime <= 0) {
+      player.rollTime = 0;
+      player.rollCooldown = ROLL_COOLDOWN;
+    }
+  } else if (player.onGround) {
+    player.vx = approach(player.vx, action.dir * walk, GROUND_ACCEL * dt);
+  } else {
+    // 공중: 구르다 뛴 빠르기는 천천히 줄어든다
+    player.momentum *= Math.exp(-MOMENTUM_DECAY * dt);
+    const cap = Math.max(walk, player.momentum);
+    player.vx = approach(player.vx, action.dir * cap, AIR_ACCEL * dt);
+  }
+
+  moveHorizontal(world, dt);
+  moveVertical(world, dt);
+  if (player.onGround) player.walkCycle += Math.abs(player.vx) * dt;
+}

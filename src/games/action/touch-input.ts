@@ -18,6 +18,8 @@ export type TouchInput = {
   right: boolean;
   jumpPresses: number;
   shootPresses: number;
+  // 점프 버튼을 누르고 있는지 (정글 모험: 누르는 시간으로 점프 높이 조절, 2026-12-25)
+  jumpHeld: boolean;
   // 상하좌우 조이스틱 (테니스, action/ui/stick-joystick.tsx): -1~1, 오른쪽·아래가 +. 손을 떼면 0
   stickX: number;
   stickY: number;
@@ -35,6 +37,7 @@ export function createTouchInput(): TouchInput {
     right: false,
     jumpPresses: 0,
     shootPresses: 0,
+    jumpHeld: false,
     stickX: 0,
     stickY: 0,
   };

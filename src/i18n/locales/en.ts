@@ -302,6 +302,26 @@ export const en = {
   'settings.soundEffects': 'Sound effects',
   'settings.music': 'Background music',
   'settings.haptics': 'Vibration',
+  // 정글 모험 (19-3a)
+  'games.jungle.title': 'Jungle Trek',
+  'games.jungle.description': 'Stomp, roll and throw your way through the jungle',
+  'loading.jungle.tip1': 'Jump on enemies to beat them. Hold ⤴ to jump higher',
+  'loading.jungle.tip2': 'Tap 🌀 to roll into enemies. Press ⤴ while rolling to clear wide pits',
+  'loading.jungle.tip3': 'Tap 🌀 next to a coconut to pick it up, tap again to throw. Wasps only fall to coconuts',
+  'jungle.stageOption': 'Stage {number}, best {stars} of 5 stars',
+  'jungle.heartsLabel': '{count} hearts left',
+  'jungle.tapToStart': 'Tap to start!',
+  'jungle.controls': '◀ ▶ Walk · ⤴ Jump · 🌀 Roll / Grab / Throw',
+  'jungle.score': 'Score {score}',
+  'jungle.resultDetail': 'Score {score} · Fruit {fruits}/{total} · Downs {count}',
+  'jungle.failed': 'Out of hearts!',
+  'jungle.failedHint': 'Wasps hurt you if you stomp or roll into them. Try a coconut.',
+  'jungle.fellTitle': 'You fell in a pit!',
+  'jungle.fellHint': 'Roll with 🌀, then press ⤴ to jump wide pits.',
+  'jungle.move': 'Move: slide right or left',
+  'jungle.jump': 'Jump',
+  'jungle.roll': 'Roll (grab next to a coconut)',
+  'jungle.throw': 'Throw coconut',
 } as const;
 
 export type MessageKey = keyof typeof en;

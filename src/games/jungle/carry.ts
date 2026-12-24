@@ -1,0 +1,162 @@
+import { spawnBurst } from '../action/particles';
+import { enemyBox } from './enemies';
+import {
+  COCONUT_GRAVITY,
+  COCONUT_MAX_KILLS,
+  COCONUT_OFFSCREEN,
+  COCONUT_RADIUS,
+  FALL_LIMIT,
+  GRAB_DISTANCE,
+  JUNGLE_WORLD_SIZE,
+  PLAYER_HEIGHT,
+  THROW_HEIGHT_DROP,
+  THROW_SPEED_X,
+  THROW_SPEED_Y,
+} from './physics';
+import { blockHorizontal, landingTop } from './terrain';
+import { defeatEnemy } from './defeat';
+import type { JungleCoconut, JungleEvent, JungleWorld } from './world';
+
+// 코코넛 집기·들기·던지기 (worklet). 구르기 버튼 하나로: 가까이 있으면 집고, 들고 있으면 던진다
+
+// 발 가까이 놓인 코코넛 번호 (없으면 -1)
+export function nearbyCoconut(world: JungleWorld): number {
+  'worklet';
+  const player = world.player;
+  if (!player.onGround || player.rollTime > 0) return -1;
+  let best = -1;
+  let bestDistance = GRAB_DISTANCE;
+  for (let i = 0; i < world.coconuts.length; i++) {
+    const coconut = world.coconuts[i];
+    if (coconut.state !== 'idle') continue;
+    if (Math.abs(coconut.y + COCONUT_RADIUS - player.y) > 24) continue;
+    const distance = Math.abs(coconut.x - player.x);
+    if (distance < bestDistance) {
+      best = i;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
+export function grabCoconut(world: JungleWorld, index: number, events: JungleEvent[]): void {
+  'worklet';
+  world.coconuts[index].state = 'held';
+  world.player.carrying = index;
+  world.player.vx = 0;
+  events.push({ type: 'grab' });
+}
+
+export function throwCoconut(world: JungleWorld, events: JungleEvent[]): void {
+  'worklet';
+  const player = world.player;
+  if (player.carrying < 0) return;
+  const coconut = world.coconuts[player.carrying];
+  player.carrying = -1;
+  coconut.state = 'thrown';
+  coconut.kills = 0;
+  coconut.x = player.x + player.facing * 10;
+  coconut.y = player.y - PLAYER_HEIGHT + THROW_HEIGHT_DROP;
+  coconut.vx = player.facing * THROW_SPEED_X;
+  coconut.vy = THROW_SPEED_Y;
+  events.push({ type: 'throw' });
+}
+
+function breakCoconut(world: JungleWorld, coconut: JungleCoconut, events: JungleEvent[]): void {
+  'worklet';
+  coconut.state = 'broken';
+  spawnBurst(world.particles, {
+    x: coconut.x,
+    y: coconut.y,
+    count: 10,
+    colors: ['#7a4a22', '#f4ead2', '#5a3416'],
+    speed: 200,
+    upward: true,
+    size: 3.5,
+    life: 0.5,
+    gravity: true,
+  });
+  events.push({ type: 'coconutBreak' });
+}
+
+function stepThrown(world: JungleWorld, coconut: JungleCoconut, dt: number, events: JungleEvent[]): void {
+  'worklet';
+  const r = COCONUT_RADIUS;
+  coconut.vy += COCONUT_GRAVITY * dt;
+  const nextX = coconut.x + coconut.vx * dt;
+  // 벽(높은 땅 옆면)에 부딪히면 깨진다
+  if (blockHorizontal(world.level.ground, nextX - r, nextX + r, coconut.y + r, coconut.vx) !== null) {
+    breakCoconut(world, coconut, events);
+    return;
+  }
+  coconut.x = nextX;
+  coconut.spin += (coconut.vx * dt) / r;
+  const prevBottom = coconut.y + r;
+  coconut.y += coconut.vy * dt;
+  if (coconut.vy >= 0) {
+    const top = landingTop(world.level.ground, world.level.platforms, coconut.x - r * 0.5, coconut.x + r * 0.5, prevBottom, coconut.y + r);
+    if (top !== null) {
+      coconut.y = top - r;
+      // 한 번 통 튀고 나서 굴러간다
+      coconut.vy = coconut.vy > 160 ? -coconut.vy * 0.3 : 0;
+    }
+  }
+  if (coconut.y > FALL_LIMIT) {
+    coconut.state = 'broken';
+    return;
+  }
+  if (coconut.x < world.cameraX - COCONUT_OFFSCREEN || coconut.x > world.cameraX + JUNGLE_WORLD_SIZE.width + COCONUT_OFFSCREEN) {
+    coconut.state = 'broken';
+    return;
+  }
+  // 굴러가며 적을 쓰러뜨린다 (말벌·투구 딱정벌레도). 정해진 수만큼 잡으면 깨진다
+  for (let i = 0; i < world.enemies.length; i++) {
+    const enemy = world.enemies[i];
+    if (!enemy.alive) continue;
+    const box = enemyBox(enemy);
+    if (coconut.x + r < box.x || coconut.x - r > box.x + box.width) continue;
+    if (coconut.y + r < box.y || coconut.y - r > box.y + box.height) continue;
+    defeatEnemy(world, enemy, coconut.vx > 0 ? 1 : -1, events);
+    coconut.kills += 1;
+    if (coconut.kills >= COCONUT_MAX_KILLS) {
+      breakCoconut(world, coconut, events);
+      return;
+    }
+  }
+}
+
+// 머리 위에 든 코코넛에 적이 닿으면 (위아래로 오가는 말벌, 위에서 떨어지는 개구리 등) 그 적을 잡고 코코넛은 깨진다
+// (2026-12-25 사용자 요청). 몸보다 먼저 판정해서 코코넛이 막아 준다
+export function hitWithHeldCoconut(world: JungleWorld, events: JungleEvent[]): void {
+  'worklet';
+  const player = world.player;
+  if (player.carrying < 0) return;
+  const coconut = world.coconuts[player.carrying];
+  const r = COCONUT_RADIUS;
+  for (let i = 0; i < world.enemies.length; i++) {
+    const enemy = world.enemies[i];
+    if (!enemy.alive) continue;
+    const box = enemyBox(enemy);
+    if (coconut.x + r < box.x || coconut.x - r > box.x + box.width) continue;
+    if (coconut.y + r < box.y || coconut.y - r > box.y + box.height) continue;
+    defeatEnemy(world, enemy, player.facing, events);
+    player.carrying = -1;
+    breakCoconut(world, coconut, events);
+    return;
+  }
+}
+
+export function updateCoconuts(world: JungleWorld, dt: number, events: JungleEvent[]): void {
+  'worklet';
+  const player = world.player;
+  for (let i = 0; i < world.coconuts.length; i++) {
+    const coconut = world.coconuts[i];
+    if (coconut.state === 'held') {
+      // 머리 위로 든다
+      coconut.x = player.x;
+      coconut.y = player.y - PLAYER_HEIGHT - COCONUT_RADIUS + 2;
+    } else if (coconut.state === 'thrown') {
+      stepThrown(world, coconut, dt, events);
+    }
+  }
+}
