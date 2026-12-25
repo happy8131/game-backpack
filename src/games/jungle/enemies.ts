@@ -1,7 +1,23 @@
 import type { Box } from '../action/collision';
-import { ENEMY_SPECS, FROG_HOP_INTERVAL, FROG_HOP_SPEED, WASP_SWAY, WASP_SWAY_SPEED } from './enemy-specs';
+import {
+  BAT_REST_SECONDS,
+  BAT_SWOOP_SECONDS,
+  BAT_SWOOP_SPEED,
+  BAT_TRIGGER_RANGE,
+  BAT_WAKE_SECONDS,
+  ENEMY_SPECS,
+  FROG_HOP_INTERVAL,
+  FROG_HOP_SPEED,
+  PANGOLIN_CURL_SECONDS,
+  PANGOLIN_REST_SECONDS,
+  PANGOLIN_ROLL_SPEED,
+  PANGOLIN_TRIGGER_RANGE,
+  WASP_SWAY,
+  WASP_SWAY_SPEED,
+} from './enemy-specs';
 import { GRAVITY } from './physics';
-import type { JungleEnemy, JungleWorld } from './world';
+import { groundTopAt } from './terrain';
+import type { JungleEnemy, JungleEvent, JungleWorld } from './world';
 
 // 적 움직임 (worklet): 두더지·딱정벌레는 정해진 범위를 오가고, 개구리는 제자리에서 통통, 말벌은 흔들리며 난다
 
@@ -55,7 +71,67 @@ function stepParrot(enemy: JungleEnemy, dt: number): void {
   enemy.y = enemy.baseY + Math.sin(enemy.timer * 3 + enemy.baseX) * 6;
 }
 
-export function updateEnemies(world: JungleWorld, dt: number): void {
+// 박쥐 (19-3c2): 천장에 매달려 있다가 주인공이 가까이 오면 잠깐 퍼덕인 뒤 활 모양으로 덮쳐 내려와(가장 낮을 때 머리 높이) 반대쪽 천장에 다시 매달린다
+function stepBat(world: JungleWorld, enemy: JungleEnemy, dt: number): void {
+  'worklet';
+  const player = world.player;
+  if (enemy.action <= 0) {
+    enemy.timer += dt;
+    const dx = player.x - enemy.x;
+    if (enemy.timer >= BAT_REST_SECONDS && Math.abs(dx) < BAT_TRIGGER_RANGE && player.y > enemy.baseY) {
+      enemy.action = BAT_SWOOP_SECONDS + BAT_WAKE_SECONDS;
+    }
+    return;
+  }
+  if (enemy.action > BAT_SWOOP_SECONDS) {
+    // 매달린 채 퍼덕이다가, 덮치기 시작할 때 주인공 자리를 겨냥한다
+    enemy.action -= dt;
+    if (enemy.action <= BAT_SWOOP_SECONDS) {
+      enemy.action = BAT_SWOOP_SECONDS;
+      // 수레 판은 수레가 갈 자리를 미리 겨냥한다 (뛰어넘는 맛)
+      const lead = world.level.cart ? player.vx * (BAT_SWOOP_SECONDS / 2) : 0;
+      const dx = player.x + lead - enemy.x;
+      // 가장 낮게 내려올 때(덮치기 절반) 주인공이 있던 자리를 지나도록 빠르기를 맞춘다
+      const speed = Math.min(BAT_SWOOP_SPEED, Math.max(60, (Math.abs(dx) * 2) / BAT_SWOOP_SECONDS));
+      enemy.vx = (dx >= 0 ? 1 : -1) * speed;
+    }
+    return;
+  }
+  enemy.action = Math.max(0, enemy.action - dt);
+  const progress = 1 - enemy.action / BAT_SWOOP_SECONDS;
+  enemy.x = Math.max(enemy.minX, Math.min(enemy.maxX, enemy.x + enemy.vx * dt));
+  const floor = groundTopAt(world.level.ground, enemy.x) ?? 215;
+  enemy.y = enemy.baseY + (floor - 22 - enemy.baseY) * Math.sin(Math.PI * progress);
+  if (enemy.action <= 0) {
+    enemy.y = enemy.baseY;
+    enemy.timer = 0;
+  }
+}
+
+// 천산갑 (19-3c2): 보통은 걷다가, 앞쪽 가까이에 주인공이 오면 몸을 말고 굴러 돌진한다 (범위 끝에서 튕겨 돌아옴)
+function stepPangolin(world: JungleWorld, enemy: JungleEnemy, dt: number): void {
+  'worklet';
+  const player = world.player;
+  if (enemy.action > 0) {
+    enemy.action = Math.max(0, enemy.action - dt);
+    stepWalker(enemy, dt);
+    if (enemy.action <= 0) {
+      enemy.vx = Math.sign(enemy.vx || 1) * ENEMY_SPECS.pangolin.speed;
+      enemy.timer = 0;
+    }
+    return;
+  }
+  stepWalker(enemy, dt);
+  enemy.timer += dt;
+  const dx = player.x - enemy.x;
+  const ahead = Math.sign(dx) === Math.sign(enemy.vx) || enemy.vx === 0;
+  if (enemy.timer >= PANGOLIN_REST_SECONDS && ahead && Math.abs(dx) < PANGOLIN_TRIGGER_RANGE && Math.abs(player.y - enemy.y) < 50) {
+    enemy.action = PANGOLIN_CURL_SECONDS;
+    enemy.vx = (dx >= 0 ? 1 : -1) * PANGOLIN_ROLL_SPEED;
+  }
+}
+
+export function updateEnemies(world: JungleWorld, dt: number, events?: JungleEvent[]): void {
   'worklet';
   for (let i = 0; i < world.enemies.length; i++) {
     const enemy = world.enemies[i];
@@ -72,6 +148,11 @@ export function updateEnemies(world: JungleWorld, dt: number): void {
     else if (enemy.kind === 'parrot') {
       enemy.timer += dt;
       stepParrot(enemy, dt);
+    } else if (enemy.kind === 'bat') stepBat(world, enemy, dt);
+    else if (enemy.kind === 'pangolin') {
+      const before = enemy.action;
+      stepPangolin(world, enemy, dt);
+      if (before <= 0 && enemy.action > 0 && events) events.push({ type: 'pangolinCurl' });
     }
     else stepWalker(enemy, dt);
   }

@@ -1,6 +1,8 @@
 import { spawnBurst } from '../action/particles';
+import { resetBoulders } from './boulders';
 import { resetBoxes } from './boxes';
 import { DOWN_PENALTY, DOWN_SECONDS, RESPAWN_INVINCIBLE } from './physics';
+import { loseFirefly } from './firefly';
 import { loseRide } from './rides';
 import { resetTeam, swapOnHit } from './team';
 import { placePlayer, pushTeam, type DownReason, type JungleEvent, type JungleWorld } from './world';
@@ -65,8 +67,15 @@ export function downPlayer(world: JungleWorld, reason: DownReason, events: Jungl
 export function hurtPlayer(world: JungleWorld, events: JungleEvent[]): void {
   'worklet';
   if (world.phase !== 'running' || world.invincible > 0) return;
+  // 굴러가는 바위에 올라탄 동안은 무적 (19-3c2)
+  if (world.boulderRide >= 0) return;
   if (world.ride >= 0) {
     loseRide(world, events);
+    return;
+  }
+  // 반딧불 친구가 대신 맞고 날아간다 (19-3c2)
+  if (world.firefly) {
+    loseFirefly(world, events);
     return;
   }
   if (world.partner !== null) {
@@ -93,6 +102,8 @@ export function stepDown(world: JungleWorld, dt: number, events: JungleEvent[]):
   }
   resetCoconuts(world);
   resetBoxes(world);
+  resetBoulders(world);
+  world.firefly = false;
   resetTeam(world);
   placePlayer(world, world.checkpointX);
   world.invincible = RESPAWN_INVINCIBLE;

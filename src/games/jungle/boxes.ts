@@ -1,6 +1,7 @@
 import { boxesOverlap, type Box } from '../action/collision';
 import { spawnBurst } from '../action/particles';
 import { BOX_SIZE, COCONUT_RADIUS, STOMP_BOUNCE, STOMP_TOLERANCE } from './physics';
+import { joinFirefly } from './firefly';
 import { mountAnimal } from './rides';
 import { playerBox, type JungleBox, type JungleCoconut, type JungleEvent, type JungleWorld } from './world';
 
@@ -27,6 +28,11 @@ function breakBox(world: JungleWorld, box: JungleBox, canMount: boolean, events:
     gravity: true,
   });
   events.push({ type: 'boxBreak' });
+  // 반딧불 상자: 깨면 반딧불 친구가 따라온다 (19-3c2)
+  if (box.kind === 'firefly') {
+    joinFirefly(world, events);
+    return;
+  }
   for (let i = 0; i < world.animals.length; i++) {
     const animal = world.animals[i];
     if (animal.state !== 'boxed' || animal.homeX !== box.x) continue;

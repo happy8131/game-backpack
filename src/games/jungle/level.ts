@@ -19,7 +19,8 @@ export type EnemyPlacement = {
 };
 
 // 상자: 짝 상자(혼자일 때 깨면 짝이 나옴), 동물 상자(위에서 밟아 깨면 그 동물을 탐). 땅 위에 놓인다
-export type BoxPlacement = { kind: 'partner' | RideKind; x: number; y?: number };
+// 19-3c2: 반딧불 상자 (밟아 깨면 반딧불 친구가 따라다니며 어두운 판을 넓게 비추고, 한 번 대신 맞아 준다)
+export type BoxPlacement = { kind: 'partner' | RideKind | 'firefly'; x: number; y?: number };
 // 대나무 대포: 가운데 자리. angle은 도(0 = 오른쪽, -90 = 위). 도는 대포는 speed(초당 도)로 돈다
 export type CannonPlacement =
   | { kind: 'auto'; x: number; y: number; angle: number }
@@ -33,7 +34,12 @@ export type WallPlacement = { x: number; width?: number; height: number; bonus?:
 // 보너스 방: 결승 뒤(코스 밖) x에 화면 하나 폭으로 따로 둔다. 방의 땅·과일·풍선은 코스 자료 ground·fruits·balloons에 같이 적는다
 export type BonusRoomPlacement = { x: number; seconds: number };
 // 보스 (월드 5번째 스테이지): minX~maxX 안에서 싸운다
-export type BossPlacement = { kind: 'mole'; minX: number; maxX: number };
+export type BossPlacement = { kind: 'mole' | 'bat'; minX: number; maxX: number };
+// 굴러가는 바위 (19-3c2): x에 서 있다가 위에 올라타면(또는 trigger가 있으면 주인공이 그곳을 지나면) 오른쪽으로 굴러간다.
+// 올라탄 동안은 무적, 닿은 적은 잡는다
+export type BoulderPlacement = { x: number; trigger?: number };
+// 코스 겉모습: 정글(밝은 숲) / 동굴(어두운 바위)
+export type LevelTheme = 'jungle' | 'cave';
 
 export type BalloonKind = 'red' | 'green' | 'blue';
 export type BalloonPlacement = { kind: BalloonKind; x: number; y: number };
@@ -57,6 +63,12 @@ export type JungleLevel = {
   walls?: readonly WallPlacement[];
   bonusRooms?: readonly BonusRoomPlacement[];
   boss?: BossPlacement;
+  boulders?: readonly BoulderPlacement[];
+  theme?: LevelTheme;
+  // 어두운 판: 주인공 둘레만 밝다 (반딧불 친구가 있으면 넓게)
+  dark?: boolean;
+  // 수레 판: 수레가 저절로 오른쪽으로 달리고 점프만 한다 (떨어지면 목숨 -1)
+  cart?: boolean;
   // 깃발(중간 지점)과 결승 x
   checkpoints: readonly number[];
   finish: number;

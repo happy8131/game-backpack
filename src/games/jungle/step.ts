@@ -6,8 +6,9 @@ import { stepInCannon, stepLaunched, tryEnterCannon, updateCannons } from './can
 import { grabCoconut, hitWithHeldCoconut, nearbyCoconut, throwCoconut, updateCoconuts } from './carry';
 import { resolveCombat } from './combat';
 import { stepDown } from './damage';
-import { resetBoss, updateBoss } from './boss-mole';
+import { resetBoss, updateBoss } from './boss';
 import { tryEnterBonus, updateBonus } from './bonus-room';
+import { updateBoulders } from './boulders';
 import { updateEnemies } from './enemies';
 import { collectLetters } from './letters';
 import { updateSeeds } from './seeds';
@@ -27,9 +28,10 @@ function anyPress(touch: TouchInput): boolean {
   return touch.presses > 0 || touch.jumpPresses > 0 || touch.shootPresses > 0;
 }
 
-function readAction(touch: TouchInput): JungleAction {
+function readAction(world: JungleWorld, touch: TouchInput): JungleAction {
   'worklet';
-  const dir = touch.right && !touch.left ? 1 : touch.left && !touch.right ? -1 : 0;
+  // 수레 판: 수레가 저절로 오른쪽으로 달린다 (점프만)
+  const dir = world.level.cart ? 1 : touch.right && !touch.left ? 1 : touch.left && !touch.right ? -1 : 0;
   return { dir, jumpPressed: touch.jumpPresses > 0, jumpHeld: touch.jumpHeld };
 }
 
@@ -69,7 +71,7 @@ function movePlayer(world: JungleWorld, dt: number, touch: TouchInput, action: J
     stepOnVine(world, action.dir, action.jumpPressed, events);
     return;
   }
-  if (touch.shootPresses > 0) pressRollButton(world, events);
+  if (touch.shootPresses > 0 && !world.level.cart) pressRollButton(world, events);
   stepPlayer(world, dt, action, events);
   tryEnterCannon(world, events);
   tryGrabVine(world, events);
@@ -77,7 +79,7 @@ function movePlayer(world: JungleWorld, dt: number, touch: TouchInput, action: J
 
 function stepRunning(world: JungleWorld, dt: number, touch: TouchInput, events: JungleEvent[]): void {
   'worklet';
-  const action = readAction(touch);
+  const action = readAction(world, touch);
   world.grace = Math.max(0, world.grace - dt);
   updateCannons(world, dt);
   updateVineTimer(world, dt);
@@ -85,8 +87,10 @@ function stepRunning(world: JungleWorld, dt: number, touch: TouchInput, events: 
   const prevBottom = world.player.y;
   movePlayer(world, dt, touch, action, events);
   smashWalls(world, events);
+  updateBoulders(world, dt, prevBottom, events);
+  if (world.phase !== 'running') return;
   updateCoconuts(world, dt, events);
-  updateEnemies(world, dt);
+  updateEnemies(world, dt, events);
   updateAnimals(world, dt);
   if (world.player.mode !== 'cannon') {
     hitWithHeldCoconut(world, events);

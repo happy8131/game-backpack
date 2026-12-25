@@ -10,12 +10,20 @@ const GRASS = '#4caf3c';
 const GRASS_LIGHT = '#7dd35a';
 const PLANK = '#b07a3e';
 const PLANK_DARK = '#84562a';
+// 동굴 (19-3c2): 회색 바위와 이끼
+const ROCK = '#5b5560';
+const ROCK_DARK = '#433e48';
+const MOSS = '#6f8a5a';
+const MOSS_LIGHT = '#8fa874';
+const RAIL = '#9a9aa6';
+const TIE = '#6b4a2e';
 
 export function drawGround(ctx: DrawContext, world: JungleWorld): void {
   'worklet';
   const left = world.cameraX - 20;
   const right = world.cameraX + JUNGLE_WORLD_SIZE.width + 60;
   const ground = world.level.ground;
+  const cave = world.level.theme === 'cave';
   for (let i = 0; i < ground.length; i++) {
     const piece = ground[i];
     if (piece.x + piece.width < left || piece.x > right) continue;
@@ -23,13 +31,21 @@ export function drawGround(ctx: DrawContext, world: JungleWorld): void {
     if (piece.wall !== undefined) continue;
     // 세로 화면에서 게임판 아래 남는 곳까지 흙으로
     const height = JUNGLE_WORLD_SIZE.height - piece.top + DRAW_BLEED;
-    fillBox(ctx, { x: piece.x, y: piece.top, width: piece.width, height }, DIRT);
-    // 흙 무늬
+    fillBox(ctx, { x: piece.x, y: piece.top, width: piece.width, height }, cave ? ROCK : DIRT);
+    // 흙·바위 무늬
     for (let x = piece.x + 14; x < piece.x + piece.width - 8; x += 38) {
-      fillCircle(ctx, { x, y: piece.top + 26 + ((x * 7) % 17), radius: 3 }, DIRT_DARK);
+      fillCircle(ctx, { x, y: piece.top + 26 + ((x * 7) % 17), radius: 3 }, cave ? ROCK_DARK : DIRT_DARK);
     }
-    fillBox(ctx, { x: piece.x, y: piece.top, width: piece.width, height: 8 }, GRASS);
-    fillBox(ctx, { x: piece.x, y: piece.top, width: piece.width, height: 3 }, GRASS_LIGHT);
+    if (world.level.cart) {
+      // 수레 판: 침목과 레일
+      for (let x = piece.x + 6; x < piece.x + piece.width - 4; x += 16) {
+        fillBox(ctx, { x, y: piece.top - 2, width: 8, height: 5 }, TIE);
+      }
+      fillBox(ctx, { x: piece.x, y: piece.top - 4, width: piece.width, height: 3 }, RAIL);
+      continue;
+    }
+    fillBox(ctx, { x: piece.x, y: piece.top, width: piece.width, height: 8 }, cave ? MOSS : GRASS);
+    fillBox(ctx, { x: piece.x, y: piece.top, width: piece.width, height: 3 }, cave ? MOSS_LIGHT : GRASS_LIGHT);
   }
   const platforms = world.level.platforms;
   for (let i = 0; i < platforms.length; i++) {

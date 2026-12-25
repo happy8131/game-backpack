@@ -1,6 +1,7 @@
 // 정글 모험 적 종류 (19-3a: 4종, 2026-12-25). 무엇으로 잡을 수 있는지는 SPEC.md 3번 표
 // 19-3c1: 앵무새 (높은 곳을 오가며 씨앗을 뱉는다. 밟기·구르기·코코넛 모두 잡힘)
-export type EnemyKind = 'mole' | 'frog' | 'beetle' | 'wasp' | 'parrot';
+// 19-3c2: 박쥐 (천장에 매달려 있다가 덮쳐 내려옴), 천산갑 (가까이 오면 몸을 말고 굴러 돌진, 말았을 때는 코코넛으로만)
+export type EnemyKind = 'mole' | 'frog' | 'beetle' | 'wasp' | 'parrot' | 'bat' | 'pangolin';
 
 export type EnemySpec = {
   width: number;
@@ -23,6 +24,8 @@ export const ENEMY_SPECS: Record<EnemyKind, EnemySpec> = {
   beetle: { width: 28, height: 20, speed: 30, stompable: true, rollable: true, armored: true, flying: false },
   wasp: { width: 22, height: 18, speed: 0, stompable: false, rollable: false, armored: false, flying: true },
   parrot: { width: 24, height: 20, speed: 45, stompable: true, rollable: true, armored: false, flying: true },
+  bat: { width: 26, height: 16, speed: 0, stompable: true, rollable: true, armored: false, flying: true },
+  pangolin: { width: 30, height: 20, speed: 35, stompable: true, rollable: true, armored: false, flying: false },
 };
 
 // 개구리: 이 간격으로 이 빠르기로 뛰어오른다
@@ -37,5 +40,18 @@ export const PARROT_SPIT_RANGE = 230;
 export const SEED_SPEED = 150;
 export const SEED_LIFE = 3;
 export const SEED_RADIUS = 4;
+// 박쥐: 주인공이 이 거리 안에 오면 덮쳐 내려오고(이 시간 동안 활 모양으로), 다시 올라가 쉰다
+export const BAT_TRIGGER_RANGE = 150;
+export const BAT_SWOOP_SECONDS = 1.3;
+// 덮치기 전에 날개를 펴고 퍼덕이는 시간 (미리 알려 주기)
+export const BAT_WAKE_SECONDS = 0.4;
+// 덮치는 가장 빠른 빠르기
+export const BAT_SWOOP_SPEED = 220;
+export const BAT_REST_SECONDS = 1.4;
+// 천산갑: 앞쪽 이 거리 안에 오면 몸을 말고 이 빠르기로 굴러온다
+export const PANGOLIN_TRIGGER_RANGE = 160;
+export const PANGOLIN_CURL_SECONDS = 1.6;
+export const PANGOLIN_ROLL_SPEED = 220;
+export const PANGOLIN_REST_SECONDS = 1.2;
 // 쓰러진 적이 날아가 사라지는 시간
 export const ENEMY_DEFEAT_SECONDS = 0.6;

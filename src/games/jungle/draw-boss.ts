@@ -2,9 +2,10 @@ import { ClipOp } from '@shopify/react-native-skia';
 import { fillBox, fillCircle, fillPolygon, type DrawContext } from '../action/drawing';
 import { BOSS_HEIGHT, BOSS_WIDTH } from './boss-mole';
 import { JUNGLE_WORLD_SIZE } from './physics';
-import { BOSS_HP, type JungleWorld } from './world';
+import { drawBatBoss } from './draw-boss-bat';
+import type { JungleWorld } from './world';
 
-// 보스 큰 두더지 대장 (코드 그림, 19-3d에서 그림으로): 땅속이면 흙더미, 웃으면 입을 크게 벌리고 흔들린다
+// 보스 그리기 (코드 그림, 19-3d에서 그림으로). 큰 두더지 대장: 땅속이면 흙더미, 웃으면 입을 크게 벌리고 흔들린다. 큰 박쥐 왕은 draw-boss-bat
 
 function drawMound(ctx: DrawContext, x: number, y: number, time: number): void {
   'worklet';
@@ -52,6 +53,10 @@ export function drawBoss(ctx: DrawContext, world: JungleWorld): void {
   'worklet';
   const boss = world.boss;
   if (!boss) return;
+  if (boss.kind === 'bat') {
+    drawBatBoss(ctx, boss, world.time);
+    return;
+  }
   switch (boss.state) {
     case 'wait':
       return;
@@ -89,8 +94,8 @@ export function drawBossBar(ctx: DrawContext, world: JungleWorld): void {
   const width = 150;
   const x = (JUNGLE_WORLD_SIZE.width - width) / 2;
   fillBox(ctx, { x: x - 3, y: 8, width: width + 6, height: 14 }, 'rgba(0,0,0,0.45)', 7);
-  const cell = width / BOSS_HP;
-  for (let i = 0; i < BOSS_HP; i++) {
+  const cell = width / boss.maxHp;
+  for (let i = 0; i < boss.maxHp; i++) {
     fillBox(ctx, { x: x + i * cell + 1, y: 11, width: cell - 2, height: 8 }, i < boss.hp ? '#e5484d' : 'rgba(255,255,255,0.25)', 4);
   }
 }

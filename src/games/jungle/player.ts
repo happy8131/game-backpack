@@ -12,6 +12,7 @@ import {
   ROLL_AIR_JUMP_SECONDS,
   ROLL_COOLDOWN,
   ROLL_SECONDS,
+  CART_SPEED,
 } from './physics';
 import { CHARGE_COOLDOWN, CHARGE_SECONDS, CHARGE_SPEED, RIDE_SPECS } from './ride-specs';
 import { blockHorizontal, landingTop, supportAt } from './terrain';
@@ -36,6 +37,7 @@ function approach(value: number, target: number, amount: number): number {
 // 걷는 빠르기 (탔으면 동물, 아니면 주인공. 코코넛을 들면 조금 느리게)
 function walkSpeedOf(world: JungleWorld): number {
   'worklet';
+  if (world.level.cart) return CART_SPEED;
   if (world.ride >= 0) return RIDE_SPECS[world.animals[world.ride].kind].walkSpeed;
   return HERO_SPECS[world.hero].walkSpeed * (world.player.carrying >= 0 ? CARRY_SPEED_RATE : 1);
 }

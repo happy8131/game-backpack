@@ -1,0 +1,55 @@
+import { fruitArc, fruitRow, type JungleLevel } from '../level';
+
+// 8스테이지 "광산 수레길" (19-3c2, 수레 판): 수레가 저절로 달리고 ⤴ 점프만 한다.
+// 끊긴 레일(구덩이)을 뛰어넘고, 낮게 덮쳐 오는 박쥐는 뛰어서 밟거나 피한다. 떨어지면 목숨 -1
+export const LEVEL_8: JungleLevel = {
+  theme: 'cave',
+  cart: true,
+  length: 4200,
+  start: 60,
+  finish: 4100,
+  checkpoints: [1450, 2850],
+  ground: [
+    { x: 0, width: 600, top: 215 },
+    { x: 680, width: 420, top: 215 },
+    { x: 1180, width: 380, top: 215 },
+    { x: 1650, width: 300, top: 190 },
+    { x: 2040, width: 360, top: 215 },
+    { x: 2480, width: 220, top: 200 },
+    { x: 2790, width: 500, top: 215 },
+    { x: 3380, width: 200, top: 190 },
+    { x: 3670, width: 530, top: 215 },
+  ],
+  platforms: [],
+  enemies: [
+    { kind: 'bat', x: 950, y: 70, minX: 700, maxX: 1100 },
+    { kind: 'mole', x: 1400, minX: 1300, maxX: 1520 },
+    { kind: 'bat', x: 2250, y: 70, minX: 2050, maxX: 2400 },
+    { kind: 'beetle', x: 3050, minX: 2950, maxX: 3250 },
+    { kind: 'bat', x: 3900, y: 70, minX: 3700, maxX: 4100 },
+  ],
+  coconuts: [],
+  boxes: [],
+  cannons: [],
+  vines: [],
+  letters: [
+    { x: 640, y: 140 },
+    { x: 1605, y: 135 },
+    { x: 2745, y: 140 },
+    { x: 3625, y: 130 },
+  ],
+  balloons: [{ kind: 'red', x: 2000, y: 120 }],
+  fruits: [
+    ...fruitRow(150, 195, 6),
+    ...fruitArc(560, 150, 5, 160, 50),
+    ...fruitRow(760, 195, 6),
+    ...fruitArc(1520, 145, 5, 160, 50),
+    ...fruitRow(1700, 170, 5),
+    ...fruitArc(1920, 140, 5, 160, 50),
+    ...fruitRow(2100, 195, 5),
+    ...fruitArc(2660, 140, 5, 170, 50),
+    ...fruitRow(2850, 195, 6),
+    ...fruitArc(3540, 140, 5, 160, 50),
+    ...fruitRow(3720, 195, 6),
+  ],
+};

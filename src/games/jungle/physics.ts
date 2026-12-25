@@ -14,6 +14,8 @@ export const FALL_LIMIT = JUNGLE_WORLD_SIZE.height + 40;
 export const PLAYER_WIDTH = 24;
 export const PLAYER_HEIGHT = 30;
 export const WALK_SPEED = 150;
+// 수레 판 (19-3c2): 수레가 저절로 달리는 빠르기
+export const CART_SPEED = 200;
 // 땅에서 걷기 빠르기가 붙는 정도, 공중에서 방향을 바꾸는 정도 (초당)
 export const GROUND_ACCEL = 1600;
 export const AIR_ACCEL = 900;

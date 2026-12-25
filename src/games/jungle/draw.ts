@@ -2,6 +2,7 @@ import { drawParticles } from '../action/particles';
 import type { DrawContext } from '../action/drawing';
 import { drawBoss, drawBossBar } from './draw-boss';
 import { drawBoxes } from './draw-boxes';
+import { drawBoulders, drawCart, drawDarkness, drawFirefly } from './draw-cave';
 import { drawCannons } from './draw-cannons';
 import { drawBalloons, drawCoconuts, drawFruits } from './draw-items';
 import { drawEnemies } from './draw-enemies';
@@ -18,7 +19,7 @@ import type { JungleWorld } from './world';
 // 정글 모험 그리기 (worklet): 배경은 화면 기준, 나머지는 화면을 cameraX만큼 옮겨 코스 좌표로 그린다
 export function drawJungleWorld(ctx: DrawContext, world: JungleWorld): void {
   'worklet';
-  drawScenery(ctx, world.cameraX);
+  drawScenery(ctx, world.cameraX, world.level.theme);
   const shake = world.shake > 0 ? Math.sin(world.time * 80) * 3 * world.shake * 3 : 0;
   ctx.canvas.save();
   ctx.canvas.translate(-world.cameraX + shake, 0);
@@ -31,18 +32,23 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld): void {
   drawBalloons(ctx, world);
   drawLetters(ctx, world);
   drawEnemies(ctx, world);
+  drawBoulders(ctx, world);
   drawBoss(ctx, world);
   drawAnimals(ctx, world);
   drawPartner(ctx, world);
   // 든 코코넛이 주인공 위에 보이게 주인공 다음에
   drawPlayer(ctx, world);
+  drawCart(ctx, world);
   drawCoconuts(ctx, world);
   // 대포는 안에 숨은 주인공을 가리게 주인공 다음에
   drawCannons(ctx, world);
   drawFleers(ctx, world);
   drawSeeds(ctx, world);
+  drawFirefly(ctx, world);
   drawParticles(ctx, world.particles);
   ctx.canvas.restore();
+  // 어두운 판: 주인공 둘레만 밝게 (체력 막대·남은 시간은 덮지 않게 먼저)
+  drawDarkness(ctx, world);
   // 화면 기준: 보스 체력, 보너스 방 남은 시간
   drawBossBar(ctx, world);
   drawBonusTimer(ctx, world);

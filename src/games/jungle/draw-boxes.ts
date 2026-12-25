@@ -36,6 +36,10 @@ export function drawBoxes(ctx: DrawContext, world: JungleWorld): void {
       fillCircle(ctx, { x: cx, y: cy, radius: 7 }, '#e8a28e');
       fillCircle(ctx, { x: cx - 2.5, y: cy, radius: 1.6 }, '#6b3a2a');
       fillCircle(ctx, { x: cx + 2.5, y: cy, radius: 1.6 }, '#6b3a2a');
+    } else if (box.kind === 'firefly') {
+      // 반딧불
+      fillCircle(ctx, { x: cx, y: cy, radius: 7 }, '#fff59d');
+      fillCircle(ctx, { x: cx, y: cy, radius: 3.5 }, '#ffee58');
     } else {
       // 캥거루 귀
       fillBox(ctx, { x: cx - 6, y: cy - 8, width: 4, height: 12 }, '#f0d2a8', 2);

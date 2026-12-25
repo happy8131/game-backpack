@@ -2,7 +2,7 @@ import { spawnBurst } from '../action/particles';
 import { hurtPlayer } from './damage';
 import { STOMP_BOUNCE, STOMP_BOUNCE_HELD, STOMP_TOLERANCE } from './physics';
 import { openGates } from './walls';
-import { createBoss, playerBox, type JungleBoss, type JungleEvent, type JungleWorld } from './world';
+import { playerBox, type JungleBoss, type JungleEvent, type JungleWorld } from './world';
 
 // 보스 큰 두더지 대장 (worklet, 19-3c1, 정글 월드 5스테이지)
 // 땅속으로 주인공 가까이 다가옴(흙더미만 보임, 조금 떨어진 곳) → 튀어나옴 → 주인공 쪽으로 돌진 → 멈춰 깔깔 웃음 → 다시 땅속.
@@ -21,7 +21,7 @@ const HURT_SECONDS = 0.8;
 const BOSS_POINTS = 1000;
 
 // 보스 몸 상자 (땅속에 있으면 null)
-export function bossBox(boss: JungleBoss): { x: number; y: number; width: number; height: number } | null {
+export function moleBossBox(boss: JungleBoss): { x: number; y: number; width: number; height: number } | null {
   'worklet';
   if (boss.state === 'wait' || boss.state === 'burrow' || boss.state === 'defeated') return null;
   return { x: boss.x - BOSS_WIDTH / 2, y: boss.y - BOSS_HEIGHT, width: BOSS_WIDTH, height: BOSS_HEIGHT };
@@ -41,7 +41,7 @@ function setState(boss: JungleBoss, state: JungleBoss['state']): void {
 // 체력이 줄수록 빨리 돌진한다
 function chargeSpeed(boss: JungleBoss): number {
   'worklet';
-  return 190 + (5 - boss.hp) * 28;
+  return 190 + (boss.maxHp - boss.hp) * 28;
 }
 
 function moveBoss(world: JungleWorld, boss: JungleBoss, dt: number, events: JungleEvent[]): void {
@@ -134,12 +134,10 @@ function hitBoss(world: JungleWorld, boss: JungleBoss, jumpHeld: boolean, events
 }
 
 // 보스 한 프레임: 움직이고, 주인공과 닿았는지 본다
-export function updateBoss(world: JungleWorld, dt: number, prevBottom: number, jumpHeld: boolean, events: JungleEvent[]): void {
+export function updateMoleBoss(world: JungleWorld, boss: JungleBoss, dt: number, prevBottom: number, jumpHeld: boolean, events: JungleEvent[]): void {
   'worklet';
-  const boss = world.boss;
-  if (!boss) return;
   moveBoss(world, boss, dt, events);
-  const box = bossBox(boss);
+  const box = moleBossBox(boss);
   const player = world.player;
   if (!box || player.mode === 'cannon' || world.phase !== 'running') return;
   const body = playerBox(world);
@@ -160,12 +158,4 @@ export function updateBoss(world: JungleWorld, dt: number, prevBottom: number, j
   }
   // 방금 튕긴 직후(grace)에는 아직 겹쳐 있어도 다치지 않는다
   if (boss.state === 'charge' && world.grace <= 0) hurtPlayer(world, events);
-}
-
-// 다시 시작할 때 보스를 처음대로 (체력도 다시 가득)
-export function resetBoss(world: JungleWorld): void {
-  'worklet';
-  const boss = world.boss;
-  if (!boss || boss.state === 'defeated') return;
-  world.boss = createBoss(boss.minX, boss.maxX, boss.groundY);
 }

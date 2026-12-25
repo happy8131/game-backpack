@@ -1,7 +1,7 @@
 import type { Particle } from '../action/particles';
 import { ENEMY_SPECS, type EnemyKind } from './enemy-specs';
 import { TRAIL_LENGTH, type HeroKind } from './heroes';
-import type { BalloonKind, BonusRoomPlacement, BoxPlacement, GroundPiece, JungleLevel, PlatformPiece } from './level';
+import type { BalloonKind, BonusRoomPlacement, BoxPlacement, GroundPiece, JungleLevel, LevelTheme, PlatformPiece } from './level';
 import { PLAYER_HEIGHT, PLAYER_WIDTH, ROLL_HEIGHT, START_LIVES } from './physics';
 import { RIDE_HEIGHT, RIDE_WIDTH, type RideKind } from './ride-specs';
 import { groundTopAt } from './terrain';
@@ -68,6 +68,8 @@ export type JungleEnemy = {
   alive: boolean;
   // 쓰러진 뒤 흐른 시간 (날아가며 사라지는 모습)
   defeatTime: number;
+  // 19-3c2: 특별 동작 남은 시간 (박쥐 덮치기, 천산갑 몸 말기). 0이면 보통
+  action: number;
   // 개구리 점프·말벌 흔들림 시계
   timer: number;
 };
@@ -132,13 +134,16 @@ export type JungleVine = { x: number; y: number; length: number; phase: number }
 // 깨지는 벽 (19-3c1): piece는 level.ground 안 땅 조각 번호 (부수면 그 조각을 치운다)
 export type JungleWall = { x: number; width: number; top: number; bonus: number; gate: boolean; broken: boolean; piece: number };
 export type JungleLetter = { x: number; y: number; taken: boolean };
+// 굴러가는 바위 (y는 바닥 높이)
+export type JungleBoulder = { x: number; y: number; vx: number; vy: number; state: 'idle' | 'rolling' | 'gone'; trigger: number; homeX: number; homeY: number; angle: number };
 // 앵무새가 뱉은 씨앗
 export type JungleSeed = { x: number; y: number; vx: number; vy: number; life: number };
 
 // 보스 큰 두더지 대장 (19-3c1): 땅속으로 다가옴 → 튀어나옴 → 돌진 → 멈춰 깔깔 웃음(이때만 밟힘) → 다시 땅속
-export type BossState = 'wait' | 'burrow' | 'emerge' | 'charge' | 'laugh' | 'hurt' | 'defeated';
+// 19-3c2 큰 박쥐 왕: 매달려 기다림 → 날기 ↔ 덮치기. 코코넛에 맞으면 떨어져 어지러움(이때만 밟힘)
+export type BossState = 'wait' | 'burrow' | 'emerge' | 'charge' | 'laugh' | 'hurt' | 'defeated' | 'fly' | 'swoop' | 'fall' | 'stunned';
 export type JungleBoss = {
-  kind: 'mole';
+  kind: 'mole' | 'bat';
   x: number;
   // 발 높이
   y: number;
@@ -148,6 +153,14 @@ export type JungleBoss = {
   state: BossState;
   time: number;
   hp: number;
+  maxHp: number;
+  // 덮치기 시작 자리·가장 낮게 지나갈 자리·끝 자리 (박쥐 왕)
+  fromX: number;
+  fromY: number;
+  crossX: number;
+  targetX: number;
+  // 코코넛을 다시 놓을 때까지 남은 시간 (박쥐 왕 싸움터)
+  supply: number;
   minX: number;
   maxX: number;
   groundY: number;
@@ -190,6 +203,12 @@ export type JungleEvent =
   | { type: 'bossHit'; hp: number }
   | { type: 'bossLaugh' }
   | { type: 'bossDefeat' }
+  | { type: 'boulderRoll' }
+  | { type: 'boulderBreak' }
+  | { type: 'fireflyJoin' }
+  | { type: 'fireflyLost' }
+  | { type: 'batSwoop' }
+  | { type: 'pangolinCurl' }
   | { type: 'down'; reason: DownReason; lives: number; score: number }
   | { type: 'respawn' }
   | { type: 'fail'; reason: DownReason }
@@ -205,6 +224,9 @@ export type JungleWorld = {
     ground: GroundPiece[];
     platforms: readonly PlatformPiece[];
     bonusRooms: readonly BonusRoomPlacement[];
+    theme: LevelTheme;
+    dark: boolean;
+    cart: boolean;
   };
   player: JunglePlayer;
   // 앞에서 조종하는 주인공과 따라오는 짝 (없으면 null)
@@ -233,6 +255,11 @@ export type JungleWorld = {
   bonusUsed: boolean[];
   seeds: JungleSeed[];
   boss: JungleBoss | null;
+  boulders: JungleBoulder[];
+  // 올라탄 바위 번호 (-1이면 안 탐)
+  boulderRide: number;
+  // 반딧불 친구가 따라오는지
+  firefly: boolean;
   particles: Particle[];
   // 남은 목숨 (0이 되면 게임 오버)
   lives: number;
@@ -284,12 +311,18 @@ function createPlayer(level: JungleLevel['ground'], x: number): JunglePlayer {
   };
 }
 
-export const BOSS_HP = 5;
+// 보스 체력: 큰 두더지 대장 5, 큰 박쥐 왕 3
+export const BOSS_HP = { mole: 5, bat: 3 } as const;
+// 박쥐 왕이 매달려 있는 천장 높이
+export const BAT_BOSS_CEILING = 48;
 
-// 보스 처음 상태 (다시 시작할 때도 이걸로 되돌린다): 싸움터 오른쪽 땅속에서 기다린다
-export function createBoss(minX: number, maxX: number, groundY: number): JungleBoss {
+// 보스 처음 상태 (다시 시작할 때도 이걸로 되돌린다): 두더지는 싸움터 오른쪽 땅속, 박쥐 왕은 가운데 천장에 매달려 기다린다
+export function createBoss(kind: JungleBoss['kind'], minX: number, maxX: number, groundY: number): JungleBoss {
   'worklet';
-  return { kind: 'mole', x: maxX - 40, y: groundY, vx: 0, vy: 0, facing: -1, state: 'wait', time: 0, hp: BOSS_HP, minX, maxX, groundY };
+  const hp = BOSS_HP[kind];
+  const x = kind === 'bat' ? (minX + maxX) / 2 : maxX - 40;
+  const y = kind === 'bat' ? BAT_BOSS_CEILING : groundY;
+  return { kind, x, y, vx: 0, vy: 0, facing: -1, state: 'wait', time: 0, hp, maxHp: hp, fromX: x, fromY: y, crossX: x, targetX: x, supply: 0, minX, maxX, groundY };
 }
 
 // 놓인 땅 조각 끝까지 걷게 한다 (오가는 범위를 따로 안 적었을 때)
@@ -318,6 +351,7 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
       axis: placement.axis ?? 'vertical',
       alive: true,
       defeatTime: 0,
+      action: 0,
       // 개구리끼리 같이 뛰지 않게 시작 시계를 어긋나게
       timer: (placement.x % 97) / 97,
     };
@@ -339,7 +373,7 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
   // 동물 상자마다 그 안의 동물 하나
   const animals: JungleAnimal[] = [];
   for (const box of boxes) {
-    if (box.kind === 'partner') continue;
+    if (box.kind === 'partner' || box.kind === 'firefly') continue;
     animals.push({
       kind: box.kind,
       x: box.x,
@@ -374,6 +408,9 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
       ground,
       platforms: level.platforms,
       bonusRooms: level.bonusRooms ?? [],
+      theme: level.theme ?? 'jungle',
+      dark: level.dark ?? false,
+      cart: level.cart ?? false,
     },
     player,
     // 곰 혼자 시작한다. 🐾 짝 상자를 깨야 날다람쥐가 합류한다 (2026-12-25 사용자 결정)
@@ -406,7 +443,13 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
     bonusWall: -1,
     bonusUsed: (level.bonusRooms ?? []).map(() => false),
     seeds: [],
-    boss: level.boss ? createBoss(level.boss.minX, level.boss.maxX, groundTopAt(level.ground, level.boss.maxX - 40) ?? 215) : null,
+    boss: level.boss ? createBoss(level.boss.kind, level.boss.minX, level.boss.maxX, groundTopAt(level.ground, level.boss.maxX - 40) ?? 215) : null,
+    boulders: (level.boulders ?? []).map((item) => {
+      const y = groundTopAt(level.ground, item.x) ?? 215;
+      return { x: item.x, y, vx: 0, vy: 0, state: 'idle' as const, trigger: item.trigger ?? Number.MAX_VALUE, homeX: item.x, homeY: y, angle: 0 };
+    }),
+    boulderRide: -1,
+    firefly: false,
     particles: [],
     lives: START_LIVES,
     fruitLives: 0,

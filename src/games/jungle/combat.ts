@@ -28,6 +28,8 @@ export function resolveCombat(world: JungleWorld, prevBottom: number, jumpHeld: 
   if (player.mode === 'cannon') return;
   const launched = player.mode === 'launched';
   if (world.invincible > 0 && !launched) return;
+  // 굴러가는 바위에 올라탄 동안은 무적 (닿은 적은 바위가 잡는다)
+  if (world.boulderRide >= 0) return;
   const body = shrinkBox(playerBox(world), 2);
   const rideKind = world.ride >= 0 ? world.animals[world.ride].kind : null;
   for (let i = 0; i < world.enemies.length; i++) {
@@ -42,6 +44,22 @@ export function resolveCombat(world: JungleWorld, prevBottom: number, jumpHeld: 
     const spec = ENEMY_SPECS[enemy.kind];
     if (world.grace > 0 && spec.armored) continue;
     const fromAbove = player.vy > 0 && prevBottom <= box.y + STOMP_TOLERANCE;
+    // 몸을 만 천산갑 (19-3c2): 밟으면 튕기기만, 구르거나 옆으로 닿으면 다침 (멧돼지는 들이받아 잡음, 코코넛으로 잡음)
+    if (enemy.kind === 'pangolin' && enemy.action > 0) {
+      if (fromAbove) {
+        bounce(world, jumpHeld);
+        world.grace = BOUNCE_GRACE;
+        events.push({ type: 'bounce' });
+        continue;
+      }
+      if (rideKind !== null && RIDE_SPECS[rideKind].rams) {
+        defeatEnemy(world, enemy, player.facing, events);
+        continue;
+      }
+      if (world.grace > 0) continue;
+      hurtPlayer(world, events);
+      return;
+    }
     if (rideKind !== null) {
       if (spec.flying && !spec.stompable) {
         hurtPlayer(world, events);

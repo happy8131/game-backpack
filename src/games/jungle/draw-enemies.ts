@@ -59,6 +59,47 @@ function drawParrot(ctx: DrawContext, x: number, y: number, face: number, time: 
   fillCircle(ctx, { x: x + face * 8, y: y - 8, radius: 1.6 }, '#1a1a1a');
 }
 
+// 박쥐 (19-3c2): 쉬는 동안은 날개를 접고 거꾸로 매달려 있다
+function drawBat(ctx: DrawContext, x: number, y: number, hanging: boolean, time: number): void {
+  'worklet';
+  if (hanging) {
+    fillBox(ctx, { x: x - 7, y: y - 8, width: 14, height: 16 }, '#5a4470', 6);
+    fillCircle(ctx, { x: x - 3, y: y + 3, radius: 1.5 }, '#ffe066');
+    fillCircle(ctx, { x: x + 3, y: y + 3, radius: 1.5 }, '#ffe066');
+    return;
+  }
+  const flap = Math.sin(time * 22) * 6;
+  fillPolygon(ctx, [[x - 4, y], [x - 16, y - 6 - flap], [x - 12, y + 5]], '#5a4470');
+  fillPolygon(ctx, [[x + 4, y], [x + 16, y - 6 - flap], [x + 12, y + 5]], '#5a4470');
+  fillCircle(ctx, { x, y, radius: 7 }, '#6b5385');
+  fillPolygon(ctx, [[x - 5, y - 4], [x - 4, y - 11], [x - 1, y - 5]], '#6b5385');
+  fillPolygon(ctx, [[x + 5, y - 4], [x + 4, y - 11], [x + 1, y - 5]], '#6b5385');
+  fillCircle(ctx, { x: x - 2.5, y: y - 1, radius: 1.5 }, '#ffe066');
+  fillCircle(ctx, { x: x + 2.5, y: y - 1, radius: 1.5 }, '#ffe066');
+}
+
+// 천산갑 (19-3c2): 비늘 등. 몸을 말면 비늘 공이 되어 구른다
+function drawPangolin(ctx: DrawContext, x: number, y: number, face: number, curled: boolean, time: number, step: number): void {
+  'worklet';
+  if (curled) {
+    const r = 11;
+    fillCircle(ctx, { x, y: y - r, radius: r }, '#a5754a');
+    const angle = time * 14 * face;
+    for (let k = 0; k < 4; k++) {
+      const a = angle + (k * Math.PI) / 2;
+      fillCircle(ctx, { x: x + Math.cos(a) * 6, y: y - r + Math.sin(a) * 6, radius: 3.2 }, '#7d5532');
+    }
+    return;
+  }
+  fillBox(ctx, { x: x - 15, y: y - 16, width: 30, height: 14 }, '#a5754a', 7);
+  for (let k = 0; k < 4; k++) fillCircle(ctx, { x: x - 9 + k * 6, y: y - 14, radius: 3.5 }, '#7d5532');
+  fillPolygon(ctx, [[x - face * 13, y - 8], [x - face * 22, y - 4], [x - face * 13, y - 3]], '#a5754a');
+  fillCircle(ctx, { x: x + face * 15, y: y - 8, radius: 4.5 }, '#d9b48a');
+  fillCircle(ctx, { x: x + face * 16, y: y - 9, radius: 1.3 }, '#1a1a1a');
+  fillBox(ctx, { x: x - 10, y: y - 3 + step * 0.5, width: 4, height: 3 }, '#7d5532');
+  fillBox(ctx, { x: x + 6, y: y - 3 - step * 0.5, width: 4, height: 3 }, '#7d5532');
+}
+
 function drawOne(ctx: DrawContext, enemy: JungleEnemy, world: JungleWorld): void {
   'worklet';
   const toPlayer = world.player.x < enemy.x ? -1 : 1;
@@ -79,6 +120,12 @@ function drawOne(ctx: DrawContext, enemy: JungleEnemy, world: JungleWorld): void
       break;
     case 'parrot':
       drawParrot(ctx, enemy.x, enemy.y, face, world.time);
+      break;
+    case 'bat':
+      drawBat(ctx, enemy.x, enemy.y, enemy.action <= 0, world.time);
+      break;
+    case 'pangolin':
+      drawPangolin(ctx, enemy.x, enemy.y, face, enemy.action > 0, world.time, step);
       break;
   }
 }

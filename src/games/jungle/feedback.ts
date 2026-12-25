@@ -60,11 +60,13 @@ export function playJungleFeedback(event: JungleEvent): void {
       break;
     case 'partnerJoin':
     case 'cannonEnter':
+    case 'fireflyJoin':
       jungleSounds.play('grab');
       vibrate('selection');
       break;
     case 'swapHit':
     case 'rideLost':
+    case 'fireflyLost':
       jungleSounds.play('hit');
       vibrate('medium');
       break;
@@ -79,6 +81,8 @@ export function playJungleFeedback(event: JungleEvent): void {
       break;
     case 'charge':
     case 'vineGrab':
+    case 'boulderRoll':
+    case 'pangolinCurl':
       jungleSounds.play('roll');
       vibrate('selection');
       break;
@@ -97,6 +101,7 @@ export function playJungleFeedback(event: JungleEvent): void {
       break;
     case 'wallBreak':
     case 'bossAppear':
+    case 'boulderBreak':
       jungleSounds.play('boom');
       vibrate('medium');
       break;
@@ -110,6 +115,7 @@ export function playJungleFeedback(event: JungleEvent): void {
       break;
     case 'bonusExit':
     case 'bossLaugh':
+    case 'batSwoop':
     case 'spit':
     case 'respawn':
     case 'team':
