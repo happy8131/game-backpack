@@ -104,6 +104,8 @@ export function stepDown(world: JungleWorld, dt: number, events: JungleEvent[]):
   resetBoxes(world);
   resetBoulders(world);
   world.firefly = false;
+  world.floatRide = -1;
+  world.waves = [];
   resetTeam(world);
   placePlayer(world, world.checkpointX);
   world.invincible = RESPAWN_INVINCIBLE;

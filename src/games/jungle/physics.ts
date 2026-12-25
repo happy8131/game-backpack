@@ -14,6 +14,14 @@ export const FALL_LIMIT = JUNGLE_WORLD_SIZE.height + 40;
 export const PLAYER_WIDTH = 24;
 export const PLAYER_HEIGHT = 30;
 export const WALK_SPEED = 150;
+// 폭포 월드 (19-3c3): 물 높이 (땅 윗면 215보다 조금 아래). 몸이 이만큼 잠기면 빠진 것
+export const WATER_SURFACE = 226;
+export const WATER_DROWN_DEPTH = 22;
+// 통나무가 물 위로 나온 만큼 (윗면 = 물 높이 - 이것)
+export const LOG_FLOAT = 11;
+// 물기둥: 한 바퀴(물속 → 솟음 → 머묾 → 내려감)와 다 솟을 때 띄우는 빠르기
+export const SPOUT_CYCLE = 3.4;
+export const SPOUT_BOOST = 620;
 // 수레 판 (19-3c2): 수레가 저절로 달리는 빠르기
 export const CART_SPEED = 200;
 // 땅에서 걷기 빠르기가 붙는 정도, 공중에서 방향을 바꾸는 정도 (초당)

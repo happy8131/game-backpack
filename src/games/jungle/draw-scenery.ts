@@ -56,10 +56,46 @@ function drawCave(ctx: DrawContext, cameraX: number): void {
   drawCaveLayer(ctx, cameraX, 0.45, 210, CAVE_NEAR, 40);
 }
 
-export function drawScenery(ctx: DrawContext, cameraX: number, theme: LevelTheme): void {
+// 폭포 배경 (19-3c3): 맑은 하늘, 멀리 바위 절벽과 흘러내리는 하얀 폭포, 물안개
+const FALLS_SKY = '#cdeefc';
+const CLIFF_FAR = '#9fb7a8';
+const CLIFF_NEAR = '#7d9a86';
+const FALL = '#f2fbff';
+
+function drawCliffs(ctx: DrawContext, cameraX: number, time: number, rate: number, spacing: number, color: string, top: number): void {
+  'worklet';
+  const width = JUNGLE_WORLD_SIZE.width;
+  const offset = (cameraX * rate) % spacing;
+  const bottom = JUNGLE_WORLD_SIZE.height + DRAW_BLEED;
+  for (let x = -offset - spacing; x < width + spacing; x += spacing) {
+    fillBox(ctx, { x, y: top, width: spacing * 0.62, height: bottom - top }, color, 10);
+    // 절벽 사이로 떨어지는 폭포 (아래로 흐르는 줄무늬)
+    const fx = x + spacing * 0.66;
+    const fw = spacing * 0.22;
+    fillBox(ctx, { x: fx, y: top + 10, width: fw, height: bottom - top }, FALL);
+    const flow = (time * 90) % 26;
+    for (let y = top + 10 - 26 + flow; y < bottom; y += 26) {
+      fillBox(ctx, { x: fx + fw * 0.2, y, width: 3, height: 12 }, '#cfe9f5');
+      fillBox(ctx, { x: fx + fw * 0.65, y: y + 9, width: 3, height: 10 }, '#cfe9f5');
+    }
+    fillCircle(ctx, { x: fx + fw / 2, y: 206, radius: fw * 0.8 }, '#ffffff');
+  }
+}
+
+export function drawScenery(ctx: DrawContext, cameraX: number, theme: LevelTheme, time: number): void {
   'worklet';
   if (theme === 'cave') {
     drawCave(ctx, cameraX);
+    return;
+  }
+  if (theme === 'waterfall') {
+    fillBox(
+      ctx,
+      { x: -DRAW_BLEED, y: -DRAW_BLEED, width: JUNGLE_WORLD_SIZE.width + DRAW_BLEED * 2, height: JUNGLE_WORLD_SIZE.height + DRAW_BLEED * 2 },
+      FALLS_SKY,
+    );
+    drawCliffs(ctx, cameraX, time, 0.2, 200, CLIFF_FAR, 40);
+    drawCliffs(ctx, cameraX, time, 0.45, 260, CLIFF_NEAR, 90);
     return;
   }
   // 세로 화면이라 세계 밖(위·아래·옆)까지 하늘로 칠한다

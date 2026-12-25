@@ -55,8 +55,10 @@ export function drawPlayer(ctx: DrawContext, world: JungleWorld): void {
   if (player.mode === 'cannon') return;
   // 다시 시작 직후·교대 직후 무적 동안 깜빡인다
   if (world.invincible > 0 && Math.floor(world.time * 12) % 2 === 0) return;
-  if (world.phase === 'down' && world.downReason === 'pit') return;
-  if (world.phase === 'down') {
+  // 쓰러진 뒤 목숨이 다 떨어져 실패(failed)로 넘어가도 쓰러진 모습 그대로 (물·구덩이에 빠졌으면 안 그림)
+  const fallen = world.phase === 'down' || world.phase === 'failed';
+  if (fallen && world.downReason === 'pit') return;
+  if (fallen) {
     // 맞아서 뒤집혀 떨어지는 모습
     ctx.canvas.save();
     ctx.canvas.rotate(180, player.x, player.y - PLAYER_HEIGHT / 2);

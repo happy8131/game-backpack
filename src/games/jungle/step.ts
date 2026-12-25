@@ -9,11 +9,13 @@ import { stepDown } from './damage';
 import { resetBoss, updateBoss } from './boss';
 import { tryEnterBonus, updateBonus } from './bonus-room';
 import { updateBoulders } from './boulders';
+import { moveFloats, updateFloats } from './floaters';
 import { updateEnemies } from './enemies';
 import { collectLetters } from './letters';
 import { updateSeeds } from './seeds';
 import { resetGates, smashWalls } from './walls';
-import { WALK_SPEED } from './physics';
+import { GRAVITY, WALK_SPEED } from './physics';
+import { groundTopAt } from './terrain';
 import { startCharge, startRoll, stepPlayer, type JungleAction } from './player';
 import { checkProgress, collectBalloons, collectFruits } from './progress';
 import { mountStanding, updateAnimals } from './rides';
@@ -88,6 +90,7 @@ function stepRunning(world: JungleWorld, dt: number, touch: TouchInput, events: 
   movePlayer(world, dt, touch, action, events);
   smashWalls(world, events);
   updateBoulders(world, dt, prevBottom, events);
+  updateFloats(world, dt, prevBottom, events);
   if (world.phase !== 'running') return;
   updateCoconuts(world, dt, events);
   updateEnemies(world, dt, events);
@@ -137,6 +140,7 @@ export function stepJungle(world: JungleWorld, dt: number, touch: TouchInput, ev
       updateBoss(world, dt, world.player.y, false, events);
       updateCoconuts(world, dt, events);
       updateAnimals(world, dt);
+      moveFloats(world, dt);
       stepDown(world, dt, events);
       // 다시 시작했으면 보스·보스 문·씨앗을 처음대로, 화면을 바로 깃발 자리로
       if ((world.phase as string) === 'running') {
@@ -153,6 +157,20 @@ export function stepJungle(world: JungleWorld, dt: number, touch: TouchInput, ev
       world.player.facing = 1;
       if (world.player.x < world.level.length - 20) world.player.x += WALK_SPEED * 0.6 * dt;
       world.player.walkCycle += WALK_SPEED * 0.6 * dt;
+      // 점프 중에 결승을 지났으면 땅까지 떨어진다 (공중에 떠서 걷지 않게)
+      {
+        const player = world.player;
+        const floor = groundTopAt(world.level.ground, player.x);
+        if (floor !== null && player.y < floor) {
+          player.vy = Math.max(player.vy, 0) + GRAVITY * dt;
+          player.y = Math.min(floor, player.y + player.vy * dt);
+          player.onGround = player.y >= floor;
+        } else if (floor !== null) {
+          player.y = floor;
+          player.vy = 0;
+          player.onGround = true;
+        }
+      }
       updateEnemies(world, dt);
       updateAnimals(world, dt);
       recordTrail(world);

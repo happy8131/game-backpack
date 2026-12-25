@@ -1,7 +1,8 @@
 // 정글 모험 적 종류 (19-3a: 4종, 2026-12-25). 무엇으로 잡을 수 있는지는 SPEC.md 3번 표
 // 19-3c1: 앵무새 (높은 곳을 오가며 씨앗을 뱉는다. 밟기·구르기·코코넛 모두 잡힘)
 // 19-3c2: 박쥐 (천장에 매달려 있다가 덮쳐 내려옴), 천산갑 (가까이 오면 몸을 말고 굴러 돌진, 말았을 때는 코코넛으로만)
-export type EnemyKind = 'mole' | 'frog' | 'beetle' | 'wasp' | 'parrot' | 'bat' | 'pangolin';
+// 19-3c3: 거북 (가까이 오면 앞으로 콱 문다, 구르면 다침)
+export type EnemyKind = 'mole' | 'frog' | 'beetle' | 'wasp' | 'parrot' | 'bat' | 'pangolin' | 'turtle';
 
 export type EnemySpec = {
   width: number;
@@ -26,6 +27,7 @@ export const ENEMY_SPECS: Record<EnemyKind, EnemySpec> = {
   parrot: { width: 24, height: 20, speed: 45, stompable: true, rollable: true, armored: false, flying: true },
   bat: { width: 26, height: 16, speed: 0, stompable: true, rollable: true, armored: false, flying: true },
   pangolin: { width: 30, height: 20, speed: 35, stompable: true, rollable: true, armored: false, flying: false },
+  turtle: { width: 30, height: 20, speed: 28, stompable: true, rollable: false, armored: false, flying: false },
 };
 
 // 개구리: 이 간격으로 이 빠르기로 뛰어오른다
@@ -53,5 +55,10 @@ export const PANGOLIN_TRIGGER_RANGE = 160;
 export const PANGOLIN_CURL_SECONDS = 1.6;
 export const PANGOLIN_ROLL_SPEED = 220;
 export const PANGOLIN_REST_SECONDS = 1.2;
+// 거북: 앞쪽 이 거리 안에 오면 이 시간 동안 목을 내밀어 문다 (몸 상자가 앞으로 길어짐)
+export const TURTLE_BITE_RANGE = 40;
+export const TURTLE_BITE_SECONDS = 0.6;
+export const TURTLE_BITE_REACH = 16;
+export const TURTLE_REST_SECONDS = 1.4;
 // 쓰러진 적이 날아가 사라지는 시간
 export const ENEMY_DEFEAT_SECONDS = 0.6;

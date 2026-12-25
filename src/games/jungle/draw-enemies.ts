@@ -100,6 +100,21 @@ function drawPangolin(ctx: DrawContext, x: number, y: number, face: number, curl
   fillBox(ctx, { x: x + 6, y: y - 3 - step * 0.5, width: 4, height: 3 }, '#7d5532');
 }
 
+// 거북 (19-3c3): 초록 등딱지, 물 때는 목을 길게 내밀고 입을 벌린다
+function drawTurtle(ctx: DrawContext, x: number, y: number, face: number, biting: boolean, step: number): void {
+  'worklet';
+  const neck = biting ? 16 : 0;
+  fillBox(ctx, { x: x + face * 10 - 4 + (face > 0 ? 0 : -neck), y: y - 12, width: 8 + neck, height: 6 }, '#8fc46a', 3);
+  fillCircle(ctx, { x: x + face * (16 + neck), y: y - 10, radius: 5.5 }, '#8fc46a');
+  fillCircle(ctx, { x: x + face * (18 + neck), y: y - 12, radius: 1.4 }, '#1a1a1a');
+  if (biting) fillPolygon(ctx, [[x + face * (18 + neck), y - 9], [x + face * (24 + neck), y - 6], [x + face * (18 + neck), y - 5]], '#c0392b');
+  fillBox(ctx, { x: x - 14, y: y - 18, width: 28, height: 14 }, '#3f7d34', 8);
+  fillCircle(ctx, { x: x - 5, y: y - 13, radius: 3 }, '#2f5e27');
+  fillCircle(ctx, { x: x + 5, y: y - 13, radius: 3 }, '#2f5e27');
+  fillBox(ctx, { x: x - 10, y: y - 5 + step * 0.4, width: 5, height: 5 }, '#8fc46a', 2);
+  fillBox(ctx, { x: x + 5, y: y - 5 - step * 0.4, width: 5, height: 5 }, '#8fc46a', 2);
+}
+
 function drawOne(ctx: DrawContext, enemy: JungleEnemy, world: JungleWorld): void {
   'worklet';
   const toPlayer = world.player.x < enemy.x ? -1 : 1;
@@ -123,6 +138,9 @@ function drawOne(ctx: DrawContext, enemy: JungleEnemy, world: JungleWorld): void
       break;
     case 'bat':
       drawBat(ctx, enemy.x, enemy.y, enemy.action <= 0, world.time);
+      break;
+    case 'turtle':
+      drawTurtle(ctx, enemy.x, enemy.y, face, enemy.action > 0, step);
       break;
     case 'pangolin':
       drawPangolin(ctx, enemy.x, enemy.y, face, enemy.action > 0, world.time, step);

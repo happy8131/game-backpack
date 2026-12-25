@@ -2,6 +2,7 @@ import { spawnBurst, spawnConfetti } from '../action/particles';
 import { BALLOON_RADIUS, FALL_LIMIT, FRUIT_POINTS, FRUIT_RADIUS, FRUITS_PER_LIFE, JUNGLE_WORLD_SIZE } from './physics';
 import { downPlayer } from './damage';
 import { playerBox, type JungleEvent, type JungleWorld } from './world';
+import { sankInWater } from './floaters';
 
 // 과일·풍선 줍기(목숨 +), 깃발, 구덩이, 결승 (worklet)
 
@@ -80,7 +81,8 @@ export function checkProgress(world: JungleWorld, events: JungleEvent[]): void {
       events.push({ type: 'checkpoint' });
     }
   }
-  if (player.y > FALL_LIMIT) {
+  // 폭포 월드는 물에 잠기면 바로 빠진 것 (19-3c3)
+  if (player.y > FALL_LIMIT || sankInWater(world)) {
     downPlayer(world, 'pit', events);
     return;
   }

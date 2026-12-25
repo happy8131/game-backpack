@@ -82,6 +82,7 @@ export function playJungleFeedback(event: JungleEvent): void {
     case 'charge':
     case 'vineGrab':
     case 'boulderRoll':
+    case 'spoutLaunch':
     case 'pangolinCurl':
       jungleSounds.play('roll');
       vibrate('selection');
@@ -102,6 +103,7 @@ export function playJungleFeedback(event: JungleEvent): void {
     case 'wallBreak':
     case 'bossAppear':
     case 'boulderBreak':
+    case 'bossWave':
       jungleSounds.play('boom');
       vibrate('medium');
       break;
@@ -116,6 +118,7 @@ export function playJungleFeedback(event: JungleEvent): void {
     case 'bonusExit':
     case 'bossLaugh':
     case 'batSwoop':
+    case 'turtleBite':
     case 'spit':
     case 'respawn':
     case 'team':

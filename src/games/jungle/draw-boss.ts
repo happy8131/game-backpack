@@ -3,6 +3,7 @@ import { fillBox, fillCircle, fillPolygon, type DrawContext } from '../action/dr
 import { BOSS_HEIGHT, BOSS_WIDTH } from './boss-mole';
 import { JUNGLE_WORLD_SIZE } from './physics';
 import { drawBatBoss } from './draw-boss-bat';
+import { drawTurtleBoss } from './draw-boss-turtle';
 import type { JungleWorld } from './world';
 
 // 보스 그리기 (코드 그림, 19-3d에서 그림으로). 큰 두더지 대장: 땅속이면 흙더미, 웃으면 입을 크게 벌리고 흔들린다. 큰 박쥐 왕은 draw-boss-bat
@@ -55,6 +56,20 @@ export function drawBoss(ctx: DrawContext, world: JungleWorld): void {
   if (!boss) return;
   if (boss.kind === 'bat') {
     drawBatBoss(ctx, boss, world.time);
+    return;
+  }
+  if (boss.kind === 'turtle') {
+    if (boss.state === 'defeated') {
+      // 뒤집혀 가라앉는다
+      ctx.canvas.save();
+      ctx.canvas.translate(boss.x, boss.y - 20);
+      ctx.canvas.rotate(180, 0, 0);
+      ctx.canvas.translate(-boss.x, -(boss.y - 20));
+      drawTurtleBoss(ctx, { ...boss, groundY: boss.y }, world.time);
+      ctx.canvas.restore();
+      return;
+    }
+    drawTurtleBoss(ctx, boss, world.time);
     return;
   }
   switch (boss.state) {

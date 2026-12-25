@@ -13,7 +13,7 @@ export function drawPartner(ctx: DrawContext, world: JungleWorld): void {
   if (world.partner === null) return;
   const player = world.player;
   if (player.mode === 'cannon' || player.mode === 'launched') return;
-  if (world.phase === 'down') return;
+  if (world.phase === 'down' || world.phase === 'failed') return;
   const spot = world.trail[0];
   const next = world.trail[1];
   const moving = Math.abs(next.x - spot.x) > 0.3;

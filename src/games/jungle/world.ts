@@ -2,7 +2,7 @@ import type { Particle } from '../action/particles';
 import { ENEMY_SPECS, type EnemyKind } from './enemy-specs';
 import { TRAIL_LENGTH, type HeroKind } from './heroes';
 import type { BalloonKind, BonusRoomPlacement, BoxPlacement, GroundPiece, JungleLevel, LevelTheme, PlatformPiece } from './level';
-import { PLAYER_HEIGHT, PLAYER_WIDTH, ROLL_HEIGHT, START_LIVES } from './physics';
+import { LOG_FLOAT, PLAYER_HEIGHT, PLAYER_WIDTH, ROLL_HEIGHT, START_LIVES, WATER_SURFACE } from './physics';
 import { RIDE_HEIGHT, RIDE_WIDTH, type RideKind } from './ride-specs';
 import { groundTopAt } from './terrain';
 
@@ -135,15 +135,31 @@ export type JungleVine = { x: number; y: number; length: number; phase: number }
 export type JungleWall = { x: number; width: number; top: number; bonus: number; gate: boolean; broken: boolean; piece: number };
 export type JungleLetter = { x: number; y: number; taken: boolean };
 // 굴러가는 바위 (y는 바닥 높이)
+// 물 위 발판 (19-3c3): 통나무(흘러감) / 물기둥(오르내림). top은 윗면 높이, solid가 거짓이면 밟을 수 없다(물속)
+export type JungleFloat = {
+  kind: 'log' | 'spout';
+  x: number;
+  top: number;
+  width: number;
+  solid: boolean;
+  from: number;
+  to: number;
+  speed: number;
+  peak: number;
+  phase: number;
+};
+// 악어거북이 일으키는 물결 (땅을 따라 미끄러짐, 뛰어넘는다)
+export type JungleWave = { x: number; vx: number; y: number; life: number };
 export type JungleBoulder = { x: number; y: number; vx: number; vy: number; state: 'idle' | 'rolling' | 'gone'; trigger: number; homeX: number; homeY: number; angle: number };
 // 앵무새가 뱉은 씨앗
 export type JungleSeed = { x: number; y: number; vx: number; vy: number; life: number };
 
 // 보스 큰 두더지 대장 (19-3c1): 땅속으로 다가옴 → 튀어나옴 → 돌진 → 멈춰 깔깔 웃음(이때만 밟힘) → 다시 땅속
 // 19-3c2 큰 박쥐 왕: 매달려 기다림 → 날기 ↔ 덮치기. 코코넛에 맞으면 떨어져 어지러움(이때만 밟힘)
-export type BossState = 'wait' | 'burrow' | 'emerge' | 'charge' | 'laugh' | 'hurt' | 'defeated' | 'fly' | 'swoop' | 'fall' | 'stunned';
+// 19-3c3 큰 악어거북: 걷기 → 물기(목을 뒤로 당겼다 앞으로 콱) → 머리가 땅에 박혀 꼼짝 못 함(이때만 머리를 밟힘)
+export type BossState = 'wait' | 'burrow' | 'emerge' | 'charge' | 'laugh' | 'hurt' | 'defeated' | 'fly' | 'swoop' | 'fall' | 'stunned' | 'walk' | 'bite' | 'stuck';
 export type JungleBoss = {
-  kind: 'mole' | 'bat';
+  kind: 'mole' | 'bat' | 'turtle';
   x: number;
   // 발 높이
   y: number;
@@ -209,6 +225,9 @@ export type JungleEvent =
   | { type: 'fireflyLost' }
   | { type: 'batSwoop' }
   | { type: 'pangolinCurl' }
+  | { type: 'spoutLaunch' }
+  | { type: 'turtleBite' }
+  | { type: 'bossWave' }
   | { type: 'down'; reason: DownReason; lives: number; score: number }
   | { type: 'respawn' }
   | { type: 'fail'; reason: DownReason }
@@ -260,6 +279,10 @@ export type JungleWorld = {
   boulderRide: number;
   // 반딧불 친구가 따라오는지
   firefly: boolean;
+  floats: JungleFloat[];
+  // 올라탄 물 위 발판 번호 (-1이면 안 탐)
+  floatRide: number;
+  waves: JungleWave[];
   particles: Particle[];
   // 남은 목숨 (0이 되면 게임 오버)
   lives: number;
@@ -311,8 +334,8 @@ function createPlayer(level: JungleLevel['ground'], x: number): JunglePlayer {
   };
 }
 
-// 보스 체력: 큰 두더지 대장 5, 큰 박쥐 왕 3
-export const BOSS_HP = { mole: 5, bat: 3 } as const;
+// 보스 체력: 큰 두더지 대장 5, 큰 박쥐 왕 3, 큰 악어거북 3
+export const BOSS_HP = { mole: 5, bat: 3, turtle: 3 } as const;
 // 박쥐 왕이 매달려 있는 천장 높이
 export const BAT_BOSS_CEILING = 48;
 
@@ -320,7 +343,7 @@ export const BAT_BOSS_CEILING = 48;
 export function createBoss(kind: JungleBoss['kind'], minX: number, maxX: number, groundY: number): JungleBoss {
   'worklet';
   const hp = BOSS_HP[kind];
-  const x = kind === 'bat' ? (minX + maxX) / 2 : maxX - 40;
+  const x = kind === 'bat' ? (minX + maxX) / 2 : kind === 'turtle' ? maxX - 80 : maxX - 40;
   const y = kind === 'bat' ? BAT_BOSS_CEILING : groundY;
   return { kind, x, y, vx: 0, vy: 0, facing: -1, state: 'wait', time: 0, hp, maxHp: hp, fromX: x, fromY: y, crossX: x, targetX: x, supply: 0, minX, maxX, groundY };
 }
@@ -450,6 +473,34 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
     }),
     boulderRide: -1,
     firefly: false,
+    floats: [
+      ...(level.logs ?? []).map((item) => ({
+        kind: 'log' as const,
+        x: item.x,
+        top: WATER_SURFACE - LOG_FLOAT,
+        width: item.width ?? 70,
+        solid: true,
+        from: item.from,
+        to: item.to,
+        speed: item.speed,
+        peak: 0,
+        phase: 0,
+      })),
+      ...(level.spouts ?? []).map((item) => ({
+        kind: 'spout' as const,
+        x: item.x,
+        top: WATER_SURFACE + 10,
+        width: item.width ?? 40,
+        solid: false,
+        from: item.x,
+        to: item.x,
+        speed: 0,
+        peak: item.top,
+        phase: item.phase ?? 0,
+      })),
+    ],
+    floatRide: -1,
+    waves: [],
     particles: [],
     lives: START_LIVES,
     fruitLives: 0,

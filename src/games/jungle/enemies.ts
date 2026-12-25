@@ -12,6 +12,10 @@ import {
   PANGOLIN_REST_SECONDS,
   PANGOLIN_ROLL_SPEED,
   PANGOLIN_TRIGGER_RANGE,
+  TURTLE_BITE_RANGE,
+  TURTLE_BITE_REACH,
+  TURTLE_BITE_SECONDS,
+  TURTLE_REST_SECONDS,
   WASP_SWAY,
   WASP_SWAY_SPEED,
 } from './enemy-specs';
@@ -26,6 +30,12 @@ export function enemyBox(enemy: JungleEnemy): Box {
   'worklet';
   const spec = ENEMY_SPECS[enemy.kind];
   if (spec.flying) return { x: enemy.x - spec.width / 2, y: enemy.y - spec.height / 2, width: spec.width, height: spec.height };
+  // 무는 거북은 목을 내민 만큼 앞으로 길어진다
+  if (enemy.kind === 'turtle' && enemy.action > 0) {
+    const face = enemy.vx >= 0 ? 1 : -1;
+    const left = face > 0 ? enemy.x - spec.width / 2 : enemy.x - spec.width / 2 - TURTLE_BITE_REACH;
+    return { x: left, y: enemy.y - spec.height, width: spec.width + TURTLE_BITE_REACH, height: spec.height };
+  }
   return { x: enemy.x - spec.width / 2, y: enemy.y - spec.height, width: spec.width, height: spec.height };
 }
 
@@ -131,6 +141,25 @@ function stepPangolin(world: JungleWorld, enemy: JungleEnemy, dt: number): void 
   }
 }
 
+// 거북 (19-3c3): 천천히 걷다가 앞쪽 가까이에 오면 멈춰서 목을 내밀어 콱 문다
+function stepTurtle(world: JungleWorld, enemy: JungleEnemy, dt: number, events?: JungleEvent[]): void {
+  'worklet';
+  if (enemy.action > 0) {
+    enemy.action = Math.max(0, enemy.action - dt);
+    return;
+  }
+  stepWalker(enemy, dt);
+  enemy.timer += dt;
+  const player = world.player;
+  const dx = player.x - enemy.x;
+  const ahead = Math.sign(dx) === Math.sign(enemy.vx);
+  if (enemy.timer >= TURTLE_REST_SECONDS && ahead && Math.abs(dx) < TURTLE_BITE_RANGE && Math.abs(player.y - enemy.y) < 30) {
+    enemy.action = TURTLE_BITE_SECONDS;
+    enemy.timer = 0;
+    if (events) events.push({ type: 'turtleBite' });
+  }
+}
+
 export function updateEnemies(world: JungleWorld, dt: number, events?: JungleEvent[]): void {
   'worklet';
   for (let i = 0; i < world.enemies.length; i++) {
@@ -149,6 +178,7 @@ export function updateEnemies(world: JungleWorld, dt: number, events?: JungleEve
       enemy.timer += dt;
       stepParrot(enemy, dt);
     } else if (enemy.kind === 'bat') stepBat(world, enemy, dt);
+    else if (enemy.kind === 'turtle') stepTurtle(world, enemy, dt, events);
     else if (enemy.kind === 'pangolin') {
       const before = enemy.action;
       stepPangolin(world, enemy, dt);

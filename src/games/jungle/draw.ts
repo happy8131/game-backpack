@@ -2,6 +2,7 @@ import { drawParticles } from '../action/particles';
 import type { DrawContext } from '../action/drawing';
 import { drawBoss, drawBossBar } from './draw-boss';
 import { drawBoxes } from './draw-boxes';
+import { drawFloats, drawWater, drawWaves } from './draw-water';
 import { drawBoulders, drawCart, drawDarkness, drawFirefly } from './draw-cave';
 import { drawCannons } from './draw-cannons';
 import { drawBalloons, drawCoconuts, drawFruits } from './draw-items';
@@ -19,10 +20,12 @@ import type { JungleWorld } from './world';
 // 정글 모험 그리기 (worklet): 배경은 화면 기준, 나머지는 화면을 cameraX만큼 옮겨 코스 좌표로 그린다
 export function drawJungleWorld(ctx: DrawContext, world: JungleWorld): void {
   'worklet';
-  drawScenery(ctx, world.cameraX, world.level.theme);
+  drawScenery(ctx, world.cameraX, world.level.theme, world.time);
   const shake = world.shake > 0 ? Math.sin(world.time * 80) * 3 * world.shake * 3 : 0;
   ctx.canvas.save();
   ctx.canvas.translate(-world.cameraX + shake, 0);
+  drawWater(ctx, world);
+  drawFloats(ctx, world);
   drawGround(ctx, world);
   drawWalls(ctx, world);
   drawFlags(ctx, world);
@@ -44,6 +47,7 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld): void {
   drawCannons(ctx, world);
   drawFleers(ctx, world);
   drawSeeds(ctx, world);
+  drawWaves(ctx, world);
   drawFirefly(ctx, world);
   drawParticles(ctx, world.particles);
   ctx.canvas.restore();
