@@ -1,15 +1,28 @@
+import type { MessageKey } from '@/i18n';
+
 import { SCORE_MAX_STARS, SCORE_STARS, type ScoreStars } from '../score-stars';
 import type { StageDefinition } from '../stages';
 import type { JungleLevel } from './level';
 import { LEVEL_1 } from './levels/level-1';
 import { LEVEL_2 } from './levels/level-2';
 import { LEVEL_3 } from './levels/level-3';
+import { LEVEL_4 } from './levels/level-4';
+import { LEVEL_5 } from './levels/level-5';
+import { JUNGLE_WORLDS, STAGES_PER_WORLD, type JungleWorldId } from './worlds';
 
 // 게임 id (catalog.ts와 같음). 진행 기록 저장 키로 쓴다
 export const JUNGLE_GAME_ID = 'jungle';
 
-// 스테이지 12칸 (19-3a: 1~3만 만들었고 4~12는 19-3c에서 채운다). level이 null이면 아직 못 들어간다
-export type JungleConfig = { level: JungleLevel | null };
+// 스테이지 20칸 = 4월드 × 5 (2026-12-26). level이 null이면 아직 못 들어간다 (🔜).
+// face: 깬 자리에 나타나는 대표 몹 얼굴 (이모지 임시, 19-3d에서 그림), nameKey: 지도 위에 보일 코스 이름
+export type JungleConfig = {
+  level: JungleLevel | null;
+  world: JungleWorldId;
+  // 월드 안 자리 (0~4, 4는 보스)
+  slot: number;
+  face: string;
+  nameKey: MessageKey;
+};
 export type JungleStage = StageDefinition<JungleConfig, ScoreStars>;
 
 export const JUNGLE_MAX_STARS = SCORE_MAX_STARS;
@@ -17,13 +30,44 @@ export const JUNGLE_MAX_STARS = SCORE_MAX_STARS;
 // 개발 확인용: true면 개발 중(Expo Go)에만 모든 스테이지를 연다 (__DEV__는 출시 빌드에서 false)
 export const DEV_UNLOCK_ALL_STAGES = __DEV__ && true;
 
-const LEVELS: readonly (JungleLevel | null)[] = [LEVEL_1, LEVEL_2, LEVEL_3, null, null, null, null, null, null, null, null, null];
+// 정글 월드만 코스를 만들었다 (19-3c1). 나머지 월드는 19-3c2~c4
+const LEVELS: readonly (JungleLevel | null)[] = [LEVEL_1, LEVEL_2, LEVEL_3, LEVEL_4, LEVEL_5];
 
-export const JUNGLE_STAGES: readonly JungleStage[] = LEVELS.map((level, index) => ({
-  id: `jungle-${index + 1}`,
-  config: { level },
-  stars: SCORE_STARS,
-}));
+// 월드별 대표 몹 얼굴 (아직 안 만든 월드는 임시)
+const FACES: Record<JungleWorldId, readonly string[]> = {
+  jungle: ['🦔', '🪲', '🐸', '🦜', '👑'],
+  cave: ['🦇', '🦔', '🕷️', '🐌', '👑'],
+  waterfall: ['🐢', '🐟', '🦀', '🐍', '👑'],
+  snow: ['🐧', '🦊', '🦉', '🐝', '👑'],
+};
+
+export const JUNGLE_STAGES: readonly JungleStage[] = JUNGLE_WORLDS.flatMap((world, worldIndex) =>
+  Array.from({ length: STAGES_PER_WORLD }, (_, slot) => {
+    const index = worldIndex * STAGES_PER_WORLD + slot;
+    return {
+      id: `jungle-${index + 1}`,
+      config: {
+        level: LEVELS[index] ?? null,
+        world: world.id,
+        slot,
+        face: FACES[world.id][slot],
+        // 아직 안 만든 코스는 이름 대신 "곧 열려요"
+        nameKey: (LEVELS[index] ? `jungle.course.${index + 1}` : 'jungle.courseSoon') as MessageKey,
+      },
+      stars: SCORE_STARS,
+    };
+  })
+);
+
+// 스테이지가 몇 번째 월드에 있는지 (0부터)
+export function worldIndexOf(stage: JungleStage): number {
+  return JUNGLE_WORLDS.findIndex((world) => world.id === stage.config.world);
+}
+
+// 월드의 스테이지 5칸
+export function stagesOfWorld(worldIndex: number): readonly JungleStage[] {
+  return JUNGLE_STAGES.slice(worldIndex * STAGES_PER_WORLD, (worldIndex + 1) * STAGES_PER_WORLD);
+}
 
 export function findJungleStage(stageId: string): JungleStage {
   return JUNGLE_STAGES.find((stage) => stage.id === stageId) ?? JUNGLE_STAGES[0];
@@ -32,4 +76,9 @@ export function findJungleStage(stageId: string): JungleStage {
 // 들어갈 수 있는 (코스를 만든) 스테이지인지
 export function isStageBuilt(stage: JungleStage): boolean {
   return stage.config.level !== null;
+}
+
+// 전체 몇 번째 스테이지인지 (1부터)
+export function getStageNumberOf(stage: JungleStage): number {
+  return JUNGLE_STAGES.indexOf(stage) + 1;
 }

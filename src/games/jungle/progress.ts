@@ -9,7 +9,7 @@ const CONFETTI_COLORS = ['#ffd23f', '#ff6b6b', '#4dd599', '#5cc8ff', '#ffffff'];
 
 const BALLOON_LIVES = { red: 1, green: 2, blue: 3 } as const;
 
-function gainLives(world: JungleWorld, count: number, x: number, y: number, events: JungleEvent[]): void {
+export function gainLives(world: JungleWorld, count: number, x: number, y: number, events: JungleEvent[]): void {
   'worklet';
   world.lives += count;
   spawnBurst(world.particles, {
@@ -68,6 +68,11 @@ export function collectBalloons(world: JungleWorld, events: JungleEvent[]): void
 export function checkProgress(world: JungleWorld, events: JungleEvent[]): void {
   'worklet';
   const player = world.player;
+  // 보너스 방 안에서는 깃발·결승을 보지 않는다 (방은 결승 뒤에 있다)
+  if (world.bonusRoom >= 0) {
+    if (player.y > FALL_LIMIT) downPlayer(world, 'pit', events);
+    return;
+  }
   for (let i = 0; i < world.level.checkpoints.length; i++) {
     const flag = world.level.checkpoints[i];
     if (player.x >= flag && world.checkpointX < flag) {
@@ -79,7 +84,8 @@ export function checkProgress(world: JungleWorld, events: JungleEvent[]): void {
     downPlayer(world, 'pit', events);
     return;
   }
-  if (player.x >= world.level.finish) {
+  // 보스 스테이지는 보스를 이겨야 결승 (보스 문이 막고 있다)
+  if (player.x >= world.level.finish && (world.boss === null || world.boss.state === 'defeated')) {
     world.phase = 'cleared';
     world.clearTime = 0;
     player.rollTime = 0;

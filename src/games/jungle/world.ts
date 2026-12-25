@@ -1,7 +1,7 @@
 import type { Particle } from '../action/particles';
 import { ENEMY_SPECS, type EnemyKind } from './enemy-specs';
 import { TRAIL_LENGTH, type HeroKind } from './heroes';
-import type { BalloonKind, BoxPlacement, GroundPiece, JungleLevel, PlatformPiece } from './level';
+import type { BalloonKind, BonusRoomPlacement, BoxPlacement, GroundPiece, JungleLevel, PlatformPiece } from './level';
 import { PLAYER_HEIGHT, PLAYER_WIDTH, ROLL_HEIGHT, START_LIVES } from './physics';
 import { RIDE_HEIGHT, RIDE_WIDTH, type RideKind } from './ride-specs';
 import { groundTopAt } from './terrain';
@@ -129,6 +129,30 @@ export type JungleCannon = {
 
 export type JungleVine = { x: number; y: number; length: number; phase: number };
 
+// 깨지는 벽 (19-3c1): piece는 level.ground 안 땅 조각 번호 (부수면 그 조각을 치운다)
+export type JungleWall = { x: number; width: number; top: number; bonus: number; gate: boolean; broken: boolean; piece: number };
+export type JungleLetter = { x: number; y: number; taken: boolean };
+// 앵무새가 뱉은 씨앗
+export type JungleSeed = { x: number; y: number; vx: number; vy: number; life: number };
+
+// 보스 큰 두더지 대장 (19-3c1): 땅속으로 다가옴 → 튀어나옴 → 돌진 → 멈춰 깔깔 웃음(이때만 밟힘) → 다시 땅속
+export type BossState = 'wait' | 'burrow' | 'emerge' | 'charge' | 'laugh' | 'hurt' | 'defeated';
+export type JungleBoss = {
+  kind: 'mole';
+  x: number;
+  // 발 높이
+  y: number;
+  vx: number;
+  vy: number;
+  facing: 1 | -1;
+  state: BossState;
+  time: number;
+  hp: number;
+  minX: number;
+  maxX: number;
+  groundY: number;
+};
+
 // 맞아서 화면 밖으로 도망가는 주인공 (그림만)
 export type JungleFleer = { kind: HeroKind; x: number; y: number; vx: number; vy: number; facing: 1 | -1; time: number };
 
@@ -157,6 +181,15 @@ export type JungleEvent =
   | { type: 'vineGrab' }
   | { type: 'vineJump' }
   | { type: 'lifeUp'; lives: number }
+  | { type: 'letter'; index: number }
+  | { type: 'wallBreak' }
+  | { type: 'bonusEnter' }
+  | { type: 'bonusExit' }
+  | { type: 'spit' }
+  | { type: 'bossAppear' }
+  | { type: 'bossHit'; hp: number }
+  | { type: 'bossLaugh' }
+  | { type: 'bossDefeat' }
   | { type: 'down'; reason: DownReason; lives: number; score: number }
   | { type: 'respawn' }
   | { type: 'fail'; reason: DownReason }
@@ -168,8 +201,10 @@ export type JungleWorld = {
     length: number;
     finish: number;
     checkpoints: readonly number[];
-    ground: readonly GroundPiece[];
+    // 깨지는 벽을 붙인 세계 전용 복사본 (벽을 부수면 그 조각을 치운다)
+    ground: GroundPiece[];
     platforms: readonly PlatformPiece[];
+    bonusRooms: readonly BonusRoomPlacement[];
   };
   player: JunglePlayer;
   // 앞에서 조종하는 주인공과 따라오는 짝 (없으면 null)
@@ -188,6 +223,16 @@ export type JungleWorld = {
   coconuts: JungleCoconut[];
   fruits: JungleFruit[];
   balloons: JungleBalloon[];
+  letters: JungleLetter[];
+  lettersTaken: number;
+  walls: JungleWall[];
+  // 보너스 방 안이면 방 번호 (-1이면 밖), 남은 시간, 들어온 벽 번호
+  bonusRoom: number;
+  bonusTime: number;
+  bonusWall: number;
+  bonusUsed: boolean[];
+  seeds: JungleSeed[];
+  boss: JungleBoss | null;
   particles: Particle[];
   // 남은 목숨 (0이 되면 게임 오버)
   lives: number;
@@ -237,6 +282,14 @@ function createPlayer(level: JungleLevel['ground'], x: number): JunglePlayer {
     lastVineTime: 0,
     chargeTime: 0,
   };
+}
+
+export const BOSS_HP = 5;
+
+// 보스 처음 상태 (다시 시작할 때도 이걸로 되돌린다): 싸움터 오른쪽 땅속에서 기다린다
+export function createBoss(minX: number, maxX: number, groundY: number): JungleBoss {
+  'worklet';
+  return { kind: 'mole', x: maxX - 40, y: groundY, vx: 0, vy: 0, facing: -1, state: 'wait', time: 0, hp: BOSS_HP, minX, maxX, groundY };
 }
 
 // 놓인 땅 조각 끝까지 걷게 한다 (오가는 범위를 따로 안 적었을 때)
@@ -302,6 +355,15 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
       walkCycle: 0,
     });
   }
+  // 깨지는 벽은 땅 조각으로 붙여 넣는다 (서고·막히고·부술 수 있게)
+  const ground: GroundPiece[] = level.ground.map((piece) => ({ x: piece.x, width: piece.width, top: piece.top }));
+  const walls: JungleWall[] = (level.walls ?? []).map((item, index) => {
+    const width = item.width ?? 30;
+    const base = groundTopAt(level.ground, item.x + width / 2) ?? 215;
+    const top = base - item.height;
+    ground.push({ x: item.x, width, top, wall: index });
+    return { x: item.x, width, top, bonus: item.bonus ?? -1, gate: item.gate ?? false, broken: false, piece: ground.length - 1 };
+  });
   const player = createPlayer(level.ground, level.start);
   return {
     phase: 'ready',
@@ -309,8 +371,9 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
       length: level.length,
       finish: level.finish,
       checkpoints: level.checkpoints,
-      ground: level.ground,
+      ground,
       platforms: level.platforms,
+      bonusRooms: level.bonusRooms ?? [],
     },
     player,
     // 곰 혼자 시작한다. 🐾 짝 상자를 깨야 날다람쥐가 합류한다 (2026-12-25 사용자 결정)
@@ -335,6 +398,15 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
     coconuts,
     fruits: level.fruits.map((fruit) => ({ x: fruit.x, y: fruit.y, value: fruit.value ?? 1, taken: false })),
     balloons: level.balloons.map((item) => ({ kind: item.kind, x: item.x, y: item.y, taken: false })),
+    letters: (level.letters ?? []).map((item) => ({ x: item.x, y: item.y, taken: false })),
+    lettersTaken: 0,
+    walls,
+    bonusRoom: -1,
+    bonusTime: 0,
+    bonusWall: -1,
+    bonusUsed: (level.bonusRooms ?? []).map(() => false),
+    seeds: [],
+    boss: level.boss ? createBoss(level.boss.minX, level.boss.maxX, groundTopAt(level.ground, level.boss.maxX - 40) ?? 215) : null,
     particles: [],
     lives: START_LIVES,
     fruitLives: 0,

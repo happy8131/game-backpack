@@ -12,15 +12,17 @@ import { PauseOverlay } from '../action/ui/pause-overlay';
 import { StartHint } from '../action/ui/start-hint';
 import { ClearPanel } from '../ui/clear-panel';
 import { FailPanel } from '../ui/fail-panel';
-import { StagePicker } from '../ui/stage-picker';
 import { JungleControlPad } from './control-pad';
+import { LetterPieces } from './letter-pieces';
+import { MapFooter } from './map-footer';
 import { drawJungleWorld } from './draw';
 import { JUNGLE_WORLD_SIZE } from './physics';
 import { jungleSounds } from './sounds';
 import { SwapButton } from './swap-button';
-import { DEV_UNLOCK_ALL_STAGES, isStageBuilt, JUNGLE_MAX_STARS, JUNGLE_STAGES, type JungleStage } from './stages';
+import { JUNGLE_MAX_STARS } from './stages';
 import { useJungle } from './use-jungle';
 import type { JungleWorld } from './world';
+import { WorldMap } from './world-map';
 
 const CLEAR_PANEL_DELAY_MS = 1200;
 const FAIL_PANEL_DELAY_MS = 700;
@@ -32,6 +34,7 @@ const FAIL_TEXTS = {
 
 // 정글 모험 화면 (19-3a): 가로로 꽉 채운 캔버스 위에 위 막대·스테이지 탭, 땅 아래 띠에 조작 버튼.
 // 19-3b: 위 막대에 바꾸기 버튼, 탔을 때 구르기 버튼 모양이 바뀐다
+// 19-3c1: 스테이지 탭 대신 월드 지도. 들어오면 지도, 일시정지·실패 창에서 🗺️로 돌아가고, 클리어 "다음"은 지도에서 걸어간다
 export function JungleGame() {
   useSoundSet(jungleSounds);
   const game = useJungle();
@@ -41,6 +44,32 @@ export function JungleGame() {
   }, []);
   const { t } = useI18n();
   const playing = game.phase === 'running' || game.phase === 'down';
+  const mapButton = { label: t('jungle.map.button'), onPress: game.openMap };
+
+  if (game.view === 'map') {
+    const map = game.map;
+    return (
+      <ActionScreen
+        hud={null}
+        onPause={null}
+        stagePicker={null}
+        bottom={<MapFooter earned={map.stars.earned} max={map.stars.max} canStart={map.canStart} onStart={map.start} />}>
+        <WorldMap
+          // 월드를 넘기면 지도를 새로 그려 주인공 말을 그 월드 자리에 세운다
+          key={map.worldIndex}
+          worldIndex={map.worldIndex}
+          selectedStageId={map.selectedStageId}
+          bestResults={game.bestResults}
+          arrivalStageId={map.arrivalStageId}
+          getNodeState={map.getNodeState}
+          canEnterWorld={map.canEnterWorld}
+          onPressStage={map.pressStage}
+          onChangeWorld={map.changeWorld}
+          onArrived={map.arrive}
+        />
+      </ActionScreen>
+    );
+  }
 
   return (
     <ActionScreen
@@ -50,6 +79,8 @@ export function JungleGame() {
             title={t('stages.stage', { number: game.stageNumber })}
             detail={t('jungle.score', { score: game.score })}
           />
+          {/* 모은 글자 조각 (정·글·모·험) */}
+          <LetterPieces taken={game.letters} />
           {/* 남은 목숨: 🎈×숫자 (3개를 넘을 수 있어 하트 칸 대신 숫자) */}
           <Text style={styles.lives} accessibilityLabel={t('jungle.livesLabel', { count: game.lives })}>
             {`🎈×${game.lives}`}
@@ -61,21 +92,7 @@ export function JungleGame() {
         </View>
       }
       onPause={playing && !game.paused ? game.pause : null}
-      stagePicker={
-        !playing || game.paused ? (
-          <StagePicker
-            stages={JUNGLE_STAGES}
-            stageId={game.stage.id}
-            bestResults={game.bestResults}
-            onSelect={game.selectStage}
-            maxStars={JUNGLE_MAX_STARS}
-            unlockAll={DEV_UNLOCK_ALL_STAGES}
-            // 아직 만들지 않은 칸은 🔜 (19-3c에서 채움)
-            getLabel={(stage, number) => (isStageBuilt(stage as JungleStage) ? `${number}` : '🔜')}
-            getAccessibilityLabel={(_, number, stars) => t('jungle.stageOption', { number, stars })}
-          />
-        ) : null
-      }
+      stagePicker={null}
       // 세로 화면 (2026-12-25 사용자 요청): 조작부는 게임판 아래에 늘 둔다 (숨기면 게임판 크기가 바뀌어 화면이 튄다)
       bottom={<JungleControlPad key={game.roundNumber} input={game.input} carrying={game.carrying} ride={game.ride} />}
     >
@@ -113,9 +130,10 @@ export function JungleGame() {
           hint={t(FAIL_TEXTS[game.failReason ?? 'hit'].hint)}
           onRetry={game.restart}
           delayMs={FAIL_PANEL_DELAY_MS}
+          extra={mapButton}
         />
       )}
-      {game.paused && <PauseOverlay onResume={game.resume} onRestart={game.restart} />}
+      {game.paused && <PauseOverlay onResume={game.resume} onRestart={game.restart} extra={mapButton} />}
     </ActionScreen>
   );
 }

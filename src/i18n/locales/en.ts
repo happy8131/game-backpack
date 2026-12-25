@@ -328,6 +328,23 @@ export const en = {
   'jungle.swap': 'Swap bear and flying squirrel',
   'jungle.charge': 'Boar charge',
   'jungle.rideIdle': 'The kangaroo jumps high with ⤴',
+  'jungle.world.jungle': 'Jungle',
+  'jungle.world.cave': 'Cave',
+  'jungle.world.waterfall': 'Waterfall',
+  'jungle.world.snow': 'Snowy Peak',
+  'jungle.course.1': 'Vine Trail',
+  'jungle.course.2': 'Coconut Hill',
+  'jungle.course.3': 'Bamboo Cannon Gorge',
+  'jungle.course.4': 'Parrot Treetops',
+  'jungle.course.5': 'Mole Boss\'s Burrow',
+  'jungle.courseSoon': 'Coming soon',
+  'jungle.map.start': '▶ Start',
+  'jungle.map.button': '🗺️ Map',
+  'jungle.map.nodeLabel': 'Stage {number}: {name}',
+  'jungle.map.prevWorld': 'Previous world',
+  'jungle.map.nextWorld': 'Next world',
+  'jungle.lettersLabel': 'Letter pieces {count}/4',
+  'jungle.letters': '',
 } as const;
 
 export type MessageKey = keyof typeof en;

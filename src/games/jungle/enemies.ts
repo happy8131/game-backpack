@@ -48,6 +48,13 @@ function stepWasp(enemy: JungleEnemy, dt: number): void {
   else enemy.x = enemy.baseX + offset;
 }
 
+// 앵무새: 정해진 범위를 날아 오가며 살짝 오르내린다
+function stepParrot(enemy: JungleEnemy, dt: number): void {
+  'worklet';
+  stepWalker(enemy, dt);
+  enemy.y = enemy.baseY + Math.sin(enemy.timer * 3 + enemy.baseX) * 6;
+}
+
 export function updateEnemies(world: JungleWorld, dt: number): void {
   'worklet';
   for (let i = 0; i < world.enemies.length; i++) {
@@ -62,6 +69,10 @@ export function updateEnemies(world: JungleWorld, dt: number): void {
     }
     if (enemy.kind === 'frog') stepFrog(enemy, dt);
     else if (enemy.kind === 'wasp') stepWasp(enemy, dt);
+    else if (enemy.kind === 'parrot') {
+      enemy.timer += dt;
+      stepParrot(enemy, dt);
+    }
     else stepWalker(enemy, dt);
   }
 }

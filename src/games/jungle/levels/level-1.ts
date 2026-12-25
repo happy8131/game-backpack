@@ -32,6 +32,13 @@ export const LEVEL_1: JungleLevel = {
   ],
   cannons: [],
   vines: [],
+  // "정글모험" 글자 조각 4개 (19-3c1)
+  letters: [
+    { x: 600, y: 150 },
+    { x: 1125, y: 72 },
+    { x: 1610, y: 118 },
+    { x: 2300, y: 150 },
+  ],
   // 빨강 풍선: 첫 발판 위에서 한 번 더 뛰어야 닿는다
   balloons: [{ kind: 'red', x: 440, y: 80 }],
   fruits: [

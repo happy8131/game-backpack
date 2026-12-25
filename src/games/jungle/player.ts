@@ -15,6 +15,7 @@ import {
 } from './physics';
 import { CHARGE_COOLDOWN, CHARGE_SECONDS, CHARGE_SPEED, RIDE_SPECS } from './ride-specs';
 import { blockHorizontal, landingTop, supportAt } from './terrain';
+import { breakableWallAt, breakWall } from './walls';
 import { bodyHalfWidth, type JungleEvent, type JungleWorld } from './world';
 
 // 주인공 움직임 (worklet): 걷기, 누르는 시간만큼 점프, 구르기(구르다 뛰기), 중력, 땅·발판에 서기, 벽에 막히기.
@@ -80,12 +81,20 @@ function tryJump(world: JungleWorld, events: JungleEvent[]): void {
   events.push({ type: 'jump' });
 }
 
-function moveHorizontal(world: JungleWorld, dt: number): void {
+function moveHorizontal(world: JungleWorld, dt: number, events: JungleEvent[]): void {
   'worklet';
   const player = world.player;
   const nextX = player.x + player.vx * dt;
   const half = bodyHalfWidth(world);
-  const blocked = blockHorizontal(world.level.ground, nextX - half, nextX + half, player.y, player.vx);
+  let blocked = blockHorizontal(world.level.ground, nextX - half, nextX + half, player.y, player.vx);
+  // 멧돼지 돌진 중 깨지는 벽에 막히면 벽을 부수고 계속 달린다
+  if (blocked !== null && player.chargeTime > 0) {
+    const wall = breakableWallAt(world, nextX - half - 1, nextX + half + 1, player.y - 20, player.y - 1);
+    if (wall) {
+      breakWall(world, wall, events);
+      blocked = blockHorizontal(world.level.ground, nextX - half, nextX + half, player.y, player.vx);
+    }
+  }
   if (blocked !== null) {
     player.x = player.vx > 0 ? blocked - half : blocked + half;
     player.vx = 0;
@@ -99,7 +108,8 @@ function moveHorizontal(world: JungleWorld, dt: number): void {
     player.x = half;
     player.vx = 0;
   }
-  if (player.x > world.level.length - half) player.x = world.level.length - half;
+  // 보너스 방(코스 뒤)은 방 벽이 막는다
+  if (world.bonusRoom < 0 && player.x > world.level.length - half) player.x = world.level.length - half;
 }
 
 function moveVertical(world: JungleWorld, dt: number, jumpHeld: boolean): void {
@@ -171,7 +181,7 @@ export function stepPlayer(world: JungleWorld, dt: number, action: JungleAction,
     player.vx = approach(player.vx, action.dir * cap, AIR_ACCEL * dt);
   }
 
-  moveHorizontal(world, dt);
+  moveHorizontal(world, dt, events);
   moveVertical(world, dt, action.jumpHeld);
   if (player.onGround) player.walkCycle += Math.abs(player.vx) * dt;
 }

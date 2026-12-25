@@ -6,7 +6,12 @@ import { stepInCannon, stepLaunched, tryEnterCannon, updateCannons } from './can
 import { grabCoconut, hitWithHeldCoconut, nearbyCoconut, throwCoconut, updateCoconuts } from './carry';
 import { resolveCombat } from './combat';
 import { stepDown } from './damage';
+import { resetBoss, updateBoss } from './boss-mole';
+import { tryEnterBonus, updateBonus } from './bonus-room';
 import { updateEnemies } from './enemies';
+import { collectLetters } from './letters';
+import { updateSeeds } from './seeds';
+import { resetGates, smashWalls } from './walls';
 import { WALK_SPEED } from './physics';
 import { startCharge, startRoll, stepPlayer, type JungleAction } from './player';
 import { checkProgress, collectBalloons, collectFruits } from './progress';
@@ -79,6 +84,7 @@ function stepRunning(world: JungleWorld, dt: number, touch: TouchInput, events: 
   if (touch.swapPresses > 0) swapHeroes(world, events);
   const prevBottom = world.player.y;
   movePlayer(world, dt, touch, action, events);
+  smashWalls(world, events);
   updateCoconuts(world, dt, events);
   updateEnemies(world, dt);
   updateAnimals(world, dt);
@@ -89,9 +95,15 @@ function stepRunning(world: JungleWorld, dt: number, touch: TouchInput, events: 
     stepBoxes(world, prevBottom, events);
     mountStanding(world, prevBottom, events);
   }
+  updateSeeds(world, dt, events);
+  updateBoss(world, dt, prevBottom, action.jumpHeld, events);
+  if (world.phase !== 'running') return;
   recordTrail(world);
   collectFruits(world, events);
   collectBalloons(world, events);
+  collectLetters(world, events);
+  tryEnterBonus(world, events);
+  updateBonus(world, dt, events);
   checkProgress(world, events);
 }
 
@@ -118,11 +130,18 @@ export function stepJungle(world: JungleWorld, dt: number, touch: TouchInput, ev
       return;
     case 'down':
       updateEnemies(world, dt);
+      updateBoss(world, dt, world.player.y, false, events);
       updateCoconuts(world, dt, events);
       updateAnimals(world, dt);
       stepDown(world, dt, events);
-      // 다시 시작했으면 화면을 바로 깃발 자리로
-      if ((world.phase as string) === 'running') updateCamera(world, dt, true);
+      // 다시 시작했으면 보스·보스 문·씨앗을 처음대로, 화면을 바로 깃발 자리로
+      if ((world.phase as string) === 'running') {
+        resetBoss(world);
+        resetGates(world);
+        world.seeds = [];
+        world.bonusRoom = -1;
+        updateCamera(world, dt, true);
+      }
       return;
     case 'cleared':
       // 결승을 지나 조금 더 걸어간다

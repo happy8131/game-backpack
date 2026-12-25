@@ -3,7 +3,8 @@ import { FRUIT_BUNCH_VALUE } from './physics';
 import type { RideKind } from './ride-specs';
 
 // 손으로 짠 코스 자료 (levels/*.ts). x는 코스 왼쪽 끝부터, y는 위에서 아래로 (GROUND_Y = 보통 땅 높이)
-export type GroundPiece = { x: number; width: number; top: number };
+// wall: 깨지는 벽이 땅 조각으로 들어간 것 (세계를 만들 때 붙임, 그 벽 번호)
+export type GroundPiece = { x: number; width: number; top: number; wall?: number };
 // 발판: 아래에서 뛰어 올라 통과하고 위에 설 수 있다
 export type PlatformPiece = { x: number; y: number; width: number };
 // 적: 걷는 적은 minX~maxX 사이를 오간다 (없으면 놓인 땅 조각 끝까지). 말벌은 axis 방향으로 흔들린다
@@ -26,6 +27,14 @@ export type CannonPlacement =
 // 덩굴: 매달린 자리(x, y)와 길이. phase로 흔들림 시작을 어긋나게
 export type VinePlacement = { x: number; y: number; length: number; phase?: number };
 
+// 깨지는 벽 (19-3c1): 땅 위에 선 바위 덩어리. 뛰어넘거나 올라설 수 있고, 던진 코코넛·멧돼지 돌진·대포로 날아가며 부순다.
+// bonus가 있으면 부순 자리에 그 보너스 방 입구가 나온다. gate는 보스를 이기면 열리는 문 (부술 수 없음)
+export type WallPlacement = { x: number; width?: number; height: number; bonus?: number; gate?: boolean };
+// 보너스 방: 결승 뒤(코스 밖) x에 화면 하나 폭으로 따로 둔다. 방의 땅·과일·풍선은 코스 자료 ground·fruits·balloons에 같이 적는다
+export type BonusRoomPlacement = { x: number; seconds: number };
+// 보스 (월드 5번째 스테이지): minX~maxX 안에서 싸운다
+export type BossPlacement = { kind: 'mole'; minX: number; maxX: number };
+
 export type BalloonKind = 'red' | 'green' | 'blue';
 export type BalloonPlacement = { kind: BalloonKind; x: number; y: number };
 
@@ -43,6 +52,11 @@ export type JungleLevel = {
   boxes: readonly BoxPlacement[];
   cannons: readonly CannonPlacement[];
   vines: readonly VinePlacement[];
+  // "정글모험" 글자 조각 4개 (차례대로), 한 판에 다 모으면 목숨 +1
+  letters?: readonly { x: number; y: number }[];
+  walls?: readonly WallPlacement[];
+  bonusRooms?: readonly BonusRoomPlacement[];
+  boss?: BossPlacement;
   // 깃발(중간 지점)과 결승 x
   checkpoints: readonly number[];
   finish: number;

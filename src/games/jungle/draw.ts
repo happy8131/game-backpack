@@ -1,15 +1,18 @@
 import { drawParticles } from '../action/particles';
 import type { DrawContext } from '../action/drawing';
+import { drawBoss, drawBossBar } from './draw-boss';
 import { drawBoxes } from './draw-boxes';
 import { drawCannons } from './draw-cannons';
 import { drawBalloons, drawCoconuts, drawFruits } from './draw-items';
 import { drawEnemies } from './draw-enemies';
+import { drawBonusTimer, drawLetters, drawSeeds } from './draw-extras';
 import { drawPlayer } from './draw-player';
 import { drawAnimals } from './draw-rides';
 import { drawScenery } from './draw-scenery';
 import { drawFleers, drawPartner } from './draw-team';
 import { drawFlags, drawGround } from './draw-terrain';
 import { drawVines } from './draw-vines';
+import { drawWalls } from './draw-walls';
 import type { JungleWorld } from './world';
 
 // 정글 모험 그리기 (worklet): 배경은 화면 기준, 나머지는 화면을 cameraX만큼 옮겨 코스 좌표로 그린다
@@ -20,12 +23,15 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld): void {
   ctx.canvas.save();
   ctx.canvas.translate(-world.cameraX + shake, 0);
   drawGround(ctx, world);
+  drawWalls(ctx, world);
   drawFlags(ctx, world);
   drawVines(ctx, world);
   drawBoxes(ctx, world);
   drawFruits(ctx, world);
   drawBalloons(ctx, world);
+  drawLetters(ctx, world);
   drawEnemies(ctx, world);
+  drawBoss(ctx, world);
   drawAnimals(ctx, world);
   drawPartner(ctx, world);
   // 든 코코넛이 주인공 위에 보이게 주인공 다음에
@@ -34,6 +40,10 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld): void {
   // 대포는 안에 숨은 주인공을 가리게 주인공 다음에
   drawCannons(ctx, world);
   drawFleers(ctx, world);
+  drawSeeds(ctx, world);
   drawParticles(ctx, world.particles);
   ctx.canvas.restore();
+  // 화면 기준: 보스 체력, 보너스 방 남은 시간
+  drawBossBar(ctx, world);
+  drawBonusTimer(ctx, world);
 }

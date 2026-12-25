@@ -44,6 +44,13 @@ export const LEVEL_3: JungleLevel = {
     { kind: 'auto', x: 2410, y: 150, angle: -25 },
   ],
   vines: [],
+  // "정글모험" 글자 조각 4개 (19-3c1)
+  letters: [
+    { x: 640, y: 120 },
+    { x: 1300, y: 70 },
+    { x: 2300, y: 136 },
+    { x: 3380, y: 100 },
+  ],
   // 빨강 풍선: 도는 대포를 똑바로(오른쪽) 쏘았을 때 날아가는 길 위
   balloons: [{ kind: 'red', x: 2275, y: 120 }],
   fruits: [

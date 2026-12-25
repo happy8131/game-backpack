@@ -19,6 +19,8 @@ export function drawGround(ctx: DrawContext, world: JungleWorld): void {
   for (let i = 0; i < ground.length; i++) {
     const piece = ground[i];
     if (piece.x + piece.width < left || piece.x > right) continue;
+    // 깨지는 벽은 draw-walls에서 바위로 그린다
+    if (piece.wall !== undefined) continue;
     // 세로 화면에서 게임판 아래 남는 곳까지 흙으로
     const height = JUNGLE_WORLD_SIZE.height - piece.top + DRAW_BLEED;
     fillBox(ctx, { x: piece.x, y: piece.top, width: piece.width, height }, DIRT);

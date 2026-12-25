@@ -1,5 +1,4 @@
 import { dropHeldCoconut } from './coconut-break';
-import { otherHero } from './heroes';
 import { puff } from './partner-join';
 import { SWAP_HIT_INVINCIBLE } from './physics';
 import { pushTeam, type JungleEvent, type JungleWorld } from './world';

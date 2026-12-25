@@ -43,7 +43,7 @@ export function resolveCombat(world: JungleWorld, prevBottom: number, jumpHeld: 
     if (world.grace > 0 && spec.armored) continue;
     const fromAbove = player.vy > 0 && prevBottom <= box.y + STOMP_TOLERANCE;
     if (rideKind !== null) {
-      if (spec.flying) {
+      if (spec.flying && !spec.stompable) {
         hurtPlayer(world, events);
         return;
       }

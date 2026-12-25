@@ -1,0 +1,60 @@
+import { fillBox, fillCircle, strokeLine, type DrawContext } from '../action/drawing';
+import { BONUS_DOOR_HEIGHT } from './bonus-room';
+import type { JungleWorld } from './world';
+
+// 깨지는 벽(금 간 바위), 부순 뒤 보너스 방 입구, 보스 문 (코드 그림)
+
+const ROCK = '#9a9184';
+const ROCK_DARK = '#6e665b';
+const CRACK = '#4a443c';
+
+// 벽 아래 원래 땅 높이 (벽 조각은 빼고)
+function groundUnder(world: JungleWorld, x: number): number {
+  'worklet';
+  let top = 215;
+  let found = false;
+  for (let k = 0; k < world.level.ground.length; k++) {
+    const piece = world.level.ground[k];
+    if (piece.wall !== undefined) continue;
+    if (x < piece.x || x > piece.x + piece.width) continue;
+    if (!found || piece.top < top) top = piece.top;
+    found = true;
+  }
+  return top;
+}
+
+export function drawWalls(ctx: DrawContext, world: JungleWorld): void {
+  'worklet';
+  for (let i = 0; i < world.walls.length; i++) {
+    const wall = world.walls[i];
+    if (wall.x + wall.width < world.cameraX - 20 || wall.x > world.cameraX + 620) continue;
+    const base = wall.top;
+    if (wall.broken) {
+      // 보너스 방 입구 (아직 안 들어간 방만, 반짝인다)
+      if (wall.bonus < 0 || world.bonusUsed[wall.bonus]) continue;
+      const floor = groundUnder(world, wall.x + wall.width / 2);
+      const cx = wall.x + wall.width / 2;
+      fillBox(ctx, { x: cx - 13, y: floor - BONUS_DOOR_HEIGHT, width: 26, height: BONUS_DOOR_HEIGHT }, '#2a1d12', 12);
+      const glow = 0.5 + Math.sin(world.time * 5) * 0.3;
+      fillCircle(ctx, { x: cx, y: floor - BONUS_DOOR_HEIGHT - 8, radius: 5 }, `rgba(255, 210, 63, ${glow})`);
+      continue;
+    }
+    const height = groundUnder(world, wall.x + wall.width / 2) - base;
+    if (wall.gate) {
+      // 보스 문: 굵은 나무 기둥 울타리
+      for (let x = wall.x; x < wall.x + wall.width; x += 10) {
+        fillBox(ctx, { x, y: base, width: 8, height }, '#7a5a3a', 3);
+      }
+      fillBox(ctx, { x: wall.x - 2, y: base + 30, width: wall.width + 4, height: 6 }, '#5a3e24');
+      fillBox(ctx, { x: wall.x - 2, y: base + height - 50, width: wall.width + 4, height: 6 }, '#5a3e24');
+      continue;
+    }
+    fillBox(ctx, { x: wall.x, y: base, width: wall.width, height }, ROCK, 5);
+    fillBox(ctx, { x: wall.x, y: base + height - 8, width: wall.width, height: 8 }, ROCK_DARK, 3);
+    // 금 (부술 수 있다는 표시)
+    const cx = wall.x + wall.width / 2;
+    strokeLine(ctx, { x: cx - 2, y: base + 4 }, { x: cx + 4, y: base + height * 0.4 }, CRACK, 2);
+    strokeLine(ctx, { x: cx + 4, y: base + height * 0.4 }, { x: cx - 5, y: base + height * 0.75 }, CRACK, 2);
+    strokeLine(ctx, { x: cx + 4, y: base + height * 0.4 }, { x: cx + 11, y: base + height * 0.55 }, CRACK, 1.5);
+  }
+}

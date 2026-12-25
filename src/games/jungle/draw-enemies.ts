@@ -47,10 +47,22 @@ function drawWasp(ctx: DrawContext, x: number, y: number, face: number, time: nu
   fillCircle(ctx, { x: x + face * 8, y: y - 2, radius: 1.6 }, '#1a1a1a');
 }
 
+// 앵무새: 빨간 몸, 노란 부리, 파닥이는 날개
+function drawParrot(ctx: DrawContext, x: number, y: number, face: number, time: number): void {
+  'worklet';
+  const flap = Math.sin(time * 18) * 5;
+  fillPolygon(ctx, [[x - 4, y - 2], [x - face * 4 - 10, y - 8 - flap], [x + 4, y - 4]], '#2f7fd6');
+  fillBox(ctx, { x: x - 11, y: y - 9, width: 22, height: 16 }, '#e5484d', 8);
+  fillPolygon(ctx, [[x - face * 9, y + 3], [x - face * 16, y + 9], [x - face * 7, y + 7]], '#3fa34d');
+  fillCircle(ctx, { x: x + face * 7, y: y - 6, radius: 6 }, '#e5484d');
+  fillPolygon(ctx, [[x + face * 11, y - 8], [x + face * 17, y - 4], [x + face * 11, y - 1]], '#ffc21a');
+  fillCircle(ctx, { x: x + face * 8, y: y - 8, radius: 1.6 }, '#1a1a1a');
+}
+
 function drawOne(ctx: DrawContext, enemy: JungleEnemy, world: JungleWorld): void {
   'worklet';
   const toPlayer = world.player.x < enemy.x ? -1 : 1;
-  const face = enemy.kind === 'frog' || enemy.kind === 'wasp' ? toPlayer : enemy.vx >= 0 ? 1 : -1;
+  const face = enemy.kind === 'frog' || enemy.kind === 'wasp' || enemy.kind === 'parrot' ? toPlayer : enemy.vx >= 0 ? 1 : -1;
   const step = Math.sin(world.time * 12 + enemy.baseX) * 2;
   switch (enemy.kind) {
     case 'mole':
@@ -64,6 +76,9 @@ function drawOne(ctx: DrawContext, enemy: JungleEnemy, world: JungleWorld): void
       break;
     case 'wasp':
       drawWasp(ctx, enemy.x, enemy.y, face, world.time);
+      break;
+    case 'parrot':
+      drawParrot(ctx, enemy.x, enemy.y, face, world.time);
       break;
   }
 }

@@ -14,6 +14,7 @@ import {
   THROW_SPEED_Y,
 } from './physics';
 import { blockHorizontal, landingTop } from './terrain';
+import { breakableWallAt, breakWall } from './walls';
 import { defeatEnemy } from './defeat';
 import { FRONT_CARRY_X, FRONT_CARRY_Y, HERO_SPECS } from './heroes';
 import type { JungleCoconut, JungleEvent, JungleWorld } from './world';
@@ -72,6 +73,9 @@ function stepThrown(world: JungleWorld, coconut: JungleCoconut, dt: number, even
   const nextX = coconut.x + coconut.vx * dt;
   // 벽(높은 땅 옆면)에 부딪히면 깨진다
   if (blockHorizontal(world.level.ground, nextX - r, nextX + r, coconut.y + r, coconut.vx) !== null) {
+    // 깨지는 벽이면 벽도 부서진다
+    const wall = breakableWallAt(world, nextX - r - 1, nextX + r + 1, coconut.y - r, coconut.y + r);
+    if (wall) breakWall(world, wall, events);
     breakCoconut(world, coconut, events);
     return;
   }

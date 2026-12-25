@@ -89,6 +89,28 @@ export function playJungleFeedback(event: JungleEvent): void {
     case 'vineJump':
       jungleSounds.play('jump');
       break;
+    // 19-3c1: 글자·깨지는 벽·보너스 방·앵무새·보스 (소리는 19-3d에서 이 게임 것으로)
+    case 'letter':
+    case 'bonusEnter':
+      jungleSounds.play('fruit');
+      vibrate('light');
+      break;
+    case 'wallBreak':
+    case 'bossAppear':
+      jungleSounds.play('boom');
+      vibrate('medium');
+      break;
+    case 'bossHit':
+      jungleSounds.play('stomp');
+      vibrate('heavy');
+      break;
+    case 'bossDefeat':
+      jungleSounds.play('boom');
+      vibrate('success');
+      break;
+    case 'bonusExit':
+    case 'bossLaugh':
+    case 'spit':
     case 'respawn':
     case 'team':
       break;
