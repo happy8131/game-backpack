@@ -1,3 +1,5 @@
+import { ClipOp, Skia } from '@shopify/react-native-skia';
+
 import { drawParticles } from '../action/particles';
 import type { DrawContext } from '../action/drawing';
 import { drawBoss, drawBossBar } from './draw-boss';
@@ -11,10 +13,12 @@ import { drawBonusTimer, drawLetters, drawSeeds } from './draw-extras';
 import { drawPlayer } from './draw-player';
 import { drawAnimals } from './draw-rides';
 import { drawScenery } from './draw-scenery';
+import { drawSnowballs, drawThorns } from './draw-snow';
 import { drawFleers, drawPartner } from './draw-team';
 import { drawFlags, drawGround } from './draw-terrain';
 import { drawVines } from './draw-vines';
 import { drawWalls } from './draw-walls';
+import { DRAW_BLEED, JUNGLE_WORLD_SIZE, WATER_SURFACE } from './physics';
 import type { JungleWorld } from './world';
 
 // 정글 모험 그리기 (worklet): 배경은 화면 기준, 나머지는 화면을 cameraX만큼 옮겨 코스 좌표로 그린다
@@ -36,13 +40,24 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld): void {
   drawLetters(ctx, world);
   drawEnemies(ctx, world);
   drawBoulders(ctx, world);
+  drawSnowballs(ctx, world);
+  drawThorns(ctx, world);
   drawBoss(ctx, world);
   drawAnimals(ctx, world);
+  // 물에 빠지면 물 위로 나온 부분만 그려 가라앉는 것처럼 보이게
+  const sinking =
+    world.level.theme === 'waterfall' && world.downReason === 'pit' && (world.phase === 'down' || world.phase === 'failed');
+  if (sinking) {
+    const width = JUNGLE_WORLD_SIZE.width + DRAW_BLEED * 2;
+    ctx.canvas.save();
+    ctx.canvas.clipRect(Skia.XYWHRect(world.cameraX - DRAW_BLEED, -DRAW_BLEED, width, DRAW_BLEED + WATER_SURFACE), ClipOp.Intersect, true);
+  }
   drawPartner(ctx, world);
   // 든 코코넛이 주인공 위에 보이게 주인공 다음에
   drawPlayer(ctx, world);
   drawCart(ctx, world);
   drawCoconuts(ctx, world);
+  if (sinking) ctx.canvas.restore();
   // 대포는 안에 숨은 주인공을 가리게 주인공 다음에
   drawCannons(ctx, world);
   drawFleers(ctx, world);

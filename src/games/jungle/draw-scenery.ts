@@ -82,8 +82,49 @@ function drawCliffs(ctx: DrawContext, cameraX: number, time: number, rate: numbe
   }
 }
 
+// 눈 덮인 산 배경 (19-3c4): 연한 하늘, 눈 덮인 먼 산, 천천히 내리는 눈송이
+const SNOW_SKY = '#dbe9f6';
+const MOUNTAIN_FAR = '#b5c4d6';
+const MOUNTAIN_NEAR = '#97a9bf';
+const SNOW_CAP = '#f6fbff';
+
+function drawMountains(ctx: DrawContext, cameraX: number, rate: number, spacing: number, color: string, peak: number): void {
+  'worklet';
+  const width = JUNGLE_WORLD_SIZE.width;
+  const offset = (cameraX * rate) % spacing;
+  const bottom = JUNGLE_WORLD_SIZE.height + DRAW_BLEED;
+  for (let x = -offset - spacing; x < width + spacing; x += spacing) {
+    const mid = x + spacing / 2;
+    fillPolygon(ctx, [[x - spacing * 0.2, bottom], [mid, peak], [x + spacing * 1.2, bottom]], color);
+    // 꼭대기 눈
+    fillPolygon(ctx, [[mid - 26, peak + 34], [mid, peak], [mid + 26, peak + 34], [mid + 10, peak + 28], [mid, peak + 36], [mid - 12, peak + 28]], SNOW_CAP);
+  }
+}
+
+function drawSnowfall(ctx: DrawContext, time: number): void {
+  'worklet';
+  const width = JUNGLE_WORLD_SIZE.width;
+  const height = JUNGLE_WORLD_SIZE.height;
+  for (let i = 0; i < 28; i++) {
+    const x = ((i * 53 + Math.sin(time * 0.8 + i) * 14) % width + width) % width;
+    const y = ((i * 37 + time * (24 + (i % 4) * 6)) % (height + 20)) - 10;
+    fillCircle(ctx, { x, y, radius: 1.4 + (i % 3) * 0.6 }, '#ffffff');
+  }
+}
+
 export function drawScenery(ctx: DrawContext, cameraX: number, theme: LevelTheme, time: number): void {
   'worklet';
+  if (theme === 'snow') {
+    fillBox(
+      ctx,
+      { x: -DRAW_BLEED, y: -DRAW_BLEED, width: JUNGLE_WORLD_SIZE.width + DRAW_BLEED * 2, height: JUNGLE_WORLD_SIZE.height + DRAW_BLEED * 2 },
+      SNOW_SKY,
+    );
+    drawMountains(ctx, cameraX, 0.15, 240, MOUNTAIN_FAR, 30);
+    drawMountains(ctx, cameraX, 0.4, 300, MOUNTAIN_NEAR, 80);
+    drawSnowfall(ctx, time);
+    return;
+  }
   if (theme === 'cave') {
     drawCave(ctx, cameraX);
     return;

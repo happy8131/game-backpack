@@ -2,7 +2,7 @@ import { FillType, Skia } from '@shopify/react-native-skia';
 
 import { fillBox, fillCircle, type DrawContext } from '../action/drawing';
 import { BOULDER_RADIUS } from './boulders';
-import { DRAW_BLEED, JUNGLE_WORLD_SIZE } from './physics';
+import { DRAW_BLEED, FALL_LIMIT, JUNGLE_WORLD_SIZE } from './physics';
 import type { JungleWorld } from './world';
 
 // 동굴 월드 그리기 (코드 그림, 19-3c2): 굴러가는 바위, 수레, 반딧불 친구, 어두운 판 덮개
@@ -66,7 +66,8 @@ export function drawDarkness(ctx: DrawContext, world: JungleWorld): void {
   const target = world.firefly ? DARK_LIGHT_RADIUS_FIREFLY : DARK_LIGHT_RADIUS;
   const r = target + Math.sin(world.time * 4) * 3;
   const cx = world.player.x - world.cameraX;
-  const cy = world.player.y - 24;
+  // 구덩이로 떨어질 때 빛이 화면 밖까지 따라 내려가 온통 깜깜해지지 않게
+  const cy = Math.min(world.player.y, FALL_LIMIT + 60) - 24;
   const bleed = DRAW_BLEED;
   const all = Skia.XYWHRect(-bleed, -bleed, JUNGLE_WORLD_SIZE.width + bleed * 2, JUNGLE_WORLD_SIZE.height + bleed * 2);
   const outer = Skia.PathBuilder.Make().addRect(all).addCircle(cx, cy, r + 22).setFillType(FillType.EvenOdd).detach();

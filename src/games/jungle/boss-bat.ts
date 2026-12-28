@@ -145,7 +145,7 @@ function checkCoconutHits(world: JungleWorld, boss: JungleBoss, events: JungleEv
 }
 
 // 싸움터 안 코코넛이 하나도 없으면 잠시 뒤 제자리에 다시 놓는다
-function supplyCoconuts(world: JungleWorld, boss: JungleBoss, dt: number): void {
+export function supplyCoconuts(world: JungleWorld, boss: JungleBoss, dt: number): void {
   'worklet';
   let alive = false;
   let first = -1;

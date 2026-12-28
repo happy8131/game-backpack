@@ -72,6 +72,8 @@ export type JungleEnemy = {
   action: number;
   // 개구리 점프·말벌 흔들림 시계
   timer: number;
+  // 말벌 여왕이 부른 졸개 (다시 시작하면 없어진다, 19-3c4)
+  minion?: boolean;
 };
 
 export type CoconutState = 'idle' | 'held' | 'thrown' | 'broken';
@@ -151,6 +153,27 @@ export type JungleFloat = {
 // 악어거북이 일으키는 물결 (땅을 따라 미끄러짐, 뛰어넘는다)
 export type JungleWave = { x: number; vx: number; y: number; life: number };
 export type JungleBoulder = { x: number; y: number; vx: number; vy: number; state: 'idle' | 'rolling' | 'gone'; trigger: number; homeX: number; homeY: number; angle: number };
+// 가시 덩굴 공 (19-3c4): path는 from ↔ to를 오가고(t 0~1, dir), roll은 active일 때 굴러 내려오고 아니면 timer 뒤 다시 생긴다
+export type JungleThorn = {
+  kind: 'path' | 'roll';
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  speed: number;
+  t: number;
+  dir: 1 | -1;
+  active: boolean;
+  timer: number;
+  interval: number;
+  angle: number;
+};
+// 굴러오는 큰 눈덩이 (y는 바닥 높이, r은 반지름)
+export type JungleSnowball = { x: number; y: number; r: number; vx: number; vy: number; state: 'idle' | 'rolling' | 'gone'; trigger: number; homeX: number; homeY: number; angle: number };
 // 앵무새가 뱉은 씨앗
 export type JungleSeed = { x: number; y: number; vx: number; vy: number; life: number };
 
@@ -158,8 +181,9 @@ export type JungleSeed = { x: number; y: number; vx: number; vy: number; life: n
 // 19-3c2 큰 박쥐 왕: 매달려 기다림 → 날기 ↔ 덮치기. 코코넛에 맞으면 떨어져 어지러움(이때만 밟힘)
 // 19-3c3 큰 악어거북: 걷기 → 물기(목을 뒤로 당겼다 앞으로 콱) → 머리가 땅에 박혀 꼼짝 못 함(이때만 머리를 밟힘)
 export type BossState = 'wait' | 'burrow' | 'emerge' | 'charge' | 'laugh' | 'hurt' | 'defeated' | 'fly' | 'swoop' | 'fall' | 'stunned' | 'walk' | 'bite' | 'stuck';
+// 19-3c4 말벌 여왕: 날기(8자) ↔ 덮치기. 코코넛에 맞으면 움찔(hurt)한 뒤 졸개를 부른다
 export type JungleBoss = {
-  kind: 'mole' | 'bat' | 'turtle';
+  kind: 'mole' | 'bat' | 'turtle' | 'queen';
   x: number;
   // 발 높이
   y: number;
@@ -228,6 +252,9 @@ export type JungleEvent =
   | { type: 'spoutLaunch' }
   | { type: 'turtleBite' }
   | { type: 'bossWave' }
+  | { type: 'snowballRoll' }
+  | { type: 'snowballBreak' }
+  | { type: 'queenCall' }
   | { type: 'down'; reason: DownReason; lives: number; score: number }
   | { type: 'respawn' }
   | { type: 'fail'; reason: DownReason }
@@ -283,6 +310,8 @@ export type JungleWorld = {
   // 올라탄 물 위 발판 번호 (-1이면 안 탐)
   floatRide: number;
   waves: JungleWave[];
+  thorns: JungleThorn[];
+  snowballs: JungleSnowball[];
   particles: Particle[];
   // 남은 목숨 (0이 되면 게임 오버)
   lives: number;
@@ -334,8 +363,10 @@ function createPlayer(level: JungleLevel['ground'], x: number): JunglePlayer {
   };
 }
 
-// 보스 체력: 큰 두더지 대장 5, 큰 박쥐 왕 3, 큰 악어거북 3
-export const BOSS_HP = { mole: 5, bat: 3, turtle: 3 } as const;
+// 보스 체력: 큰 두더지 대장 5, 큰 박쥐 왕 3, 큰 악어거북 3, 말벌 여왕 5 (코코넛으로만)
+export const BOSS_HP = { mole: 5, bat: 3, turtle: 3, queen: 5 } as const;
+// 말벌 여왕이 8자로 나는 가운데 높이
+export const QUEEN_FLY_Y = 74;
 // 박쥐 왕이 매달려 있는 천장 높이
 export const BAT_BOSS_CEILING = 48;
 
@@ -343,8 +374,8 @@ export const BAT_BOSS_CEILING = 48;
 export function createBoss(kind: JungleBoss['kind'], minX: number, maxX: number, groundY: number): JungleBoss {
   'worklet';
   const hp = BOSS_HP[kind];
-  const x = kind === 'bat' ? (minX + maxX) / 2 : kind === 'turtle' ? maxX - 80 : maxX - 40;
-  const y = kind === 'bat' ? BAT_BOSS_CEILING : groundY;
+  const x = kind === 'bat' || kind === 'queen' ? (minX + maxX) / 2 : kind === 'turtle' ? maxX - 80 : maxX - 40;
+  const y = kind === 'bat' ? BAT_BOSS_CEILING : kind === 'queen' ? QUEEN_FLY_Y - 40 : groundY;
   return { kind, x, y, vx: 0, vy: 0, facing: -1, state: 'wait', time: 0, hp, maxHp: hp, fromX: x, fromY: y, crossX: x, targetX: x, supply: 0, minX, maxX, groundY };
 }
 
@@ -413,7 +444,7 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
     });
   }
   // 깨지는 벽은 땅 조각으로 붙여 넣는다 (서고·막히고·부술 수 있게)
-  const ground: GroundPiece[] = level.ground.map((piece) => ({ x: piece.x, width: piece.width, top: piece.top }));
+  const ground: GroundPiece[] = level.ground.map((piece) => ({ x: piece.x, width: piece.width, top: piece.top, ice: piece.ice ?? false }));
   const walls: JungleWall[] = (level.walls ?? []).map((item, index) => {
     const width = item.width ?? 30;
     const base = groundTopAt(level.ground, item.x + width / 2) ?? 215;
@@ -501,6 +532,17 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
     ],
     floatRide: -1,
     waves: [],
+    thorns: (level.thorns ?? []).map((item): JungleThorn => {
+      if (item.kind === 'path') {
+        return { kind: 'path', x: item.x, y: item.y, vx: 0, vy: 0, fromX: item.x, fromY: item.y, toX: item.toX, toY: item.toY, speed: item.speed, t: 0, dir: 1, active: true, timer: 0, interval: 0, angle: 0 };
+      }
+      const top = groundTopAt(level.ground, item.x) ?? 215;
+      return { kind: 'roll', x: item.x, y: top, vx: 0, vy: 0, fromX: item.x, fromY: top, toX: item.x, toY: top, speed: item.speed ?? 130, t: 0, dir: -1, active: false, timer: 1, interval: item.interval, angle: 0 };
+    }),
+    snowballs: (level.snowballs ?? []).map((item): JungleSnowball => {
+      const y = groundTopAt(level.ground, item.x) ?? 215;
+      return { x: item.x, y, r: 0, vx: 0, vy: 0, state: 'idle', trigger: item.trigger, homeX: item.x, homeY: y, angle: 0 };
+    }),
     particles: [],
     lives: START_LIVES,
     fruitLives: 0,

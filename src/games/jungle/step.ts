@@ -3,13 +3,15 @@ import type { TouchInput } from '../action/touch-input';
 import { stepBoxes } from './boxes';
 import { updateCamera } from './camera';
 import { stepInCannon, stepLaunched, tryEnterCannon, updateCannons } from './cannons';
-import { grabCoconut, hitWithHeldCoconut, nearbyCoconut, throwCoconut, updateCoconuts } from './carry';
+import { followHeldCoconut, grabCoconut, hitWithHeldCoconut, nearbyCoconut, throwCoconut, updateCoconuts } from './carry';
 import { resolveCombat } from './combat';
-import { stepDown } from './damage';
+import { stepDown } from './respawn';
 import { resetBoss, updateBoss } from './boss';
 import { tryEnterBonus, updateBonus } from './bonus-room';
 import { updateBoulders } from './boulders';
 import { moveFloats, updateFloats } from './floaters';
+import { updateSnowballs } from './snowballs';
+import { moveThorns, updateThorns } from './thorns';
 import { updateEnemies } from './enemies';
 import { collectLetters } from './letters';
 import { updateSeeds } from './seeds';
@@ -103,6 +105,10 @@ function stepRunning(world: JungleWorld, dt: number, touch: TouchInput, events: 
     mountStanding(world, prevBottom, events);
   }
   updateSeeds(world, dt, events);
+  updateThorns(world, dt, events);
+  if (world.phase !== 'running') return;
+  updateSnowballs(world, dt, events);
+  if (world.phase !== 'running') return;
   updateBoss(world, dt, prevBottom, action.jumpHeld, events);
   if (world.phase !== 'running') return;
   recordTrail(world);
@@ -141,6 +147,7 @@ export function stepJungle(world: JungleWorld, dt: number, touch: TouchInput, ev
       updateCoconuts(world, dt, events);
       updateAnimals(world, dt);
       moveFloats(world, dt);
+      moveThorns(world, dt);
       stepDown(world, dt, events);
       // 다시 시작했으면 보스·보스 문·씨앗을 처음대로, 화면을 바로 깃발 자리로
       if ((world.phase as string) === 'running') {
@@ -171,6 +178,8 @@ export function stepJungle(world: JungleWorld, dt: number, touch: TouchInput, ev
           player.onGround = true;
         }
       }
+      // 들고 있던 코코넛·짝 상자도 끝까지 같이 들고 들어간다 (2026-12-28)
+      followHeldCoconut(world);
       updateEnemies(world, dt);
       updateAnimals(world, dt);
       recordTrail(world);

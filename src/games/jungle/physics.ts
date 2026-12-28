@@ -17,6 +17,8 @@ export const WALK_SPEED = 150;
 // 폭포 월드 (19-3c3): 물 높이 (땅 윗면 215보다 조금 아래). 몸이 이만큼 잠기면 빠진 것
 export const WATER_SURFACE = 226;
 export const WATER_DROWN_DEPTH = 22;
+// 물에 빠지면 이 빠르기로 가라앉는다
+export const WATER_SINK_SPEED = 130;
 // 통나무가 물 위로 나온 만큼 (윗면 = 물 높이 - 이것)
 export const LOG_FLOAT = 11;
 // 물기둥: 한 바퀴(물속 → 솟음 → 머묾 → 내려감)와 다 솟을 때 띄우는 빠르기
@@ -26,6 +28,9 @@ export const SPOUT_BOOST = 620;
 export const CART_SPEED = 200;
 // 땅에서 걷기 빠르기가 붙는 정도, 공중에서 방향을 바꾸는 정도 (초당)
 export const GROUND_ACCEL = 1600;
+// 얼음 땅 (19-3c4): 빨라지기·서기가 느리다 (손을 떼도 쭉 미끄러짐)
+export const ICE_ACCEL = 330;
+export const ICE_FRICTION = 190;
 export const AIR_ACCEL = 900;
 export const GRAVITY = 2000;
 // 점프: 꾹 누르면 약 100 높이, 짧게 누르면 손을 뗄 때 위로 가는 빠르기를 줄여 약 절반

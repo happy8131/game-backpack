@@ -18,6 +18,11 @@ import { LEVEL_12 } from './levels/level-12';
 import { LEVEL_13 } from './levels/level-13';
 import { LEVEL_14 } from './levels/level-14';
 import { LEVEL_15 } from './levels/level-15';
+import { LEVEL_16 } from './levels/level-16';
+import { LEVEL_17 } from './levels/level-17';
+import { LEVEL_18 } from './levels/level-18';
+import { LEVEL_19 } from './levels/level-19';
+import { LEVEL_20 } from './levels/level-20';
 import { JUNGLE_WORLDS, STAGES_PER_WORLD, type JungleWorldId } from './worlds';
 
 // 게임 id (catalog.ts와 같음). 진행 기록 저장 키로 쓴다
@@ -40,7 +45,7 @@ export const JUNGLE_MAX_STARS = SCORE_MAX_STARS;
 // 개발 확인용: true면 개발 중(Expo Go)에만 모든 스테이지를 연다 (__DEV__는 출시 빌드에서 false)
 export const DEV_UNLOCK_ALL_STAGES = __DEV__ && true;
 
-// 정글 월드(19-3c1)·동굴 월드(19-3c2)·폭포 월드(19-3c3) 코스. 눈 산 월드는 19-3c4
+// 정글 월드(19-3c1)·동굴 월드(19-3c2)·폭포 월드(19-3c3)·눈 덮인 산 월드(19-3c4) 코스 20개
 const LEVELS: readonly (JungleLevel | null)[] = [
   LEVEL_1,
   LEVEL_2,
@@ -57,6 +62,11 @@ const LEVELS: readonly (JungleLevel | null)[] = [
   LEVEL_13,
   LEVEL_14,
   LEVEL_15,
+  LEVEL_16,
+  LEVEL_17,
+  LEVEL_18,
+  LEVEL_19,
+  LEVEL_20,
 ];
 
 // 월드별 대표 몹 얼굴 (아직 안 만든 월드는 임시)
@@ -66,7 +76,8 @@ const FACES: Record<JungleWorldId, readonly string[]> = {
   cave: ['🦇', '🦔', '⛏️', '✨', '👑'],
   // 폭포: 거북, 통나무, 앵무새, 물기둥, 악어거북
   waterfall: ['🐢', '🪵', '🦜', '💦', '👑'],
-  snow: ['🐧', '🦊', '🦉', '🐝', '👑'],
+  // 눈 산: 눈송이, 얼음, 가시 덩굴, 눈사태, 말벌 여왕
+  snow: ['❄️', '🧊', '🌵', '☃️', '👑'],
 };
 
 export const JUNGLE_STAGES: readonly JungleStage[] = JUNGLE_WORLDS.flatMap((world, worldIndex) =>

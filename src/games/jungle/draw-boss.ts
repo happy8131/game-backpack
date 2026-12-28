@@ -3,6 +3,7 @@ import { fillBox, fillCircle, fillPolygon, type DrawContext } from '../action/dr
 import { BOSS_HEIGHT, BOSS_WIDTH } from './boss-mole';
 import { JUNGLE_WORLD_SIZE } from './physics';
 import { drawBatBoss } from './draw-boss-bat';
+import { drawQueenBoss } from './draw-boss-queen';
 import { drawTurtleBoss } from './draw-boss-turtle';
 import type { JungleWorld } from './world';
 
@@ -56,6 +57,18 @@ export function drawBoss(ctx: DrawContext, world: JungleWorld): void {
   if (!boss) return;
   if (boss.kind === 'bat') {
     drawBatBoss(ctx, boss, world.time);
+    return;
+  }
+  if (boss.kind === 'queen') {
+    if (boss.state === 'defeated') {
+      // 뒤집혀 떨어진다
+      ctx.canvas.save();
+      ctx.canvas.rotate(180, boss.x, boss.y);
+      drawQueenBoss(ctx, boss, world.time);
+      ctx.canvas.restore();
+      return;
+    }
+    drawQueenBoss(ctx, boss, world.time);
     return;
   }
   if (boss.kind === 'turtle') {

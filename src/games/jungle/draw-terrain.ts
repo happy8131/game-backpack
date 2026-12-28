@@ -22,6 +22,13 @@ const STONE_DARK = '#5f5a50';
 const WET_GRASS = '#3e9a52';
 const WET_GRASS_LIGHT = '#6cc27a';
 const TIE = '#6b4a2e';
+// 눈 산 (19-3c4): 회청색 바위와 눈, 얼음은 하늘색에 반짝이
+const SNOW_ROCK = '#7d8796';
+const SNOW_ROCK_DARK = '#636c7a';
+const SNOW = '#eef5fb';
+const SNOW_LIGHT = '#ffffff';
+const ICE = '#a9dcf3';
+const ICE_LIGHT = '#dff4ff';
 
 export function drawGround(ctx: DrawContext, world: JungleWorld): void {
   'worklet';
@@ -30,10 +37,11 @@ export function drawGround(ctx: DrawContext, world: JungleWorld): void {
   const ground = world.level.ground;
   const cave = world.level.theme === 'cave';
   const falls = world.level.theme === 'waterfall';
-  const body = cave ? ROCK : falls ? STONE : DIRT;
-  const spots = cave ? ROCK_DARK : falls ? STONE_DARK : DIRT_DARK;
-  const top = cave ? MOSS : falls ? WET_GRASS : GRASS;
-  const topLight = cave ? MOSS_LIGHT : falls ? WET_GRASS_LIGHT : GRASS_LIGHT;
+  const snow = world.level.theme === 'snow';
+  const body = cave ? ROCK : falls ? STONE : snow ? SNOW_ROCK : DIRT;
+  const spots = cave ? ROCK_DARK : falls ? STONE_DARK : snow ? SNOW_ROCK_DARK : DIRT_DARK;
+  const top = cave ? MOSS : falls ? WET_GRASS : snow ? SNOW : GRASS;
+  const topLight = cave ? MOSS_LIGHT : falls ? WET_GRASS_LIGHT : snow ? SNOW_LIGHT : GRASS_LIGHT;
   for (let i = 0; i < ground.length; i++) {
     const piece = ground[i];
     if (piece.x + piece.width < left || piece.x > right) continue;
@@ -52,6 +60,15 @@ export function drawGround(ctx: DrawContext, world: JungleWorld): void {
         fillBox(ctx, { x, y: piece.top - 2, width: 8, height: 5 }, TIE);
       }
       fillBox(ctx, { x: piece.x, y: piece.top - 4, width: piece.width, height: 3 }, RAIL);
+      continue;
+    }
+    if (piece.ice) {
+      // 얼음: 두꺼운 하늘색 윗면과 반짝이
+      fillBox(ctx, { x: piece.x, y: piece.top, width: piece.width, height: 10 }, ICE);
+      fillBox(ctx, { x: piece.x, y: piece.top, width: piece.width, height: 3 }, ICE_LIGHT);
+      for (let x = piece.x + 18; x < piece.x + piece.width - 10; x += 46) {
+        fillBox(ctx, { x, y: piece.top + 4, width: 14, height: 2 }, ICE_LIGHT, 1);
+      }
       continue;
     }
     fillBox(ctx, { x: piece.x, y: piece.top, width: piece.width, height: 8 }, top);

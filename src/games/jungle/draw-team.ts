@@ -4,7 +4,7 @@ import { PLAYER_HEIGHT } from './physics';
 import type { JungleWorld } from './world';
 
 // 짝과 도망가는 주인공 (코드 그림)
-// 짝은 앞 주인공이 지나간 자리를 조금 늦게 따라온다 (판정 없음). 대포 안·쓰러짐 구덩이 때는 숨긴다
+// 짝은 앞 주인공이 지나간 자리를 조금 늦게 따라온다 (판정 없음). 대포 안·맞아 쓰러졌을 때는 숨기고, 구덩이는 같이 떨어진다
 
 const STILL_POSE = { swing: 0, armsUp: false, armsFront: false, gliding: false };
 
@@ -13,7 +13,7 @@ export function drawPartner(ctx: DrawContext, world: JungleWorld): void {
   if (world.partner === null) return;
   const player = world.player;
   if (player.mode === 'cannon' || player.mode === 'launched') return;
-  if (world.phase === 'down' || world.phase === 'failed') return;
+  if (world.phase === 'failed' || (world.phase === 'down' && world.downReason === 'hit')) return;
   const spot = world.trail[0];
   const next = world.trail[1];
   const moving = Math.abs(next.x - spot.x) > 0.3;

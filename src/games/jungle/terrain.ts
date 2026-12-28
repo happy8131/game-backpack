@@ -12,6 +12,16 @@ export function groundTopAt(ground: readonly GroundPiece[], x: number): number |
   return null;
 }
 
+// 발밑(x, 발 높이 y)이 얼음 땅인지 (19-3c4)
+export function iceUnder(ground: readonly GroundPiece[], x: number, y: number): boolean {
+  'worklet';
+  for (let i = 0; i < ground.length; i++) {
+    const piece = ground[i];
+    if (x >= piece.x && x <= piece.x + piece.width && Math.abs(piece.top - y) < 1.5) return piece.ice === true;
+  }
+  return false;
+}
+
 // 몸(left~right)이 옆으로 움직이다 부딪히는 땅 조각이 있으면 막힌 x를 돌려준다.
 // 발 높이(bottom)가 땅 위보다 아래인 조각만 벽이다 (살짝 낮은 턱은 걸어서 올라가지 않고 막힌다)
 export function blockHorizontal(

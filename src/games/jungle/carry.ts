@@ -152,23 +152,28 @@ export function hitWithHeldCoconut(world: JungleWorld, events: JungleEvent[]): v
   }
 }
 
-export function updateCoconuts(world: JungleWorld, dt: number, events: JungleEvent[]): void {
+// 든 물건을 주인공 자리로 (결승을 지나 걸어 들어갈 때도 부른다)
+export function followHeldCoconut(world: JungleWorld): void {
   'worklet';
   const player = world.player;
+  if (player.carrying < 0) return;
+  const coconut = world.coconuts[player.carrying];
+  if (HERO_SPECS[world.hero].carryOverhead) {
+    // 곰: 머리 위로 든다
+    coconut.x = player.x;
+    coconut.y = player.y - PLAYER_HEIGHT - COCONUT_RADIUS + 2;
+  } else {
+    // 날다람쥐: 몸 앞에 든다
+    coconut.x = player.x + player.facing * FRONT_CARRY_X;
+    coconut.y = player.y - FRONT_CARRY_Y;
+  }
+}
+
+export function updateCoconuts(world: JungleWorld, dt: number, events: JungleEvent[]): void {
+  'worklet';
+  followHeldCoconut(world);
   for (let i = 0; i < world.coconuts.length; i++) {
     const coconut = world.coconuts[i];
-    if (coconut.state === 'held') {
-      if (HERO_SPECS[world.hero].carryOverhead) {
-        // 곰: 머리 위로 든다
-        coconut.x = player.x;
-        coconut.y = player.y - PLAYER_HEIGHT - COCONUT_RADIUS + 2;
-      } else {
-        // 날다람쥐: 몸 앞에 든다
-        coconut.x = player.x + player.facing * FRONT_CARRY_X;
-        coconut.y = player.y - FRONT_CARRY_Y;
-      }
-    } else if (coconut.state === 'thrown') {
-      stepThrown(world, coconut, dt, events);
-    }
+    if (coconut.state === 'thrown') stepThrown(world, coconut, dt, events);
   }
 }

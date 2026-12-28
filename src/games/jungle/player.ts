@@ -5,6 +5,8 @@ import {
   COYOTE_SECONDS,
   GRAVITY,
   GROUND_ACCEL,
+  ICE_ACCEL,
+  ICE_FRICTION,
   JUMP_CUT,
   JUMP_SPEED,
   MAX_FALL_SPEED,
@@ -15,7 +17,7 @@ import {
   CART_SPEED,
 } from './physics';
 import { CHARGE_COOLDOWN, CHARGE_SECONDS, CHARGE_SPEED, RIDE_SPECS } from './ride-specs';
-import { blockHorizontal, landingTop, supportAt } from './terrain';
+import { blockHorizontal, iceUnder, landingTop, supportAt } from './terrain';
 import { breakableWallAt, breakWall } from './walls';
 import { bodyHalfWidth, type JungleEvent, type JungleWorld } from './world';
 
@@ -174,6 +176,9 @@ export function stepPlayer(world: JungleWorld, dt: number, action: JungleAction,
       player.rollTime = 0;
       player.rollCooldown = ROLL_COOLDOWN;
     }
+  } else if (player.onGround && iceUnder(world.level.ground, player.x, player.y)) {
+    // 얼음: 천천히 빨라지고, 손을 떼면 쭉 미끄러지다 선다 (구르기·돌진 뒤 남은 빠르기도 미끄러짐)
+    player.vx = approach(player.vx, action.dir * walk, (action.dir !== 0 ? ICE_ACCEL : ICE_FRICTION) * dt);
   } else if (player.onGround) {
     player.vx = approach(player.vx, action.dir * walk, GROUND_ACCEL * dt);
   } else {

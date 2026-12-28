@@ -1,9 +1,10 @@
 import { batBossBox, updateBatBoss } from './boss-bat';
 import { moleBossBox, updateMoleBoss } from './boss-mole';
+import { queenBossBox, removeMinions, updateQueenBoss } from './boss-queen';
 import { turtleBossBox, updateTurtleBoss } from './boss-turtle';
 import { createBoss, type JungleEvent, type JungleWorld } from './world';
 
-// 보스 고르기 (worklet): 큰 두더지 대장(정글 5) / 큰 박쥐 왕(동굴 10) / 큰 악어거북(폭포 15)
+// 보스 고르기 (worklet): 큰 두더지 대장(정글 5) / 큰 박쥐 왕(동굴 10) / 큰 악어거북(폭포 15) / 말벌 여왕(눈 산 20)
 
 export function bossBox(world: JungleWorld): { x: number; y: number; width: number; height: number } | null {
   'worklet';
@@ -11,6 +12,7 @@ export function bossBox(world: JungleWorld): { x: number; y: number; width: numb
   if (!boss) return null;
   if (boss.kind === 'bat') return batBossBox(boss);
   if (boss.kind === 'turtle') return turtleBossBox(boss);
+  if (boss.kind === 'queen') return queenBossBox(boss);
   return moleBossBox(boss);
 }
 
@@ -20,6 +22,7 @@ export function updateBoss(world: JungleWorld, dt: number, prevBottom: number, j
   if (!boss) return;
   if (boss.kind === 'bat') updateBatBoss(world, boss, dt, prevBottom, jumpHeld, events);
   else if (boss.kind === 'turtle') updateTurtleBoss(world, boss, dt, prevBottom, jumpHeld, events);
+  else if (boss.kind === 'queen') updateQueenBoss(world, boss, dt, events);
   else updateMoleBoss(world, boss, dt, prevBottom, jumpHeld, events);
 }
 
@@ -30,4 +33,5 @@ export function resetBoss(world: JungleWorld): void {
   if (!boss || boss.state === 'defeated') return;
   world.boss = createBoss(boss.kind, boss.minX, boss.maxX, boss.groundY);
   world.waves = [];
+  removeMinions(world);
 }
