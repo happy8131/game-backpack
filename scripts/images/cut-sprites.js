@@ -6,7 +6,7 @@
  * (가운데 어두운 조종석 등은 남음). 초록·분홍 배경은 그림 테두리에 묻은 배경색 기를 빼 준다.
  * 배경 그림(bg-*)과 블록(tile-*)은 따내지 않고 크기만 줄여 JPG로 저장한다.
  *
- * 실행: npm run sprites
+ * 실행: npm run sprites (한 게임만: npm run sprites -- jungle)
  * - preview/<게임>/*.jpg → assets/images/games/<게임>/<이름>.png (배경·블록은 .jpg)
  * 이미지 처리는 Expo가 이미 쓰는 jimp-compact를 쓴다 (새 라이브러리를 더하지 않음).
  */
@@ -16,7 +16,7 @@ const path = require('path');
 const Jimp = require('jimp-compact');
 
 const ROOT = path.join(__dirname, '..', '..');
-const GAMES = ['sky-shooter', 'bubble-otter', 'runner', 'road-racer', 'tennis'];
+const GAMES = ['sky-shooter', 'bubble-otter', 'runner', 'road-racer', 'tennis', 'jungle'];
 // 배경 판정 (색 거리):
 // - HARD 안쪽이면 배경
 // - 배경이 가장자리로 갈수록 조금씩 밝아지는 그림이 있어서, 이웃 배경 칸과 STEP 안쪽으로 비슷하고
@@ -35,6 +35,8 @@ const MAX_SIDES = {
   'road-racer': { normal: 128, boss: 128 },
   // 테니스: 선수는 화면에서 약 44, 트로피·버튼은 조금 크게
   tennis: { normal: 160, boss: 160 },
+  // 정글 모험: 주인공·탈 동물은 화면에서 약 40~60
+  jungle: { normal: 160, boss: 320 },
 };
 const PADDING = 2;
 // 배경 그림 가로 크기, 블록(무늬) 세로 크기 (가로는 비율대로: 러너 물 무늬는 2:1)
@@ -158,7 +160,7 @@ const SPECK_MAX = 120;
 const CORNER = 0.84;
 const CORNER_MAX_SHARE = 0.03;
 
-function removeSpecks(image) {
+function removeSpecks(image, looseShare = 0) {
   const { width, height, data } = image.bitmap;
   const label = new Int32Array(width * height);
   const parts = [];
@@ -191,7 +193,7 @@ function removeSpecks(image) {
   }
   const largest = parts.reduce((most, part) => Math.max(most, part.cells.length), 0);
   for (const part of parts) {
-    const small = part.cells.length <= SPECK_MAX;
+    const small = part.cells.length <= SPECK_MAX || part.cells.length < largest * looseShare;
     const cornerMark =
       part.minX > width * CORNER && part.minY > height * CORNER && part.cells.length < largest * CORNER_MAX_SHARE;
     if (!small && !cornerMark) continue;
@@ -300,9 +302,11 @@ function cropToContent(image) {
   return image.crop(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
 }
 
-async function cutSprite(source, target, maxSide) {
+async function cutSprite(source, target, maxSide, looseShare = 0, noGreen = false) {
   const image = await Jimp.read(source);
   removeBackground(image);
+  if (noGreen) removeAllGreen(image);
+  if (looseShare > 0) removeSpecks(image, looseShare);
   const cropped = cropToContent(image);
   const { width, height } = cropped.bitmap;
   const scale = Math.min(1, maxSide / Math.max(width, height));
@@ -316,8 +320,45 @@ async function cutSprite(source, target, maxSide) {
 // 칸마다 같은 크기로 만들고 아래(발)를 맞춰 땅 줄이 칸끼리 같게 한다
 const SHEET_GAP = 6;
 const SHEET_INSET = 6;
+// 게임마다 다른 묶음 자르기 (없으면 위 값). 정글 모험: 칸 테두리 선이 없어 안쪽으로 자르지 않고(귀·발끝이 잘림),
+// 칸 사이가 좁고, 팔·꼬리 폭이 칸마다 달라 머리 자리를 맞춘다 (걸을 때 몸이 앞뒤로 떨리지 않게)
+const SHEET_OPTIONS = {
+  jungle: { gap: 2, inset: 0, alignHead: true, noGreen: true },
+};
+// 몸에서 떨어진 조각(콧김 등)을 지우는 게임: 가장 큰 덩어리의 이 비율보다 작으면 지운다
+const LOOSE_SHARES = { jungle: 0.05 };
 
-async function cutSheet(source, outputDir, baseName, maxSide) {
+// 그림에 초록이 전혀 없는 게임: 다리 사이 등에 남은 어두운 초록 배경(JPG 번짐)도 마저 지운다
+const NO_GREEN = new Set(['jungle']);
+
+function removeAllGreen(image) {
+  const { data } = image.bitmap;
+  for (let index = 0; index < data.length; index += 4) {
+    const cap = Math.max(data[index], data[index + 2]);
+    if (data[index + 1] > cap + 40) data[index + 3] = 0;
+    else if (data[index + 1] > cap) data[index + 1] = cap;
+  }
+}
+
+// 위쪽 HEAD_SHARE 안에 있는 칸들의 가로 가운데 (머리 자리)
+const HEAD_SHARE = 0.35;
+
+function headCenter(image) {
+  const { width, height, data } = image.bitmap;
+  let sum = 0;
+  let count = 0;
+  for (let y = 0; y < height * HEAD_SHARE; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (data[(y * width + x) * 4 + 3] < 128) continue;
+      sum += x;
+      count += 1;
+    }
+  }
+  return count > 0 ? sum / count : width / 2;
+}
+
+async function cutSheet(source, outputDir, baseName, maxSide, options = {}) {
+  const { gap = SHEET_GAP, inset = SHEET_INSET, alignHead = false, noGreen = false } = options;
   const image = await Jimp.read(source);
   removeBackground(image);
   const { width, height, data } = image.bitmap;
@@ -335,7 +376,7 @@ async function cutSheet(source, outputDir, baseName, maxSide) {
       empty = 0;
     } else if (start >= 0) {
       empty += 1;
-      if (empty > SHEET_GAP) {
+      if (empty > gap) {
         frames.push([start, x - empty]);
         start = -1;
         empty = 0;
@@ -359,16 +400,23 @@ async function cutSheet(source, outputDir, baseName, maxSide) {
     // 칸 상자에 테두리 선이 그려진 그림이 있어 SHEET_INSET만큼 안쪽으로 자른다
     const cell = image
       .clone()
-      .crop(x0 + SHEET_INSET, y0 + SHEET_INSET, x1 - x0 + 1 - SHEET_INSET * 2, y1 - y0 + 1 - SHEET_INSET * 2);
+      .crop(x0 + inset, y0 + inset, x1 - x0 + 1 - inset * 2, y1 - y0 + 1 - inset * 2);
     removeBackground(cell);
+    if (noGreen) removeAllGreen(cell);
     return cropToContent(cell);
   });
-  const cellWidth = Math.max(...cells.map((cell) => cell.bitmap.width));
+  // 칸 안에서 맞출 세로줄: 머리 가운데 또는 칸 가운데
+  const centers = cells.map((cell) => (alignHead ? headCenter(cell) : cell.bitmap.width / 2));
+  const left = Math.max(...centers);
+  const cellWidth = alignHead
+    ? Math.ceil(left + Math.max(...cells.map((cell, index) => cell.bitmap.width - centers[index])))
+    : Math.max(...cells.map((cell) => cell.bitmap.width));
   const cellHeight = Math.max(...cells.map((cell) => cell.bitmap.height));
   const results = [];
   for (const [index, cell] of cells.entries()) {
     const frame = new Jimp(cellWidth, cellHeight, 0x00000000);
-    frame.composite(cell, Math.round((cellWidth - cell.bitmap.width) / 2), cellHeight - cell.bitmap.height);
+    const offset = alignHead ? left - centers[index] : (cellWidth - cell.bitmap.width) / 2;
+    frame.composite(cell, Math.round(offset), cellHeight - cell.bitmap.height);
     const scale = Math.min(1, maxSide / Math.max(cellWidth, cellHeight));
     if (scale < 1) {
       frame.resize(Math.round(cellWidth * scale), Math.round(cellHeight * scale), Jimp.RESIZE_BILINEAR);
@@ -389,7 +437,8 @@ async function resizeOnly(source, target, width, height) {
 }
 
 async function main() {
-  for (const game of GAMES) {
+  const only = process.argv[2];
+  for (const game of GAMES.filter((name) => !only || name === only)) {
     const sourceDir = path.join(ROOT, 'preview', game);
     const outputDir = path.join(ROOT, 'assets', 'images', 'games', game);
     fs.mkdirSync(outputDir, { recursive: true });
@@ -397,7 +446,7 @@ async function main() {
       const name = path.basename(file, '.jpg');
       if (name.endsWith('-sheet')) {
         const maxSheetSide = MAX_SIDES[game].normal;
-        for (const frame of await cutSheet(path.join(sourceDir, file), outputDir, name.slice(0, -'-sheet'.length), maxSheetSide)) {
+        for (const frame of await cutSheet(path.join(sourceDir, file), outputDir, name.slice(0, -'-sheet'.length), maxSheetSide, SHEET_OPTIONS[game])) {
           const kb = (fs.statSync(frame.target).size / 1024).toFixed(1);
           console.log(`${game}/${path.basename(frame.target)}`.padEnd(40), `${frame.width}x${frame.height}`.padStart(9), `${kb}KB`.padStart(9));
         }
@@ -412,7 +461,7 @@ async function main() {
         ? await resizeOnly(path.join(sourceDir, file), target, BACKGROUND_WIDTH, Jimp.AUTO)
         : isTile
           ? await resizeOnly(path.join(sourceDir, file), target, Jimp.AUTO, TILE_SIDE)
-          : await cutSprite(path.join(sourceDir, file), target, maxSide);
+          : await cutSprite(path.join(sourceDir, file), target, maxSide, LOOSE_SHARES[game], NO_GREEN.has(game));
       const kb = (fs.statSync(target).size / 1024).toFixed(1);
       console.log(`${game}/${path.basename(target)}`.padEnd(40), `${width}x${height}`.padStart(9), `${kb}KB`.padStart(9));
     }

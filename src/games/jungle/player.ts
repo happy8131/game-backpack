@@ -151,6 +151,7 @@ export function stepPlayer(world: JungleWorld, dt: number, action: JungleAction,
   'worklet';
   const player = world.player;
   player.rollCooldown = Math.max(0, player.rollCooldown - dt);
+  player.throwTime = Math.max(0, player.throwTime - dt);
   if (action.jumpPressed) tryJump(world, events);
   // 짧게 누르고 떼면 덜 높이 뛴다
   if (player.rising && !action.jumpHeld && player.vy < 0) {

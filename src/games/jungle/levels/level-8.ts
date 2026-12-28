@@ -4,6 +4,7 @@ import { fruitArc, fruitRow, type JungleLevel } from '../level';
 // 끊긴 레일(구덩이)을 뛰어넘고, 낮게 덮쳐 오는 박쥐는 뛰어서 밟거나 피한다. 떨어지면 목숨 -1
 export const LEVEL_8: JungleLevel = {
   theme: 'cave',
+  pace: 1.1,
   cart: true,
   length: 4200,
   start: 60,
@@ -27,6 +28,8 @@ export const LEVEL_8: JungleLevel = {
     { kind: 'bat', x: 2250, y: 70, minX: 2050, maxX: 2400 },
     { kind: 'beetle', x: 3050, minX: 2950, maxX: 3250 },
     { kind: 'bat', x: 3900, y: 70, minX: 3700, maxX: 4100 },
+    { kind: 'bat', x: 360, y: 70, minX: 220, maxX: 560 },
+    { kind: 'mole', x: 4000, minX: 3950, maxX: 4080 },
   ],
   coconuts: [],
   boxes: [],

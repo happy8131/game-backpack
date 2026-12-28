@@ -4,6 +4,7 @@ import { fruitArc, fruitBunch, fruitRow, type JungleLevel } from '../level';
 // 둘째 강(2300~2800)은 오른쪽으로 흘러간다. 강 사이 땅에서 앵무새가 씨앗을 뱉는다. 깨지는 벽(1500) 뒤에 보너스 방
 export const LEVEL_12: JungleLevel = {
   theme: 'waterfall',
+  pace: 1.15,
   length: 3600,
   start: 60,
   finish: 3500,
@@ -25,16 +26,16 @@ export const LEVEL_12: JungleLevel = {
   ],
   logs: [
     // 왼쪽으로: 오른쪽 강둑 밑(1150)에서 나와 왼쪽 강둑 밑(650)으로
-    { x: 1150, from: 1150, to: 650, speed: -50, width: 80 },
-    { x: 1025, from: 1150, to: 650, speed: -50, width: 80 },
-    { x: 900, from: 1150, to: 650, speed: -50, width: 80 },
-    { x: 775, from: 1150, to: 650, speed: -50, width: 80 },
+    { x: 1150, from: 1150, to: 650, speed: -55, width: 74 },
+    { x: 1025, from: 1150, to: 650, speed: -55, width: 74 },
+    { x: 900, from: 1150, to: 650, speed: -55, width: 74 },
+    { x: 775, from: 1150, to: 650, speed: -55, width: 74 },
     // 오른쪽으로
-    { x: 2250, from: 2250, to: 2850, speed: 65, width: 100 },
-    { x: 2370, from: 2250, to: 2850, speed: 65, width: 100 },
-    { x: 2490, from: 2250, to: 2850, speed: 65, width: 100 },
-    { x: 2610, from: 2250, to: 2850, speed: 65, width: 100 },
-    { x: 2730, from: 2250, to: 2850, speed: 65, width: 100 },
+    { x: 2250, from: 2250, to: 2850, speed: 72, width: 94 },
+    { x: 2370, from: 2250, to: 2850, speed: 72, width: 94 },
+    { x: 2490, from: 2250, to: 2850, speed: 72, width: 94 },
+    { x: 2610, from: 2250, to: 2850, speed: 72, width: 94 },
+    { x: 2730, from: 2250, to: 2850, speed: 72, width: 94 },
   ],
   enemies: [
     { kind: 'turtle', x: 450, minX: 300, maxX: 590 },
@@ -45,11 +46,11 @@ export const LEVEL_12: JungleLevel = {
     { kind: 'parrot', x: 2000, y: 140, minX: 1850, maxX: 2250 },
     { kind: 'turtle', x: 3100, minX: 2950, maxX: 3250 },
     { kind: 'mole', x: 3350, minX: 3270, maxX: 3450 },
+    { kind: 'frog', x: 3220 },
   ],
   coconuts: [{ x: 1180 }],
   boxes: [
     { kind: 'partner', x: 150 },
-    { kind: 'partner', x: 1880 },
     { kind: 'partner', x: 2880 },
   ],
   cannons: [],

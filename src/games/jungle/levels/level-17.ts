@@ -4,10 +4,11 @@ import { fruitArc, fruitBunch, fruitRow, type JungleLevel } from '../level';
 // 얼음 위 하늘에 좌우로 오가는 가시 공(뛰면 닿는다). 깨지는 벽(1700) 뒤에 보너스 방
 export const LEVEL_17: JungleLevel = {
   theme: 'snow',
+  pace: 1.2,
   length: 3400,
   start: 60,
   finish: 3300,
-  checkpoints: [1580, 2590],
+  checkpoints: [1580],
   ground: [
     { x: 0, width: 500, top: 215 },
     { x: 500, width: 500, top: 215, ice: true },
@@ -28,7 +29,10 @@ export const LEVEL_17: JungleLevel = {
   thorns: [
     { kind: 'path', x: 650, y: 120, toX: 900, toY: 120, speed: 90 },
     { kind: 'path', x: 2050, y: 125, toX: 2400, toY: 125, speed: 110 },
+    { kind: 'path', x: 1120, y: 115, toX: 1460, toY: 115, speed: 100 },
   ],
+  // 마지막 평지에서 굴러오는 큰 눈덩이
+  snowballs: [{ x: 3180, trigger: 2720 }],
   enemies: [
     { kind: 'mole', x: 300, minX: 200, maxX: 460 },
     { kind: 'frog', x: 1300 },
@@ -36,12 +40,12 @@ export const LEVEL_17: JungleLevel = {
     { kind: 'wasp', x: 2200, y: 175, axis: 'horizontal' },
     { kind: 'mole', x: 2850, minX: 2650, maxX: 3050 },
     { kind: 'frog', x: 3150 },
+    { kind: 'mole', x: 2350, minX: 2250, maxX: 2460 },
+    { kind: 'beetle', x: 3230, minX: 3190, maxX: 3290 },
   ],
   coconuts: [{ x: 1620 }],
   boxes: [
     { kind: 'partner', x: 150 },
-    { kind: 'partner', x: 1630 },
-    { kind: 'partner', x: 2640 },
   ],
   cannons: [],
   vines: [],

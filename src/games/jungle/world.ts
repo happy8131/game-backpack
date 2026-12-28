@@ -51,6 +51,8 @@ export type JunglePlayer = {
   lastVineTime: number;
   // 멧돼지 돌진 남은 시간
   chargeTime: number;
+  // 던지는 동작을 보여 줄 남은 시간 (그림)
+  throwTime: number;
 };
 
 export type JungleEnemy = {
@@ -266,6 +268,7 @@ export type JungleWorld = {
     length: number;
     finish: number;
     checkpoints: readonly number[];
+    pace: number;
     // 깨지는 벽을 붙인 세계 전용 복사본 (벽을 부수면 그 조각을 치운다)
     ground: GroundPiece[];
     platforms: readonly PlatformPiece[];
@@ -360,6 +363,7 @@ function createPlayer(level: JungleLevel['ground'], x: number): JunglePlayer {
     lastVine: -1,
     lastVineTime: 0,
     chargeTime: 0,
+    throwTime: 0,
   };
 }
 
@@ -459,6 +463,7 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
       length: level.length,
       finish: level.finish,
       checkpoints: level.checkpoints,
+      pace: level.pace ?? 1,
       ground,
       platforms: level.platforms,
       bonusRooms: level.bonusRooms ?? [],
@@ -611,6 +616,7 @@ export function placePlayer(world: JungleWorld, x: number): void {
   player.vine = -1;
   player.lastVine = -1;
   player.chargeTime = 0;
+  player.throwTime = 0;
   for (let i = 0; i < world.trail.length; i++) {
     world.trail[i].x = x - 20;
     world.trail[i].y = player.y;

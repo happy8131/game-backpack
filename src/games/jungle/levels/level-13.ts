@@ -4,6 +4,7 @@ import { fruitArc, fruitBunch, fruitRow, type JungleLevel } from '../level';
 // 다 솟을 때 위에 서 있으면 높이 튀어 올라 높은 절벽(1600~2100)에 오른다
 export const LEVEL_13: JungleLevel = {
   theme: 'waterfall',
+  pace: 1.15,
   length: 3400,
   start: 60,
   finish: 3300,
@@ -35,11 +36,11 @@ export const LEVEL_13: JungleLevel = {
     { kind: 'mole', x: 1850, minX: 1700, maxX: 2050 },
     { kind: 'turtle', x: 2280, minX: 2150, maxX: 2390 },
     { kind: 'turtle', x: 3100, minX: 2980, maxX: 3250 },
+    { kind: 'parrot', x: 1250, y: 140, minX: 1000, maxX: 1450 },
   ],
   coconuts: [{ x: 1080 }],
   boxes: [
     { kind: 'partner', x: 150 },
-    { kind: 'partner', x: 1660 },
     { kind: 'partner', x: 2960 },
   ],
   cannons: [],

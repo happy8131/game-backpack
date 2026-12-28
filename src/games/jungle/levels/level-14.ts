@@ -3,6 +3,7 @@ import { fruitArc, fruitBunch, fruitRow, type JungleLevel } from '../level';
 // 14스테이지 "폭포 꼭대기 길" (19-3c3): 통나무 강, 폭포 낭떠러지를 자동 대포 둘로 건너고, 물기둥 디딤돌로 마지막 강을 건넌다
 export const LEVEL_14: JungleLevel = {
   theme: 'waterfall',
+  pace: 1.15,
   length: 3800,
   start: 60,
   finish: 3700,
@@ -18,9 +19,9 @@ export const LEVEL_14: JungleLevel = {
     { x: 2450, y: 150, width: 80 },
   ],
   logs: [
-    { x: 750, from: 750, to: 1250, speed: 60, width: 80 },
-    { x: 916, from: 750, to: 1250, speed: 60, width: 80 },
-    { x: 1083, from: 750, to: 1250, speed: 60, width: 80 },
+    { x: 750, from: 750, to: 1250, speed: 66, width: 74 },
+    { x: 916, from: 750, to: 1250, speed: 66, width: 74 },
+    { x: 1083, from: 750, to: 1250, speed: 66, width: 74 },
   ],
   spouts: [
     { x: 2880, top: 205, phase: 0 },
@@ -40,11 +41,11 @@ export const LEVEL_14: JungleLevel = {
     { kind: 'parrot', x: 2600, y: 148, minX: 2400, maxX: 2780 },
     { kind: 'turtle', x: 3400, minX: 3260, maxX: 3550 },
     { kind: 'mole', x: 3600, minX: 3560, maxX: 3680 },
+    { kind: 'frog', x: 3300 },
   ],
   coconuts: [{ x: 1250 }],
   boxes: [
     { kind: 'partner', x: 150 },
-    { kind: 'partner', x: 1330 },
     { kind: 'partner', x: 2330 },
   ],
   vines: [],

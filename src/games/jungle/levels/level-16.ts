@@ -4,10 +4,11 @@ import { fruitArc, fruitRow, type JungleLevel } from '../level';
 // 얼음 끝 구덩이 앞에서 미리 손을 떼야 멈춘다. 위아래로 오가는 가시 덩굴 공(1450)은 올라갔을 때 지나간다 (무적)
 export const LEVEL_16: JungleLevel = {
   theme: 'snow',
+  pace: 1.2,
   length: 3300,
   start: 60,
   finish: 3200,
-  checkpoints: [1200, 2300],
+  checkpoints: [1200],
   ground: [
     { x: 0, width: 700, top: 215 },
     { x: 700, width: 400, top: 215, ice: true },
@@ -26,12 +27,13 @@ export const LEVEL_16: JungleLevel = {
     { kind: 'wasp', x: 1950, y: 150 },
     { kind: 'mole', x: 2500, minX: 2350, maxX: 2700 },
     { kind: 'frog', x: 2900 },
+    { kind: 'wasp', x: 960, y: 155 },
+    { kind: 'beetle', x: 1600, minX: 1530, maxX: 1680 },
+    { kind: 'beetle', x: 2750, minX: 2700, maxX: 2850 },
   ],
   coconuts: [{ x: 2400 }],
   boxes: [
     { kind: 'partner', x: 150 },
-    { kind: 'partner', x: 1250 },
-    { kind: 'partner', x: 2350 },
   ],
   cannons: [],
   vines: [],

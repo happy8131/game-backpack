@@ -81,6 +81,8 @@ export type JungleLevel = {
   thorns?: readonly ThornPlacement[];
   snowballs?: readonly SnowballPlacement[];
   theme?: LevelTheme;
+  // 적·가시 공·눈덩이·보스가 움직이는 빠르기 배수 (없으면 1). 2026-12-28 난이도: 동굴 1.1, 폭포 1.15, 눈 산 1.2
+  pace?: number;
   // 어두운 판: 주인공 둘레만 밝다 (반딧불 친구가 있으면 넓게)
   dark?: boolean;
   // 수레 판: 수레가 저절로 오른쪽으로 달리고 점프만 한다 (떨어지면 목숨 -1)

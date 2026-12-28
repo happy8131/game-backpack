@@ -6,6 +6,7 @@ import { useI18n } from '@/i18n';
 
 import type { DrawContext } from '../action/drawing';
 import { GameCanvas } from '../action/game-canvas';
+import { useSkiaImages } from '../action/use-skia-images';
 import { ActionHud } from '../action/ui/action-hud';
 import { ActionScreen } from '../action/ui/action-screen';
 import { PauseOverlay } from '../action/ui/pause-overlay';
@@ -18,6 +19,7 @@ import { MapFooter } from './map-footer';
 import { drawJungleWorld } from './draw';
 import { JUNGLE_WORLD_SIZE } from './physics';
 import { jungleSounds } from './sounds';
+import { JUNGLE_SPRITE_SOURCES } from './sprites';
 import { SwapButton } from './swap-button';
 import { JUNGLE_MAX_STARS } from './stages';
 import { useJungle } from './use-jungle';
@@ -38,10 +40,16 @@ const FAIL_TEXTS = {
 export function JungleGame() {
   useSoundSet(jungleSounds);
   const game = useJungle();
-  const draw = useCallback((ctx: DrawContext, world: JungleWorld) => {
-    'worklet';
-    drawJungleWorld(ctx, world);
-  }, []);
+  // 그림은 로딩 화면에서 미리 불러 둔다. 혹시 아직이면 다 불러올 때까지 게임판을 비워 둔다
+  const { images: sprites, ready } = useSkiaImages(JUNGLE_SPRITE_SOURCES);
+  const draw = useCallback(
+    (ctx: DrawContext, world: JungleWorld) => {
+      'worklet';
+      if (!ready) return;
+      drawJungleWorld(ctx, world, sprites);
+    },
+    [sprites, ready]
+  );
   const { t } = useI18n();
   const playing = game.phase === 'running' || game.phase === 'down';
   const mapButton = { label: t('jungle.map.button'), onPress: game.openMap };

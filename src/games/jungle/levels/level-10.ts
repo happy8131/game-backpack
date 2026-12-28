@@ -5,6 +5,7 @@ import { fruitRow, type JungleLevel } from '../level';
 // 이기면 보스 문(860)이 열리고 결승. 짝 상자 하나
 export const LEVEL_10: JungleLevel = {
   theme: 'cave',
+  pace: 1.1,
   length: 1000,
   start: 60,
   finish: 940,

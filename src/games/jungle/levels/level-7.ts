@@ -4,6 +4,7 @@ import { fruitArc, fruitBunch, fruitRow, type JungleLevel } from '../level';
 // 깨지는 벽(1900) 뒤에 보너스 방, 끝 무렵 바위를 타고 천산갑 무리를 쓸어 간다
 export const LEVEL_7: JungleLevel = {
   theme: 'cave',
+  pace: 1.1,
   length: 3500,
   start: 60,
   finish: 3400,
@@ -36,6 +37,8 @@ export const LEVEL_7: JungleLevel = {
     { kind: 'pangolin', x: 2850, minX: 2750, maxX: 3000 },
     { kind: 'beetle', x: 2950, minX: 2850, maxX: 3100 },
     { kind: 'bat', x: 3300, y: 60, minX: 3160, maxX: 3420 },
+    { kind: 'mole', x: 1000, minX: 900, maxX: 1130 },
+    { kind: 'bat', x: 2100, y: 70, minX: 1980, maxX: 2300 },
   ],
   coconuts: [{ x: 300 }, { x: 1800 }],
   boxes: [

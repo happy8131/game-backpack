@@ -4,10 +4,11 @@ import { fruitArc, fruitBunch, fruitRow, type JungleLevel } from '../level';
 // 얼음 구간, 낭떠러지(2400~2800)는 자동 대포 둘로 건넌다. 멧돼지 상자(1650)
 export const LEVEL_19: JungleLevel = {
   theme: 'snow',
+  pace: 1.2,
   length: 3500,
   start: 60,
   finish: 3400,
-  checkpoints: [1600, 2850],
+  checkpoints: [1600],
   ground: [
     { x: 0, width: 900, top: 215 },
     { x: 900, width: 600, top: 215, ice: true },
@@ -34,12 +35,14 @@ export const LEVEL_19: JungleLevel = {
     { kind: 'beetle', x: 2100, minX: 1900, maxX: 2300 },
     { kind: 'wasp', x: 2525, y: 160 },
     { kind: 'mole', x: 3100, minX: 2950, maxX: 3250 },
+    { kind: 'beetle', x: 1350, minX: 1250, maxX: 1450 },
+    { kind: 'wasp', x: 2250, y: 160 },
+    { kind: 'frog', x: 3300 },
   ],
   coconuts: [{ x: 300 }, { x: 1700 }],
   boxes: [
     { kind: 'partner', x: 150 },
     { kind: 'boar', x: 1650 },
-    { kind: 'partner', x: 2900 },
   ],
   vines: [],
   letters: [

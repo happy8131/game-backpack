@@ -4,6 +4,7 @@ import { fruitBunch, fruitRow, type JungleLevel } from '../level';
 // 한 번 대신 맞아 준다. 박쥐·천산갑이 어둠 속에서 나온다
 export const LEVEL_9: JungleLevel = {
   theme: 'cave',
+  pace: 1.1,
   dark: true,
   length: 3400,
   start: 60,
@@ -30,6 +31,8 @@ export const LEVEL_9: JungleLevel = {
     { kind: 'beetle', x: 1950, minX: 1850, maxX: 2080 },
     { kind: 'pangolin', x: 2500, minX: 2300, maxX: 2680 },
     { kind: 'bat', x: 3050, y: 70, minX: 2900, maxX: 3200 },
+    { kind: 'bat', x: 2600, y: 70, minX: 2400, maxX: 2690 },
+    { kind: 'mole', x: 3150, minX: 3080, maxX: 3280 },
   ],
   coconuts: [{ x: 1550 }],
   boxes: [

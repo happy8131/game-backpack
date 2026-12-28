@@ -49,6 +49,9 @@ export function grabCoconut(world: JungleWorld, index: number, events: JungleEve
   events.push({ type: 'grab' });
 }
 
+// 던지는 동작을 보여 주는 시간
+const THROW_POSE_SECONDS = 0.22;
+
 export function throwCoconut(world: JungleWorld, events: JungleEvent[]): void {
   'worklet';
   const player = world.player;
@@ -63,6 +66,7 @@ export function throwCoconut(world: JungleWorld, events: JungleEvent[]): void {
   coconut.y = spec.carryOverhead ? player.y - PLAYER_HEIGHT + THROW_HEIGHT_DROP : player.y - FRONT_CARRY_Y;
   coconut.vx = player.facing * spec.throwSpeedX;
   coconut.vy = THROW_SPEED_Y;
+  player.throwTime = THROW_POSE_SECONDS;
   events.push({ type: 'throw' });
 }
 

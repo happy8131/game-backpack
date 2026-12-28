@@ -4,6 +4,7 @@ import { fruitArc, fruitBunch, fruitRow, type JungleLevel } from '../level';
 // 바위(1300)에 올라타면 같이 굴러가며 적을 잡고, 높은 턱(1980)에 부딪혀 부서진다
 export const LEVEL_6: JungleLevel = {
   theme: 'cave',
+  pace: 1.1,
   length: 3300,
   start: 60,
   finish: 3200,
@@ -30,6 +31,9 @@ export const LEVEL_6: JungleLevel = {
     { kind: 'bat', x: 2200, y: 60, minX: 2000, maxX: 2390 },
     { kind: 'frog', x: 2700 },
     { kind: 'bat', x: 2950, y: 70, minX: 2800, maxX: 3100 },
+    { kind: 'frog', x: 830 },
+    { kind: 'mole', x: 2600, minX: 2520, maxX: 2680 },
+    { kind: 'beetle', x: 3100, minX: 3020, maxX: 3180 },
   ],
   coconuts: [{ x: 1120 }],
   boxes: [

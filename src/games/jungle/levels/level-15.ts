@@ -5,6 +5,7 @@ import { fruitRow, type JungleLevel } from '../level';
 // 체력이 줄면 박힐 때마다 물결이 양쪽으로 밀려온다. 이기면 보스 문(860)이 열리고 결승. 짝 상자 하나
 export const LEVEL_15: JungleLevel = {
   theme: 'waterfall',
+  pace: 1.15,
   length: 1000,
   start: 60,
   finish: 940,

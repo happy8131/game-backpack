@@ -1,10 +1,11 @@
-import { StyleSheet, Text } from 'react-native';
+import { Image, StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
 import { pointOnPath } from './map-walk';
+import { JUNGLE_SPRITE_SOURCES } from './sprites';
 import type { MapPoint } from './worlds';
 
-// 지도 위 두 주인공 말 (곰 + 날다람쥐, 이모지 임시 → 19-3d 그림). position(꺾임점 번호)을 따라 움직인다
+// 지도 위 두 주인공 말 (곰 + 날다람쥐). position(꺾임점 번호)을 따라 움직인다
 const SIZE = 56;
 
 export function MapHeroes({ path, position, width, height }: { path: readonly MapPoint[]; position: SharedValue<number>; width: number; height: number }) {
@@ -16,8 +17,8 @@ export function MapHeroes({ path, position, width, height }: { path: readonly Ma
   });
   return (
     <Animated.View style={[styles.heroes, style]} pointerEvents="none">
-      <Text style={styles.squirrel}>🐿️</Text>
-      <Text style={styles.bear}>🐻</Text>
+      <Image source={JUNGLE_SPRITE_SOURCES['squirrel-idle']} resizeMode="contain" style={styles.squirrel} />
+      <Image source={JUNGLE_SPRITE_SOURCES['bear-idle']} resizeMode="contain" style={styles.bear} />
     </Animated.View>
   );
 }
@@ -34,10 +35,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   bear: {
-    fontSize: 30,
+    width: 30,
+    height: 46,
   },
   squirrel: {
-    fontSize: 20,
+    width: 30,
+    height: 38,
     marginRight: -6,
   },
 });

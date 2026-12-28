@@ -1,5 +1,6 @@
 import { fillCircle, type DrawContext } from '../action/drawing';
 import { drawPartnerCrate } from './draw-boxes';
+import { HERO_SPECS } from './heroes';
 import { BALLOON_RADIUS, COCONUT_RADIUS, FRUIT_RADIUS } from './physics';
 import type { JungleWorld } from './world';
 
@@ -56,28 +57,33 @@ export function drawFruits(ctx: DrawContext, world: JungleWorld): void {
   }
 }
 
+// 곰이 머리 위로 든 물건은 그림 손 위에 놓이게 판정 자리보다 조금 위에 그린다
+const OVERHEAD_LIFT = 8;
+
 export function drawCoconuts(ctx: DrawContext, world: JungleWorld): void {
   'worklet';
   for (let i = 0; i < world.coconuts.length; i++) {
     const coconut = world.coconuts[i];
     if (coconut.state === 'broken') continue;
+    const lift = coconut.state === 'held' && HERO_SPECS[world.hero].carryOverhead ? OVERHEAD_LIFT : 0;
+    const y = coconut.y - lift;
     if (coconut.kind === 'partner') {
       // 짝 상자: 혼자일 때 바닥에 놓인 상자는 살짝 흔들려 눈에 띄게
       const wobble = coconut.state === 'idle' && world.partner === null ? Math.sin(world.time * 10) * 1.5 : 0;
-      drawPartnerCrate(ctx, coconut.x + wobble, coconut.y, 20);
+      drawPartnerCrate(ctx, coconut.x + wobble, y, 20);
       continue;
     }
     const r = COCONUT_RADIUS;
-    fillCircle(ctx, { x: coconut.x, y: coconut.y, radius: r }, '#6b4220');
+    fillCircle(ctx, { x: coconut.x, y, radius: r }, '#6b4220');
     // 구멍 세 개가 굴러가며 돈다
     for (let k = 0; k < 3; k++) {
       const angle = coconut.spin + (k * Math.PI * 2) / 3;
-      fillCircle(ctx, { x: coconut.x + Math.cos(angle) * r * 0.45, y: coconut.y + Math.sin(angle) * r * 0.45, radius: 1.6 }, '#3a220e');
+      fillCircle(ctx, { x: coconut.x + Math.cos(angle) * r * 0.45, y: y + Math.sin(angle) * r * 0.45, radius: 1.6 }, '#3a220e');
     }
     // 바닥에 놓인 코코넛 위에 반짝이 (집을 수 있다는 표시)
     if (coconut.state === 'idle') {
       const glow = 0.5 + Math.sin(world.time * 5) * 0.5;
-      fillCircle(ctx, { x: coconut.x - 3, y: coconut.y - 3, radius: 1.5 + glow }, '#fff6d8');
+      fillCircle(ctx, { x: coconut.x - 3, y: y - 3, radius: 1.5 + glow }, '#fff6d8');
     }
   }
 }

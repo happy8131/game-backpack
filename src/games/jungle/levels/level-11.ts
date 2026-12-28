@@ -4,6 +4,7 @@ import { fruitArc, fruitRow, type JungleLevel } from '../level';
 // 오른쪽으로 떠내려가는 통나무를 타고 강(1300~1700)을 건넌다. 물에 빠지면 목숨 -1
 export const LEVEL_11: JungleLevel = {
   theme: 'waterfall',
+  pace: 1.15,
   length: 3200,
   start: 60,
   finish: 3100,
@@ -20,9 +21,9 @@ export const LEVEL_11: JungleLevel = {
   ],
   // 통나무 셋: 왼쪽 강둑 밑(1250)에서 나와 오른쪽 강둑 밑(1750)으로
   logs: [
-    { x: 1250, from: 1250, to: 1750, speed: 55, width: 90 },
-    { x: 1416, from: 1250, to: 1750, speed: 55, width: 90 },
-    { x: 1583, from: 1250, to: 1750, speed: 55, width: 90 },
+    { x: 1250, from: 1250, to: 1750, speed: 61, width: 84 },
+    { x: 1416, from: 1250, to: 1750, speed: 61, width: 84 },
+    { x: 1583, from: 1250, to: 1750, speed: 61, width: 84 },
   ],
   enemies: [
     { kind: 'turtle', x: 450, minX: 300, maxX: 600 },
@@ -31,11 +32,11 @@ export const LEVEL_11: JungleLevel = {
     { kind: 'turtle', x: 2000, minX: 1820, maxX: 2260 },
     { kind: 'mole', x: 2650, minX: 2450, maxX: 2800 },
     { kind: 'turtle', x: 2900, minX: 2820, maxX: 3050 },
+    { kind: 'parrot', x: 2700, y: 140, minX: 2500, maxX: 2900 },
   ],
   coconuts: [{ x: 780 }],
   boxes: [
     { kind: 'partner', x: 150 },
-    { kind: 'partner', x: 1780 },
   ],
   cannons: [],
   vines: [],

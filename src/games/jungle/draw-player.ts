@@ -1,55 +1,82 @@
 import type { DrawContext } from '../action/drawing';
-import { drawHero, drawHeroBall, type HeroPose } from './draw-heroes';
-import { drawRide } from './draw-rides';
-import { HERO_SPECS } from './heroes';
+import { drawHero, heroWalkBob, heroWalkPose } from './draw-heroes';
+import { drawRide, type RideMotion } from './draw-rides';
 import { PLAYER_HEIGHT, ROLL_HEIGHT } from './physics';
-import { RIDE_SEAT } from './ride-specs';
+import { RIDE_SEAT, type RideKind } from './ride-specs';
+import { drawPoseSprite } from './sprite-poses';
+import type { HeroPoseName, JungleSprites } from './sprites';
 import type { JungleWorld } from './world';
 
-// 앞에서 조종하는 주인공 (코드 그림, 19-3d에서 그림으로 바꿈)
-// 걸을 때 다리가 번갈아, 구를 때는 공처럼 돈다, 탔으면 동물 등 위에, 대포 안에서는 안 보인다
+// 앞에서 조종하는 주인공 (2026-12-28 그림으로 바꿈): 지금 상태에 맞는 동작 그림을 고른다
+// 구를 때는 공처럼 돈다, 탔으면 동물 등 위에, 대포 안에서는 안 보인다
 
-function currentPose(world: JungleWorld): HeroPose {
+// 땅에서 발이 아주 잠깐 떨어진 동안(턱을 내려갈 때)은 공중 동작으로 바꾸지 않는다
+const AIR_POSE_DELAY = 0.06;
+// 탈 때 엉덩이가 등에 살짝 묻히는 깊이, 등에서 뒤로 물러난 자리
+const SEAT_SINK = 5;
+const SEAT_BACK = 9;
+// 동물을 크게 그려서 등이 더 높다
+const SEAT_RAISE: Record<RideKind, number> = { boar: 6, kangaroo: 6 };
+// 광산 수레 안에 앉는 높이
+const CART_SEAT = 7;
+
+function currentPose(world: JungleWorld): HeroPoseName {
   'worklet';
   const player = world.player;
-  const moving = Math.abs(player.vx) > 10 && player.onGround && world.ride < 0;
+  if (player.mode === 'vine') return 'vine';
+  if (player.throwTime > 0) return 'throw';
   const carrying = player.carrying >= 0;
-  const overhead = HERO_SPECS[world.hero].carryOverhead;
-  return {
-    swing: moving ? Math.sin(player.walkCycle * 0.12) * 4 : 0,
-    armsUp: (carrying && overhead) || player.mode === 'vine',
-    armsFront: carrying && !overhead,
-    gliding: player.gliding,
-  };
+  const inAir = !player.onGround && player.airTime > AIR_POSE_DELAY;
+  if (inAir) return carrying ? 'carry' : player.vy < 0 ? 'jump' : 'fall';
+  if (Math.abs(player.vx) > 10) return heroWalkPose(world.hero, player.walkCycle, carrying);
+  return carrying ? 'carry' : 'idle';
 }
 
-function drawBody(ctx: DrawContext, world: JungleWorld): void {
+function drawRiding(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites): void {
+  'worklet';
+  const player = world.player;
+  const animal = world.animals[world.ride];
+  let motion: RideMotion = 'still';
+  if (player.chargeTime > 0) motion = 'charge';
+  else if (!player.onGround && player.airTime > AIR_POSE_DELAY) motion = 'air';
+  else if (Math.abs(player.vx) > 10) motion = 'moving';
+  drawRide(ctx, sprites, animal.kind, player.x, player.y, player.facing, player.walkCycle, motion);
+  drawHero(ctx, sprites, world.hero, 'ride', player.x - player.facing * SEAT_BACK, player.y - RIDE_SEAT - SEAT_RAISE[animal.kind] + SEAT_SINK, player.facing);
+}
+
+function drawBody(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites): void {
   'worklet';
   const player = world.player;
   if (world.ride >= 0) {
-    const animal = world.animals[world.ride];
-    drawRide(ctx, animal.kind, player.x, player.y, player.facing, player.walkCycle, Math.abs(player.vx) > 10 && player.onGround);
-    drawHero(ctx, world.hero, player.x - player.facing * 2, player.y - RIDE_SEAT, player.facing, {
-      swing: 0,
-      armsUp: false,
-      armsFront: false,
-      gliding: false,
-    });
+    drawRiding(ctx, world, sprites);
     return;
   }
   if (player.rollTime > 0) {
-    drawHeroBall(ctx, world.hero, player.x, player.y, player.x / (ROLL_HEIGHT / 2));
+    drawHero(ctx, sprites, world.hero, 'roll', player.x, player.y, player.facing, player.x / (ROLL_HEIGHT / 2));
     return;
   }
   if (player.mode === 'launched') {
     // 대포로 날아갈 때는 공처럼 빙글빙글
-    drawHeroBall(ctx, world.hero, player.x, player.y - PLAYER_HEIGHT / 2 + ROLL_HEIGHT / 2, world.time * 25);
+    const y = player.y - PLAYER_HEIGHT / 2 + ROLL_HEIGHT / 2;
+    drawHero(ctx, sprites, world.hero, 'roll', player.x, y, player.facing, world.time * 25);
     return;
   }
-  drawHero(ctx, world.hero, player.x, player.y, player.facing, currentPose(world));
+  if (world.level.cart && player.mode === 'normal') {
+    drawHero(ctx, sprites, world.hero, 'ride', player.x, player.y - CART_SEAT, player.facing);
+    return;
+  }
+  if (player.gliding && world.hero === 'squirrel') {
+    drawPoseSprite(ctx, sprites, 'squirrel-glide', player.x, player.y, player.facing);
+    return;
+  }
+  const pose = currentPose(world);
+  // 물건을 들었을 때는 손과 물건이 어긋나지 않게 몸을 올리지 않는다
+  const walking = pose === 'walk1' || pose === 'walk2' || pose === 'walk3' || pose === 'walk4';
+  const bob = walking ? heroWalkBob(world.hero, player.walkCycle) : 0;
+  drawHero(ctx, sprites, world.hero, pose, player.x, player.y - bob, player.facing);
 }
 
-export function drawPlayer(ctx: DrawContext, world: JungleWorld): void {
+export function drawPlayer(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites): void {
   'worklet';
   const player = world.player;
   if (player.mode === 'cannon') return;
@@ -59,13 +86,10 @@ export function drawPlayer(ctx: DrawContext, world: JungleWorld): void {
   // 물·구덩이는 화면 밖까지 떨어지는 모습을 그리고, 실패로 넘어가면 안 그린다
   const fallen = world.phase === 'down' || world.phase === 'failed';
   if (world.phase === 'failed' && world.downReason === 'pit') return;
-  if (fallen && world.downReason === 'hit') {
-    // 맞아서 뒤집혀 떨어지는 모습
-    ctx.canvas.save();
-    ctx.canvas.rotate(180, player.x, player.y - PLAYER_HEIGHT / 2);
-    drawHero(ctx, world.hero, player.x, player.y, player.facing, { swing: 0, armsUp: false, armsFront: false, gliding: false });
-    ctx.canvas.restore();
+  if (fallen && (world.downReason === 'hit' || world.ride < 0)) {
+    // 맞아서 나가떨어지거나 구덩이로 허우적대며 떨어지는 모습
+    drawHero(ctx, sprites, world.hero, 'down', player.x, player.y, player.facing);
     return;
   }
-  drawBody(ctx, world);
+  drawBody(ctx, world, sprites);
 }

@@ -84,6 +84,8 @@ function movePlayer(world: JungleWorld, dt: number, touch: TouchInput, action: J
 function stepRunning(world: JungleWorld, dt: number, touch: TouchInput, events: JungleEvent[]): void {
   'worklet';
   const action = readAction(world, touch);
+  // 적 쪽 시간만 빠르게 흐른다 (주인공·발판은 그대로)
+  const foeDt = dt * world.level.pace;
   world.grace = Math.max(0, world.grace - dt);
   updateCannons(world, dt);
   updateVineTimer(world, dt);
@@ -95,7 +97,7 @@ function stepRunning(world: JungleWorld, dt: number, touch: TouchInput, events: 
   updateFloats(world, dt, prevBottom, events);
   if (world.phase !== 'running') return;
   updateCoconuts(world, dt, events);
-  updateEnemies(world, dt, events);
+  updateEnemies(world, foeDt, events);
   updateAnimals(world, dt);
   if (world.player.mode !== 'cannon') {
     hitWithHeldCoconut(world, events);
@@ -105,11 +107,11 @@ function stepRunning(world: JungleWorld, dt: number, touch: TouchInput, events: 
     mountStanding(world, prevBottom, events);
   }
   updateSeeds(world, dt, events);
-  updateThorns(world, dt, events);
+  updateThorns(world, foeDt, events);
   if (world.phase !== 'running') return;
-  updateSnowballs(world, dt, events);
+  updateSnowballs(world, foeDt, events);
   if (world.phase !== 'running') return;
-  updateBoss(world, dt, prevBottom, action.jumpHeld, events);
+  updateBoss(world, foeDt, prevBottom, action.jumpHeld, events);
   if (world.phase !== 'running') return;
   recordTrail(world);
   collectFruits(world, events);
