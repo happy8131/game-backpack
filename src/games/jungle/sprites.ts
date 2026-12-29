@@ -1,6 +1,7 @@
 import type { SkImage } from '@shopify/react-native-skia';
 
-// 정글 모험 그림 (2026-12-28, 사용자가 만든 2D 카툰 그림). preview/jungle/*.jpg → npm run sprites -- jungle → assets/images/games/jungle/.
+// 정글 모험 그림 (2026-12-30 도트로 바꿈). 도트 한 점을 3x3칸으로 키워 저장해 화면에서 흐려지지 않는다.
+// 만드는 도구: preview/jungle/codixel/tools (npm run sprites는 이 그림들을 건드리지 않음)
 // 모두 오른쪽을 본다 (왼쪽은 뒤집어 그림). 크기·중심은 sprite-poses.ts
 
 // 두 주인공이 똑같이 가진 동작
@@ -33,7 +34,50 @@ export type JungleSpriteName =
   | 'boar-charge'
   | 'kangaroo-idle'
   | `kangaroo-hop${1 | 2 | 3 | 4}`
-  | 'kangaroo-jump';
+  | 'kangaroo-jump'
+  | 'mole-idle'
+  | `mole-walk${1 | 2 | 3 | 4}`
+  | 'frog-idle'
+  | 'frog-jump'
+  | 'beetle-idle'
+  | `beetle-walk${1 | 2 | 3 | 4}`
+  | `wasp-fly${1 | 2}`
+  | `parrot-fly${1 | 2}`
+  | 'parrot-spit'
+  | `bat-fly${1 | 2}`
+  | 'bat-hang'
+  | 'pangolin-idle'
+  | `pangolin-walk${1 | 2 | 3 | 4}`
+  | 'pangolin-ball'
+  | 'turtle-idle'
+  | `turtle-walk${1 | 2 | 3 | 4}`
+  | 'turtle-bite'
+  | 'boss-mole-idle'
+  | 'boss-mole-walk1'
+  | 'boss-mole-walk2'
+  | 'boss-mole-walk3'
+  | 'boss-mole-walk4'
+  | 'boss-mole-laugh'
+  | 'boss-mole-hurt'
+  | 'boss-mole-mound'
+  | 'boss-bat-fly1'
+  | 'boss-bat-fly2'
+  | 'boss-bat-swoop'
+  | 'boss-bat-stunned'
+  | 'boss-bat-hang'
+  | 'boss-turtle-idle'
+  | 'boss-turtle-walk1'
+  | 'boss-turtle-walk2'
+  | 'boss-turtle-walk3'
+  | 'boss-turtle-walk4'
+  | 'boss-turtle-windup'
+  | 'boss-turtle-bite'
+  | 'boss-turtle-stuck'
+  | 'boss-turtle-hurt'
+  | 'boss-queen-fly1'
+  | 'boss-queen-fly2'
+  | 'boss-queen-swoop'
+  | 'boss-queen-hurt';
 
 // require는 고정된 글자여야 해서(번들러가 미리 읽음) 경로를 하나씩 적는다
 export const JUNGLE_SPRITE_SOURCES: Record<JungleSpriteName, number> = {
@@ -85,6 +129,64 @@ export const JUNGLE_SPRITE_SOURCES: Record<JungleSpriteName, number> = {
   'kangaroo-hop3': require('@/assets/images/games/jungle/kangaroo-hop3.png'),
   'kangaroo-hop4': require('@/assets/images/games/jungle/kangaroo-hop4.png'),
   'kangaroo-jump': require('@/assets/images/games/jungle/kangaroo-jump.png'),
+  'mole-idle': require('@/assets/images/games/jungle/mole-idle.png'),
+  'mole-walk1': require('@/assets/images/games/jungle/mole-walk1.png'),
+  'mole-walk2': require('@/assets/images/games/jungle/mole-walk2.png'),
+  'mole-walk3': require('@/assets/images/games/jungle/mole-walk3.png'),
+  'mole-walk4': require('@/assets/images/games/jungle/mole-walk4.png'),
+  'frog-idle': require('@/assets/images/games/jungle/frog-idle.png'),
+  'frog-jump': require('@/assets/images/games/jungle/frog-jump.png'),
+  'beetle-idle': require('@/assets/images/games/jungle/beetle-idle.png'),
+  'beetle-walk1': require('@/assets/images/games/jungle/beetle-walk1.png'),
+  'beetle-walk2': require('@/assets/images/games/jungle/beetle-walk2.png'),
+  'beetle-walk3': require('@/assets/images/games/jungle/beetle-walk3.png'),
+  'beetle-walk4': require('@/assets/images/games/jungle/beetle-walk4.png'),
+  'wasp-fly1': require('@/assets/images/games/jungle/wasp-fly1.png'),
+  'wasp-fly2': require('@/assets/images/games/jungle/wasp-fly2.png'),
+  'parrot-fly1': require('@/assets/images/games/jungle/parrot-fly1.png'),
+  'parrot-fly2': require('@/assets/images/games/jungle/parrot-fly2.png'),
+  'parrot-spit': require('@/assets/images/games/jungle/parrot-spit.png'),
+  'bat-fly1': require('@/assets/images/games/jungle/bat-fly1.png'),
+  'bat-fly2': require('@/assets/images/games/jungle/bat-fly2.png'),
+  'bat-hang': require('@/assets/images/games/jungle/bat-hang.png'),
+  'pangolin-idle': require('@/assets/images/games/jungle/pangolin-idle.png'),
+  'pangolin-walk1': require('@/assets/images/games/jungle/pangolin-walk1.png'),
+  'pangolin-walk2': require('@/assets/images/games/jungle/pangolin-walk2.png'),
+  'pangolin-walk3': require('@/assets/images/games/jungle/pangolin-walk3.png'),
+  'pangolin-walk4': require('@/assets/images/games/jungle/pangolin-walk4.png'),
+  'pangolin-ball': require('@/assets/images/games/jungle/pangolin-ball.png'),
+  'turtle-idle': require('@/assets/images/games/jungle/turtle-idle.png'),
+  'turtle-walk1': require('@/assets/images/games/jungle/turtle-walk1.png'),
+  'turtle-walk2': require('@/assets/images/games/jungle/turtle-walk2.png'),
+  'turtle-walk3': require('@/assets/images/games/jungle/turtle-walk3.png'),
+  'turtle-walk4': require('@/assets/images/games/jungle/turtle-walk4.png'),
+  'turtle-bite': require('@/assets/images/games/jungle/turtle-bite.png'),
+  'boss-mole-idle': require('@/assets/images/games/jungle/boss-mole-idle.png'),
+  'boss-mole-walk1': require('@/assets/images/games/jungle/boss-mole-walk1.png'),
+  'boss-mole-walk2': require('@/assets/images/games/jungle/boss-mole-walk2.png'),
+  'boss-mole-walk3': require('@/assets/images/games/jungle/boss-mole-walk3.png'),
+  'boss-mole-walk4': require('@/assets/images/games/jungle/boss-mole-walk4.png'),
+  'boss-mole-laugh': require('@/assets/images/games/jungle/boss-mole-laugh.png'),
+  'boss-mole-hurt': require('@/assets/images/games/jungle/boss-mole-hurt.png'),
+  'boss-mole-mound': require('@/assets/images/games/jungle/boss-mole-mound.png'),
+  'boss-bat-fly1': require('@/assets/images/games/jungle/boss-bat-fly1.png'),
+  'boss-bat-fly2': require('@/assets/images/games/jungle/boss-bat-fly2.png'),
+  'boss-bat-swoop': require('@/assets/images/games/jungle/boss-bat-swoop.png'),
+  'boss-bat-stunned': require('@/assets/images/games/jungle/boss-bat-stunned.png'),
+  'boss-bat-hang': require('@/assets/images/games/jungle/boss-bat-hang.png'),
+  'boss-turtle-idle': require('@/assets/images/games/jungle/boss-turtle-idle.png'),
+  'boss-turtle-walk1': require('@/assets/images/games/jungle/boss-turtle-walk1.png'),
+  'boss-turtle-walk2': require('@/assets/images/games/jungle/boss-turtle-walk2.png'),
+  'boss-turtle-walk3': require('@/assets/images/games/jungle/boss-turtle-walk3.png'),
+  'boss-turtle-walk4': require('@/assets/images/games/jungle/boss-turtle-walk4.png'),
+  'boss-turtle-windup': require('@/assets/images/games/jungle/boss-turtle-windup.png'),
+  'boss-turtle-bite': require('@/assets/images/games/jungle/boss-turtle-bite.png'),
+  'boss-turtle-stuck': require('@/assets/images/games/jungle/boss-turtle-stuck.png'),
+  'boss-turtle-hurt': require('@/assets/images/games/jungle/boss-turtle-hurt.png'),
+  'boss-queen-fly1': require('@/assets/images/games/jungle/boss-queen-fly1.png'),
+  'boss-queen-fly2': require('@/assets/images/games/jungle/boss-queen-fly2.png'),
+  'boss-queen-swoop': require('@/assets/images/games/jungle/boss-queen-swoop.png'),
+  'boss-queen-hurt': require('@/assets/images/games/jungle/boss-queen-hurt.png'),
 };
 
 export type JungleSprites = Record<JungleSpriteName, SkImage | null>;

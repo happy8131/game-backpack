@@ -39,11 +39,11 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld, sprites: J
   drawFruits(ctx, world);
   drawBalloons(ctx, world);
   drawLetters(ctx, world);
-  drawEnemies(ctx, world);
+  drawEnemies(ctx, world, sprites);
   drawBoulders(ctx, world);
   drawSnowballs(ctx, world);
   drawThorns(ctx, world);
-  drawBoss(ctx, world);
+  drawBoss(ctx, world, sprites);
   drawAnimals(ctx, world, sprites);
   // 물에 빠지면 물 위로 나온 부분만 그려 가라앉는 것처럼 보이게
   const sinking =

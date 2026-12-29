@@ -323,13 +323,19 @@ const SHEET_INSET = 6;
 // 게임마다 다른 묶음 자르기 (없으면 위 값). 정글 모험: 칸 테두리 선이 없어 안쪽으로 자르지 않고(귀·발끝이 잘림),
 // 칸 사이가 좁고, 팔·꼬리 폭이 칸마다 달라 머리 자리를 맞춘다 (걸을 때 몸이 앞뒤로 떨리지 않게)
 const SHEET_OPTIONS = {
-  jungle: { gap: 2, inset: 0, alignHead: true, noGreen: true },
+  jungle: { gap: 2, inset: 0, alignHead: true },
 };
 // 몸에서 떨어진 조각(콧김 등)을 지우는 게임: 가장 큰 덩어리의 이 비율보다 작으면 지운다
 const LOOSE_SHARES = { jungle: 0.05 };
 
 // 그림에 초록이 전혀 없는 게임: 다리 사이 등에 남은 어두운 초록 배경(JPG 번짐)도 마저 지운다
 const NO_GREEN = new Set(['jungle']);
+// 그 게임 안에서 몸이 초록인 그림 (분홍 배경으로 만든다): 초록을 지우지 않는다
+const GREEN_ART = /^(frog|turtle|boss-turtle)-/;
+
+function dropsGreen(game, name) {
+  return NO_GREEN.has(game) && !GREEN_ART.test(name);
+}
 
 function removeAllGreen(image) {
   const { data } = image.bitmap;
@@ -337,6 +343,14 @@ function removeAllGreen(image) {
     const cap = Math.max(data[index], data[index + 2]);
     if (data[index + 1] > cap + 40) data[index + 3] = 0;
     else if (data[index + 1] > cap) data[index + 1] = cap;
+  }
+}
+
+// 분홍 배경에서 따낸 그림: 다리 사이에 남은 어두운 분홍 배경(JPG 번짐)을 마저 지운다 (이 그림들에는 분홍이 없다)
+function removeAllMagenta(image) {
+  const { data } = image.bitmap;
+  for (let index = 0; index < data.length; index += 4) {
+    if (Math.min(data[index], data[index + 2]) > data[index + 1] + 24) data[index + 3] = 0;
   }
 }
 
@@ -358,7 +372,7 @@ function headCenter(image) {
 }
 
 async function cutSheet(source, outputDir, baseName, maxSide, options = {}) {
-  const { gap = SHEET_GAP, inset = SHEET_INSET, alignHead = false, noGreen = false } = options;
+  const { gap = SHEET_GAP, inset = SHEET_INSET, alignHead = false, noGreen = false, noMagenta = false } = options;
   const image = await Jimp.read(source);
   removeBackground(image);
   const { width, height, data } = image.bitmap;
@@ -403,6 +417,7 @@ async function cutSheet(source, outputDir, baseName, maxSide, options = {}) {
       .crop(x0 + inset, y0 + inset, x1 - x0 + 1 - inset * 2, y1 - y0 + 1 - inset * 2);
     removeBackground(cell);
     if (noGreen) removeAllGreen(cell);
+    if (noMagenta) removeAllMagenta(cell);
     return cropToContent(cell);
   });
   // 칸 안에서 맞출 세로줄: 머리 가운데 또는 칸 가운데
@@ -444,9 +459,11 @@ async function main() {
     fs.mkdirSync(outputDir, { recursive: true });
     for (const file of fs.readdirSync(sourceDir).filter((name) => name.endsWith('.jpg')).sort()) {
       const name = path.basename(file, '.jpg');
+      // 정글 모험 캐릭터는 도트 그림을 따로 만든다: 매끈한 원본으로 덮어쓰지 않게 배경·블록만 처리
+      if (game === 'jungle' && !/^(bg|banner|tile)-/.test(name)) continue;
       if (name.endsWith('-sheet')) {
-        const maxSheetSide = MAX_SIDES[game].normal;
-        for (const frame of await cutSheet(path.join(sourceDir, file), outputDir, name.slice(0, -'-sheet'.length), maxSheetSide, SHEET_OPTIONS[game])) {
+        const maxSheetSide = MAX_SIDES[game][name.includes('boss') ? 'boss' : 'normal'];
+        for (const frame of await cutSheet(path.join(sourceDir, file), outputDir, name.slice(0, -'-sheet'.length), maxSheetSide, { ...SHEET_OPTIONS[game], noGreen: dropsGreen(game, name), noMagenta: game === 'jungle' && GREEN_ART.test(name) })) {
           const kb = (fs.statSync(frame.target).size / 1024).toFixed(1);
           console.log(`${game}/${path.basename(frame.target)}`.padEnd(40), `${frame.width}x${frame.height}`.padStart(9), `${kb}KB`.padStart(9));
         }
@@ -461,7 +478,7 @@ async function main() {
         ? await resizeOnly(path.join(sourceDir, file), target, BACKGROUND_WIDTH, Jimp.AUTO)
         : isTile
           ? await resizeOnly(path.join(sourceDir, file), target, Jimp.AUTO, TILE_SIDE)
-          : await cutSprite(path.join(sourceDir, file), target, maxSide, LOOSE_SHARES[game], NO_GREEN.has(game));
+          : await cutSprite(path.join(sourceDir, file), target, maxSide, LOOSE_SHARES[game], dropsGreen(game, name));
       const kb = (fs.statSync(target).size / 1024).toFixed(1);
       console.log(`${game}/${path.basename(target)}`.padEnd(40), `${width}x${height}`.padStart(9), `${kb}KB`.padStart(9));
     }

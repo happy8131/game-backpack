@@ -13,9 +13,9 @@ export const TURTLE_SHELL_WIDTH = 76;
 export const TURTLE_SHELL_HEIGHT = 40;
 const HEAD_WIDTH = 28;
 const HEAD_HEIGHT = 18;
-const HEAD_BASE = 38;
+export const TURTLE_HEAD_BASE = 38;
 const BITE_REACH = 48;
-const WINDUP_SECONDS = 0.4;
+export const TURTLE_WINDUP_SECONDS = 0.4;
 const LUNGE_SECONDS = 0.18;
 // 머리 앞 이 거리 안이면 문다 (내민 목이 서 있는 주인공에 닿는 거리)
 const BITE_RANGE = 60;
@@ -39,8 +39,8 @@ function walkSpeed(boss: JungleBoss): number {
 function headReach(boss: JungleBoss): number {
   'worklet';
   if (boss.state === 'bite') {
-    if (boss.time < WINDUP_SECONDS) return -8 * (boss.time / WINDUP_SECONDS);
-    return Math.min(1, (boss.time - WINDUP_SECONDS) / LUNGE_SECONDS) * BITE_REACH;
+    if (boss.time < TURTLE_WINDUP_SECONDS) return -8 * (boss.time / TURTLE_WINDUP_SECONDS);
+    return Math.min(1, (boss.time - TURTLE_WINDUP_SECONDS) / LUNGE_SECONDS) * BITE_REACH;
   }
   if (boss.state === 'stuck') return BITE_REACH;
   if (boss.state === 'hurt') return BITE_REACH * Math.max(0, 1 - boss.time / HURT_SECONDS);
@@ -49,7 +49,7 @@ function headReach(boss: JungleBoss): number {
 
 export function turtleHeadBox(boss: JungleBoss): { x: number; y: number; width: number; height: number } {
   'worklet';
-  const cx = boss.x + boss.facing * (HEAD_BASE + headReach(boss));
+  const cx = boss.x + boss.facing * (TURTLE_HEAD_BASE + headReach(boss));
   // 박히면 땅에 닿게 낮아진다
   const bottom = boss.state === 'stuck' || boss.state === 'hurt' ? boss.groundY : boss.groundY - 6;
   return { x: cx - HEAD_WIDTH / 2, y: bottom - HEAD_HEIGHT, width: HEAD_WIDTH, height: HEAD_HEIGHT };
@@ -103,15 +103,15 @@ function moveBoss(world: JungleWorld, boss: JungleBoss, dt: number, events: Jung
       const half = TURTLE_SHELL_WIDTH / 2;
       boss.x += boss.facing * walkSpeed(boss) * dt;
       boss.x = Math.max(boss.minX + half, Math.min(boss.maxX - half - 10, boss.x));
-      const headX = boss.x + boss.facing * HEAD_BASE;
+      const headX = boss.x + boss.facing * TURTLE_HEAD_BASE;
       if (Math.abs(player.x - headX) < BITE_RANGE && boss.time > 0.5) setState(boss, 'bite');
       return;
     }
     case 'bite':
-      if (boss.time >= WINDUP_SECONDS + LUNGE_SECONDS) {
+      if (boss.time >= TURTLE_WINDUP_SECONDS + LUNGE_SECONDS) {
         setState(boss, 'stuck');
         world.shake = 0.15;
-        spawnBurst(world.particles, { x: boss.x + boss.facing * (HEAD_BASE + BITE_REACH), y: boss.groundY, count: 8, colors: ['#8a6a44', '#b08a5c'], speed: 140, upward: true, size: 3, life: 0.4, gravity: true });
+        spawnBurst(world.particles, { x: boss.x + boss.facing * (TURTLE_HEAD_BASE + BITE_REACH), y: boss.groundY, count: 8, colors: ['#8a6a44', '#b08a5c'], speed: 140, upward: true, size: 3, life: 0.4, gravity: true });
         if (boss.hp <= 2) sendWaves(world, boss, events);
       }
       return;

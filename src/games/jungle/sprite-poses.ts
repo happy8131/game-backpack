@@ -2,73 +2,126 @@ import type { DrawContext } from '../action/drawing';
 import { drawSprite } from '../action/sprites';
 import type { JungleSpriteName, JungleSprites } from './sprites';
 
-// 동작 그림마다 그릴 크기와 몸 중심. 그림마다 몸이 차지하는 비율이 달라(팔을 들면 몸이 작아짐) 머리 크기가 비슷하게 맞춘 값
+// 도트 한 점의 크기 (2026-12-30 도트로 바꿈). 두더지 대장(89점 = 게임 속 키 58)이 기준이고, 모든 캐릭터의 점 크기가 같다
+const DOTS_PER_UNIT = 89 / 58;
+
 // height = 그리는 높이, center = 그림 폭에서 몸 가운데 자리(0~1, 꼬리 때문에 가운데가 아님), down = 아래로 내리는 거리
 export type SpritePose = { height: number; center: number; down: number };
 
-function pose(height: number, center: number, down = 0): SpritePose {
-  return { height, center, down };
+// dots = 그림의 세로 점 수. 걷기 네 칸은 같은 틀이라 값도 같다
+function pose(dots: number, center: number, down = 0): SpritePose {
+  return { height: dots / DOTS_PER_UNIT, center, down };
 }
 
-const BEAR_WALK = pose(36, 0.52);
-const BEAR_CARRY = pose(41, 0.54);
-const SQUIRREL_WALK = pose(36, 0.66);
-const SQUIRREL_CARRY = pose(37, 0.56);
-// 멧돼지·캥거루는 주인공보다 확실히 크게 (2026-12-28 사용자 요청, 약 1.3배). 판정 크기는 그대로
-const BOAR_RUN = pose(44, 0.5);
-const KANGAROO_HOP = pose(45, 0.52);
-
 export const SPRITE_POSES: Record<JungleSpriteName, SpritePose> = {
-  'bear-idle': pose(36, 0.5),
-  'bear-walk1': BEAR_WALK,
-  'bear-walk2': BEAR_WALK,
-  'bear-walk3': BEAR_WALK,
-  'bear-walk4': BEAR_WALK,
-  'bear-jump': pose(38, 0.5),
-  'bear-fall': pose(39, 0.45),
-  'bear-roll': pose(31, 0.5, 4),
-  'bear-carry': pose(41, 0.46),
-  'bear-carry1': BEAR_CARRY,
-  'bear-carry2': BEAR_CARRY,
-  'bear-carry3': BEAR_CARRY,
-  'bear-carry4': BEAR_CARRY,
-  'bear-throw': pose(39, 0.42),
-  // 덩굴: 손이 덩굴을 잡은 자리에 오게 몸을 내린다
-  'bear-vine': pose(42, 0.45, 14),
-  'bear-ride': pose(34, 0.42),
-  'bear-down': pose(39, 0.5, 4),
-  'squirrel-idle': pose(36, 0.66),
-  'squirrel-walk1': SQUIRREL_WALK,
-  'squirrel-walk2': SQUIRREL_WALK,
-  'squirrel-walk3': SQUIRREL_WALK,
-  'squirrel-walk4': SQUIRREL_WALK,
-  'squirrel-jump': pose(41, 0.5, 4),
-  'squirrel-fall': pose(39, 0.5),
-  'squirrel-glide': pose(29, 0.6, -2),
-  'squirrel-roll': pose(29, 0.5, 3),
-  'squirrel-carry': SQUIRREL_CARRY,
-  'squirrel-carry1': SQUIRREL_CARRY,
-  'squirrel-carry2': SQUIRREL_CARRY,
-  'squirrel-carry3': SQUIRREL_CARRY,
-  'squirrel-carry4': SQUIRREL_CARRY,
-  'squirrel-throw': pose(37, 0.57),
-  'squirrel-vine': pose(42, 0.68, 14),
-  'squirrel-ride': pose(33, 0.68),
-  'squirrel-down': pose(36, 0.55, 4),
-  'boar-idle': pose(47, 0.5),
-  'boar-run1': BOAR_RUN,
-  'boar-run2': BOAR_RUN,
-  'boar-run3': BOAR_RUN,
-  'boar-run4': BOAR_RUN,
-  'boar-jump': pose(49, 0.5),
-  'boar-charge': pose(39, 0.48),
-  'kangaroo-idle': pose(47, 0.52),
-  'kangaroo-hop1': KANGAROO_HOP,
-  'kangaroo-hop2': KANGAROO_HOP,
-  // 공중에 뜬 칸은 살짝 위로
-  'kangaroo-hop3': pose(45, 0.52, -6),
-  'kangaroo-hop4': KANGAROO_HOP,
-  'kangaroo-jump': pose(58, 0.5, 4),
+  'bear-idle': pose(55, 0.5),
+  'bear-walk1': pose(56, 0.5),
+  'bear-walk2': pose(56, 0.5),
+  'bear-walk3': pose(56, 0.5),
+  'bear-walk4': pose(56, 0.5),
+  'bear-jump': pose(58, 0.5),
+  'bear-fall': pose(60, 0.45),
+  'bear-roll': pose(48, 0.5, 4.24),
+  'bear-carry': pose(63, 0.5),
+  'bear-carry1': pose(64, 0.48),
+  'bear-carry2': pose(64, 0.48),
+  'bear-carry3': pose(64, 0.48),
+  'bear-carry4': pose(64, 0.48),
+  'bear-throw': pose(60, 0.42),
+  'bear-vine': pose(64, 0.44, 13.99),
+  'bear-ride': pose(52, 0.42),
+  'bear-down': pose(60, 0.5, 4.18),
+  'squirrel-idle': pose(54, 0.66),
+  'squirrel-walk1': pose(55, 0.66),
+  'squirrel-walk2': pose(55, 0.66),
+  'squirrel-walk3': pose(55, 0.66),
+  'squirrel-walk4': pose(55, 0.66),
+  'squirrel-jump': pose(62, 0.5, 3.7),
+  'squirrel-fall': pose(59, 0.5),
+  'squirrel-glide': pose(44, 0.6, -2.01),
+  'squirrel-roll': pose(44, 0.5, 2.93),
+  'squirrel-carry': pose(54, 0.55),
+  'squirrel-carry1': pose(55, 0.55),
+  'squirrel-carry2': pose(55, 0.55),
+  'squirrel-carry3': pose(55, 0.55),
+  'squirrel-carry4': pose(55, 0.55),
+  'squirrel-throw': pose(57, 0.57),
+  'squirrel-vine': pose(64, 0.68, 13.99),
+  'squirrel-ride': pose(51, 0.68),
+  'squirrel-down': pose(54, 0.55, 3.73),
+  'boar-idle': pose(71, 0.5),
+  'boar-run1': pose(72, 0.51),
+  'boar-run2': pose(72, 0.51),
+  'boar-run3': pose(72, 0.51),
+  'boar-run4': pose(72, 0.51),
+  'boar-jump': pose(73, 0.5),
+  'boar-charge': pose(60, 0.48),
+  'kangaroo-idle': pose(70, 0.52),
+  'kangaroo-hop1': pose(81, 0.55),
+  'kangaroo-hop2': pose(81, 0.55),
+  'kangaroo-hop3': pose(81, 0.55),
+  'kangaroo-hop4': pose(81, 0.55),
+  'kangaroo-jump': pose(89, 0.5, 4.18),
+  // 적. 나는 적(말벌·앵무새·박쥐)은 y가 몸 가운데라서 down으로 맞춘다 (날갯짓 두 칸의 얼굴 자리가 같게)
+  'mole-idle': pose(41, 0.5),
+  'mole-walk1': pose(42, 0.5),
+  'mole-walk2': pose(42, 0.5),
+  'mole-walk3': pose(42, 0.5),
+  'mole-walk4': pose(42, 0.5),
+  'frog-idle': pose(38, 0.5),
+  'frog-jump': pose(53, 0.62, 4.89),
+  'beetle-idle': pose(43, 0.5),
+  'beetle-walk1': pose(44, 0.49),
+  'beetle-walk2': pose(44, 0.49),
+  'beetle-walk3': pose(44, 0.49),
+  'beetle-walk4': pose(44, 0.49),
+  'wasp-fly1': pose(42, 0.56, 11.69),
+  'wasp-fly2': pose(35, 0.56, 11.69),
+  'parrot-fly1': pose(47, 0.66, 7.31),
+  'parrot-fly2': pose(38, 0.62, 16.57),
+  'parrot-spit': pose(50, 0.66, 8.91),
+  'bat-fly1': pose(49, 0.66, 9.97),
+  'bat-fly2': pose(47, 0.72, 17.72),
+  'bat-hang': pose(39, 0.49, 15.79),
+  'pangolin-idle': pose(34, 0.55),
+  'pangolin-walk1': pose(35, 0.55),
+  'pangolin-walk2': pose(35, 0.55),
+  'pangolin-walk3': pose(35, 0.55),
+  'pangolin-walk4': pose(35, 0.55),
+  'pangolin-ball': pose(37, 0.5),
+  'turtle-idle': pose(40, 0.48),
+  'turtle-walk1': pose(41, 0.52),
+  'turtle-walk2': pose(41, 0.52),
+  'turtle-walk3': pose(41, 0.52),
+  'turtle-walk4': pose(41, 0.52),
+  'turtle-bite': pose(43, 0.45),
+  // 보스. 박쥐 왕·말벌 여왕은 y가 몸 가운데라서 down으로 맞춘다
+  'boss-mole-idle': pose(89, 0.5),
+  'boss-mole-walk1': pose(90, 0.5),
+  'boss-mole-walk2': pose(90, 0.5),
+  'boss-mole-walk3': pose(90, 0.5),
+  'boss-mole-walk4': pose(90, 0.5),
+  'boss-mole-laugh': pose(89, 0.5),
+  'boss-mole-hurt': pose(83, 0.5),
+  'boss-mole-mound': pose(25, 0.5, 2.24),
+  'boss-bat-fly1': pose(79, 0.62, 19.74),
+  'boss-bat-fly2': pose(68, 0.66, 22.49),
+  'boss-bat-swoop': pose(60, 0.57, 17.14),
+  'boss-bat-stunned': pose(67, 0.5, 14.4),
+  'boss-bat-hang': pose(83, 0.5, 27.13),
+  'boss-turtle-idle': pose(85, 0.39),
+  'boss-turtle-walk1': pose(86, 0.44),
+  'boss-turtle-walk2': pose(86, 0.44),
+  'boss-turtle-walk3': pose(86, 0.44),
+  'boss-turtle-walk4': pose(86, 0.44),
+  'boss-turtle-windup': pose(88, 0.46),
+  'boss-turtle-bite': pose(87, 0.28),
+  'boss-turtle-stuck': pose(87, 0.28),
+  'boss-turtle-hurt': pose(88, 0.28),
+  'boss-queen-fly1': pose(77, 0.45, 19.59),
+  'boss-queen-fly2': pose(71, 0.45, 26.11),
+  'boss-queen-swoop': pose(56, 0.48, 18.34),
+  'boss-queen-hurt': pose(66, 0.5, 21.51),
 };
 
 // 발 가운데가 (x, y)에 오게 동작 그림을 그린다 (worklet). spin = 가운데를 축으로 도는 각도(라디안)
@@ -90,6 +143,12 @@ export function drawPoseSprite(
     flipX: face < 0,
     rotation: spin,
   });
+}
+
+// 두 칸 날갯짓에서 지금 칸 (1~2). flaps = 1초에 그림이 바뀌는 횟수
+export function flapFrame(time: number, flaps: number): 1 | 2 {
+  'worklet';
+  return Math.floor(time * flaps) % 2 === 0 ? 1 : 2;
 }
 
 // 네 칸 걷기에서 지금 칸 (1~4). distance = 걸은 거리, stride = 한 칸에 가는 거리
