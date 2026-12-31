@@ -16,8 +16,18 @@ import {
   ROLL_SECONDS,
   CART_SPEED,
 } from './physics';
-import { CHARGE_COOLDOWN, CHARGE_SECONDS, CHARGE_SPEED, RIDE_SPECS } from './ride-specs';
-import { blockHorizontal, iceUnder, landingTop, supportAt } from './terrain';
+import {
+  CHARGE_COOLDOWN,
+  CHARGE_SECONDS,
+  CHARGE_SPEED,
+  FLAP_SECONDS,
+  FLAP_SPEED,
+  FLAP_TOP_MARGIN,
+  PEACOCK_FALL_SPEED,
+  PEACOCK_GLIDE_SPEED,
+  RIDE_SPECS,
+} from './ride-specs';
+import { blockHorizontal, iceUnder, landingTop, stickToSlope, supportAt } from './terrain';
 import { breakableWallAt, breakWall } from './walls';
 import { bodyHalfWidth, type JungleEvent, type JungleWorld } from './world';
 
@@ -28,6 +38,8 @@ export type JungleAction = {
   dir: -1 | 0 | 1;
   jumpPressed: boolean;
   jumpHeld: boolean;
+  // 조이스틱 위아래: -1 위, 1 아래 (기둥·줄 오르내리기, 문 들어가기)
+  climb: -1 | 0 | 1;
 };
 
 function approach(value: number, target: number, amount: number): number {
@@ -64,12 +76,31 @@ export function startCharge(world: JungleWorld, events: JungleEvent[]): void {
   events.push({ type: 'charge' });
 }
 
+function onPeacock(world: JungleWorld): boolean {
+  'worklet';
+  return world.ride >= 0 && world.animals[world.ride].kind === 'peacock';
+}
+
+// 공작새: 공중에서 누를 때마다 톡 떠오른다 (몇 번이든)
+function flap(world: JungleWorld, events: JungleEvent[]): void {
+  'worklet';
+  const player = world.player;
+  player.vy = Math.min(player.vy, -FLAP_SPEED);
+  player.rising = false;
+  player.flapTime = FLAP_SECONDS;
+  events.push({ type: 'flap' });
+}
+
 function tryJump(world: JungleWorld, events: JungleEvent[]): void {
   'worklet';
   const player = world.player;
   const rolling = player.rollTime > 0;
   const canJump =
     player.onGround || player.airTime < COYOTE_SECONDS || (rolling && player.airTime < ROLL_AIR_JUMP_SECONDS);
+  if (!canJump && onPeacock(world)) {
+    flap(world, events);
+    return;
+  }
   if (!canJump || player.rising) return;
   player.vy = -(world.ride >= 0 ? RIDE_SPECS[world.animals[world.ride].kind].jumpSpeed : JUMP_SPEED);
   player.rising = true;
@@ -121,6 +152,7 @@ function moveVertical(world: JungleWorld, dt: number, jumpHeld: boolean): void {
   const player = world.player;
   const half = bodyHalfWidth(world);
   player.gliding = false;
+  if (player.onGround) player.y = stickToSlope(world.level.ground, player.x, player.y);
   if (player.onGround && !supportAt(world.level.ground, world.level.platforms, player.x - half, player.x + half, player.y)) {
     // 걸어서 끝을 벗어나면 떨어진다
     player.onGround = false;
@@ -133,8 +165,13 @@ function moveVertical(world: JungleWorld, dt: number, jumpHeld: boolean): void {
     player.vy = GLIDE_FALL_SPEED;
     player.gliding = true;
   }
+  if (onPeacock(world)) player.vy = Math.min(player.vy, jumpHeld ? PEACOCK_GLIDE_SPEED : PEACOCK_FALL_SPEED);
   const prevBottom = player.y;
   player.y += player.vy * dt;
+  if (onPeacock(world) && player.vy < 0 && player.y < world.level.ceiling + FLAP_TOP_MARGIN) {
+    player.y = Math.min(prevBottom, world.level.ceiling + FLAP_TOP_MARGIN);
+    player.vy = 0;
+  }
   player.airTime += dt;
   if (player.vy < 0) return;
   player.rising = false;
@@ -152,6 +189,7 @@ export function stepPlayer(world: JungleWorld, dt: number, action: JungleAction,
   const player = world.player;
   player.rollCooldown = Math.max(0, player.rollCooldown - dt);
   player.throwTime = Math.max(0, player.throwTime - dt);
+  player.flapTime = Math.max(0, player.flapTime - dt);
   if (action.jumpPressed) tryJump(world, events);
   // 짧게 누르고 떼면 덜 높이 뛴다
   if (player.rising && !action.jumpHeld && player.vy < 0) {

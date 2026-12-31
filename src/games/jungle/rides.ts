@@ -9,7 +9,7 @@ import {
   ANIMAL_WIDTH,
   RIDE_LOST_INVINCIBLE,
 } from './ride-specs';
-import { blockHorizontal, landingTop, supportAt } from './terrain';
+import { blockHorizontal, landingTop, stickToSlope, supportAt } from './terrain';
 import { playerBox, pushTeam, type JungleAnimal, type JungleEvent, type JungleWorld } from './world';
 
 // 탈 것 동물 (worklet, 19-3b): 올라타기, 맞으면 친구만 달아남, 서 있는 친구를 다시 밟아 타기, 대포 앞에서 떠나기
@@ -33,6 +33,7 @@ function moveAnimal(world: JungleWorld, animal: JungleAnimal, dt: number): void 
   } else {
     animal.x = nextX;
   }
+  if (animal.onGround) animal.y = stickToSlope(world.level.ground, animal.x, animal.y);
   if (animal.onGround && !supportAt(world.level.ground, world.level.platforms, animal.x - half, animal.x + half, animal.y)) {
     animal.onGround = false;
   }

@@ -59,18 +59,24 @@ function drawOne(ctx: DrawContext, enemy: JungleEnemy, world: JungleWorld, sprit
   drawPoseSprite(ctx, sprites, name, x, enemy.y, face, spin);
 }
 
+// 들이받힌 적이 보이는 시간, 90도 도는 간격
+const RAMMED_SECONDS = 1;
+const RAMMED_TURN_SECONDS = 0.09;
+
 export function drawEnemies(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites): void {
   'worklet';
   for (let i = 0; i < world.enemies.length; i++) {
     const enemy = world.enemies[i];
     if (enemy.x < world.cameraX - 40 || enemy.x > world.cameraX + 630) continue;
     if (!enemy.alive) {
-      if (enemy.defeatTime > ENEMY_DEFEAT_SECONDS) continue;
+      if (enemy.defeatTime > (enemy.rammed ? RAMMED_SECONDS : ENEMY_DEFEAT_SECONDS)) continue;
       // 뒤집혀 날아가며 떨어진다 (나는 적은 y가 몸 가운데)
       const spec = ENEMY_SPECS[enemy.kind];
       const middle = spec.flying ? enemy.y : enemy.y - spec.height / 2;
       ctx.canvas.save();
-      ctx.canvas.rotate(180, enemy.x, middle);
+      // 들이받힌 적은 도트가 뭉개지지 않게 90도씩 돈다
+      const turn = enemy.rammed ? -Math.sign(enemy.vx) * Math.floor(enemy.defeatTime / RAMMED_TURN_SECONDS) * 90 : 180;
+      ctx.canvas.rotate(turn, enemy.x, middle);
       drawOne(ctx, enemy, world, sprites);
       ctx.canvas.restore();
       continue;

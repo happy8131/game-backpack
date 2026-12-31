@@ -1,3 +1,4 @@
+import { addPickup } from './pickups';
 import { gainLives } from './progress';
 import { playerBox, type JungleEvent, type JungleWorld } from './world';
 
@@ -15,6 +16,7 @@ export function collectLetters(world: JungleWorld, events: JungleEvent[]): void 
     if (letter.x + LETTER_RADIUS < body.x || letter.x - LETTER_RADIUS > body.x + body.width) continue;
     if (letter.y + LETTER_RADIUS < body.y || letter.y - LETTER_RADIUS > body.y + body.height) continue;
     letter.taken = true;
+    addPickup(world, letter.x, letter.y);
     world.lettersTaken += 1;
     events.push({ type: 'letter', index: i });
     if (world.lettersTaken === world.letters.length) gainLives(world, 1, letter.x, letter.y, events);

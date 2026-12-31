@@ -1,38 +1,34 @@
 import type { DrawContext } from '../action/drawing';
-import { drawHero, heroWalkBob, heroWalkPose } from './draw-heroes';
-import { drawRide, type RideMotion } from './draw-rides';
+import { drawClinging } from './draw-cling';
+import { drawHero, drawHeroOnFours, heroCarryPose } from './draw-heroes';
+import { drawRiding } from './draw-riding';
+import type { RideMotion } from './draw-rides';
 import { PLAYER_HEIGHT, ROLL_HEIGHT } from './physics';
-import { RIDE_SEAT, type RideKind } from './ride-specs';
 import { drawPoseSprite } from './sprite-poses';
 import type { HeroPoseName, JungleSprites } from './sprites';
 import type { JungleWorld } from './world';
 
 // 앞에서 조종하는 주인공 (2026-12-28 그림으로 바꿈): 지금 상태에 맞는 동작 그림을 고른다
-// 구를 때는 공처럼 돈다, 탔으면 동물 등 위에, 대포 안에서는 안 보인다
+// 구를 때는 공처럼 돈다, 탔으면 동물 등에 걸터앉고(draw-riding), 대포 안에서는 안 보인다
 
 // 땅에서 발이 아주 잠깐 떨어진 동안(턱을 내려갈 때)은 공중 동작으로 바꾸지 않는다
 const AIR_POSE_DELAY = 0.06;
-// 탈 때 엉덩이가 등에 살짝 묻히는 깊이, 등에서 뒤로 물러난 자리
-const SEAT_SINK = 5;
-const SEAT_BACK = 9;
-// 동물을 크게 그려서 등이 더 높다
-const SEAT_RAISE: Record<RideKind, number> = { boar: 6, kangaroo: 6 };
 // 광산 수레 안에 앉는 높이
 const CART_SEAT = 7;
 
-function currentPose(world: JungleWorld): HeroPoseName {
+// null이면 네 발 (서기·달리기). 물건을 들었을 때만 두 발로 선다
+function currentPose(world: JungleWorld): HeroPoseName | null {
   'worklet';
   const player = world.player;
-  if (player.mode === 'vine') return 'vine';
   if (player.throwTime > 0) return 'throw';
   const carrying = player.carrying >= 0;
   const inAir = !player.onGround && player.airTime > AIR_POSE_DELAY;
   if (inAir) return carrying ? 'carry' : player.vy < 0 ? 'jump' : 'fall';
-  if (Math.abs(player.vx) > 10) return heroWalkPose(world.hero, player.walkCycle, carrying);
-  return carrying ? 'carry' : 'idle';
+  if (!carrying) return null;
+  return Math.abs(player.vx) > 10 ? heroCarryPose(world.hero, player.walkCycle) : 'carry';
 }
 
-function drawRiding(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites): void {
+function drawMounted(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites): void {
   'worklet';
   const player = world.player;
   const animal = world.animals[world.ride];
@@ -40,15 +36,14 @@ function drawRiding(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites
   if (player.chargeTime > 0) motion = 'charge';
   else if (!player.onGround && player.airTime > AIR_POSE_DELAY) motion = 'air';
   else if (Math.abs(player.vx) > 10) motion = 'moving';
-  drawRide(ctx, sprites, animal.kind, player.x, player.y, player.facing, player.walkCycle, motion);
-  drawHero(ctx, sprites, world.hero, 'ride', player.x - player.facing * SEAT_BACK, player.y - RIDE_SEAT - SEAT_RAISE[animal.kind] + SEAT_SINK, player.facing);
+  drawRiding(ctx, sprites, world.hero, animal.kind, motion, player.walkCycle, player.vy, player.x, player.y, player.facing, world.buttTime, player.flapTime);
 }
 
 function drawBody(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites): void {
   'worklet';
   const player = world.player;
   if (world.ride >= 0) {
-    drawRiding(ctx, world, sprites);
+    drawMounted(ctx, world, sprites);
     return;
   }
   if (player.rollTime > 0) {
@@ -70,16 +65,22 @@ function drawBody(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites):
     return;
   }
   const pose = currentPose(world);
-  // 물건을 들었을 때는 손과 물건이 어긋나지 않게 몸을 올리지 않는다
-  const walking = pose === 'walk1' || pose === 'walk2' || pose === 'walk3' || pose === 'walk4';
-  const bob = walking ? heroWalkBob(world.hero, player.walkCycle) : 0;
-  drawHero(ctx, sprites, world.hero, pose, player.x, player.y - bob, player.facing);
+  if (pose !== null) {
+    drawHero(ctx, sprites, world.hero, pose, player.x, player.y, player.facing);
+    return;
+  }
+  const moving = Math.abs(player.vx) > 10 || world.phase === 'cleared';
+  drawHeroOnFours(ctx, sprites, world.hero, moving ? player.walkCycle : null, player.x, player.y, player.facing);
 }
 
 export function drawPlayer(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites): void {
   'worklet';
   const player = world.player;
   if (player.mode === 'cannon') return;
+  if (player.mode === 'vine' || player.mode === 'climb') {
+    drawClinging(ctx, world, sprites);
+    return;
+  }
   // 다시 시작 직후·교대 직후 무적 동안 깜빡인다
   if (world.invincible > 0 && Math.floor(world.time * 12) % 2 === 0) return;
   // 쓰러진 뒤 목숨이 다 떨어져 실패(failed)로 넘어가도 쓰러진 모습 그대로.

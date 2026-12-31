@@ -1,6 +1,6 @@
 import type { DrawContext } from '../action/drawing';
-import { drawHero, heroWalkBob, heroWalkPose } from './draw-heroes';
-import type { HeroPoseName, JungleSprites } from './sprites';
+import { drawHero, drawHeroOnFours } from './draw-heroes';
+import type { JungleSprites } from './sprites';
 import type { JungleWorld } from './world';
 
 // 짝과 도망가는 주인공 (2026-12-28 그림으로 바꿈)
@@ -14,19 +14,19 @@ export function drawPartner(ctx: DrawContext, world: JungleWorld, sprites: Jungl
   if (world.partner === null) return;
   const player = world.player;
   if (player.mode === 'cannon' || player.mode === 'launched') return;
+  // 매달렸을 때는 draw-cling이 함께 그린다
+  if (player.mode === 'vine' || player.mode === 'climb') return;
   if (world.phase === 'failed' || (world.phase === 'down' && world.downReason === 'hit')) return;
   const spot = world.trail[0];
   const next = world.trail[1];
   const rise = next.y - spot.y;
-  let pose: HeroPoseName = 'idle';
-  let bob = 0;
-  if (rise < -AIR_STEP) pose = 'jump';
-  else if (rise > AIR_STEP) pose = 'fall';
-  else if (Math.abs(next.x - spot.x) > 0.3) {
-    pose = heroWalkPose(world.partner, spot.x, false);
-    bob = heroWalkBob(world.partner, spot.x);
+  const moved = Math.abs(next.x - spot.x);
+  // 비탈을 달릴 때는 공중 동작으로 바꾸지 않는다
+  if (Math.abs(rise) > Math.max(AIR_STEP, moved * 1.1)) {
+    drawHero(ctx, sprites, world.partner, rise < 0 ? 'jump' : 'fall', spot.x, spot.y, spot.facing);
+    return;
   }
-  drawHero(ctx, sprites, world.partner, pose, spot.x, spot.y - bob, spot.facing);
+  drawHeroOnFours(ctx, sprites, world.partner, moved > 0.3 ? spot.x : null, spot.x, spot.y, spot.facing);
 }
 
 export function drawFleers(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites): void {

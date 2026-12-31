@@ -160,6 +160,9 @@ function stepTurtle(world: JungleWorld, enemy: JungleEnemy, dt: number, events?:
   }
 }
 
+// 들이받힌 적은 붕 떠서 날아간다
+const RAMMED_GRAVITY = 730;
+
 export function updateEnemies(world: JungleWorld, dt: number, events?: JungleEvent[]): void {
   'worklet';
   for (let i = 0; i < world.enemies.length; i++) {
@@ -167,11 +170,12 @@ export function updateEnemies(world: JungleWorld, dt: number, events?: JungleEve
     if (!enemy.alive) {
       // 쓰러진 적은 튕겨 날아가며 떨어진다
       enemy.defeatTime += dt;
-      enemy.vy += GRAVITY * dt;
+      enemy.vy += (enemy.rammed ? RAMMED_GRAVITY : GRAVITY) * dt;
       enemy.x += enemy.vx * dt;
       enemy.y += enemy.vy * dt;
       continue;
     }
+    const feet = enemy.y;
     if (enemy.kind === 'frog') stepFrog(enemy, dt);
     else if (enemy.kind === 'wasp') stepWasp(enemy, dt);
     else if (enemy.kind === 'parrot') {
@@ -185,5 +189,9 @@ export function updateEnemies(world: JungleWorld, dt: number, events?: JungleEve
       if (before <= 0 && enemy.action > 0 && events) events.push({ type: 'pangolinCurl' });
     }
     else stepWalker(enemy, dt);
+    // 비탈 코스: 걷는 적은 땅 높이를 따라간다
+    if (world.level.sloped && enemy.grounded && enemy.kind !== 'frog' && enemy.kind !== 'bat') {
+      enemy.y = groundTopAt(world.level.ground, enemy.x) ?? feet;
+    }
   }
 }

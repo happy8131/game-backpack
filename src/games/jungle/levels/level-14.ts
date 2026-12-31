@@ -1,6 +1,7 @@
 import { fruitArc, fruitBunch, fruitRow, type JungleLevel } from '../level';
 
-// 14스테이지 "폭포 꼭대기 길" (19-3c3): 통나무 강, 폭포 낭떠러지를 자동 대포 둘로 건너고, 물기둥 디딤돌로 마지막 강을 건넌다
+// 14스테이지 "폭포 꼭대기 길" (19-3c3): 통나무 강, 폭포 낭떠러지를 자동 대포 둘로 건너고, 물기둥 디딤돌로 마지막 강을 건넌다.
+// 공작새(2027-01-01)를 타면 대포를 지나쳐 톡톡 날아 건너며 하늘의 물결 과일 길을 먹는다
 export const LEVEL_14: JungleLevel = {
   theme: 'waterfall',
   pace: 1.15,
@@ -46,6 +47,9 @@ export const LEVEL_14: JungleLevel = {
   coconuts: [{ x: 1250 }],
   boxes: [
     { kind: 'partner', x: 150 },
+    // 🦚 낭떠러지 앞과 마지막 강 앞
+    { kind: 'peacock', x: 1350 },
+    { kind: 'peacock', x: 2390 },
     { kind: 'partner', x: 2330 },
   ],
   vines: [],
@@ -57,6 +61,11 @@ export const LEVEL_14: JungleLevel = {
   ],
   balloons: [{ kind: 'red', x: 2490, y: 110 }],
   fruits: [
+    // 공작새로 날며 먹는 물결 과일 길
+    ...fruitArc(1820, 95, 4, 120, 30),
+    ...fruitArc(1980, 65, 4, 120, -30),
+    ...fruitArc(2820, 110, 4, 130, 35),
+    ...fruitArc(2990, 75, 4, 130, -35),
     ...fruitRow(120, 195, 4),
     ...fruitRow(460, 130, 3),
     ...fruitRow(790, 185, 8, 50),

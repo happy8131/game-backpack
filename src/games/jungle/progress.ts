@@ -1,5 +1,6 @@
 import { spawnBurst, spawnConfetti } from '../action/particles';
 import { BALLOON_RADIUS, FALL_LIMIT, FRUIT_POINTS, FRUIT_RADIUS, FRUITS_PER_LIFE, JUNGLE_WORLD_SIZE } from './physics';
+import { addPickup } from './pickups';
 import { downPlayer } from './damage';
 import { playerBox, type JungleEvent, type JungleWorld } from './world';
 import { sankInWater } from './floaters';
@@ -39,6 +40,7 @@ export function collectFruits(world: JungleWorld, events: JungleEvent[]): void {
     if (Math.abs(fruit.x - centerX) > FRUIT_RADIUS + body.width / 2) continue;
     if (Math.abs(fruit.y - centerY) > FRUIT_RADIUS + body.height / 2) continue;
     fruit.taken = true;
+    addPickup(world, fruit.x, fruit.y);
     world.fruitsTaken += fruit.value;
     world.score += FRUIT_POINTS * fruit.value;
     events.push({ type: 'fruit', score: world.score });
@@ -62,6 +64,7 @@ export function collectBalloons(world: JungleWorld, events: JungleEvent[]): void
     if (balloon.x + BALLOON_RADIUS < body.x || balloon.x - BALLOON_RADIUS > body.x + body.width) continue;
     if (y + BALLOON_RADIUS < body.y || y - BALLOON_RADIUS > body.y + body.height) continue;
     balloon.taken = true;
+    addPickup(world, balloon.x, y);
     gainLives(world, BALLOON_LIVES[balloon.kind], balloon.x, y, events);
   }
 }
@@ -94,7 +97,10 @@ export function checkProgress(world: JungleWorld, events: JungleEvent[]): void {
     const before = world.particles.length;
     spawnConfetti(world.particles, JUNGLE_WORLD_SIZE.width, CONFETTI_COLORS);
     // 색종이는 화면 기준으로 뿌리므로 지금 화면 자리로 옮긴다
-    for (let i = before; i < world.particles.length; i++) world.particles[i].x += world.cameraX;
+    for (let i = before; i < world.particles.length; i++) {
+      world.particles[i].x += world.cameraX;
+      world.particles[i].y += world.cameraY;
+    }
     events.push({ type: 'clear', score: world.score, fruits: world.fruitsTaken, hits: world.hits });
   }
 }

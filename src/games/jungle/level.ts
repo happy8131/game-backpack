@@ -4,10 +4,13 @@ import type { RideKind } from './ride-specs';
 
 // 손으로 짠 코스 자료 (levels/*.ts). x는 코스 왼쪽 끝부터, y는 위에서 아래로 (GROUND_Y = 보통 땅 높이)
 // wall: 깨지는 벽이 땅 조각으로 들어간 것 (세계를 만들 때 붙임, 그 벽 번호)
+// end: 비탈의 오른쪽 끝 높이 (왼쪽 끝은 top). joinL·joinR: 비탈과 높이가 이어진 쪽 (세계를 만들 때 붙임)
 // ice: 미끄러운 얼음 땅 (19-3c4, 손을 떼도 미끄러지고 방향 바꾸기가 느림)
-export type GroundPiece = { x: number; width: number; top: number; wall?: number; ice?: boolean };
+export type GroundPiece = { x: number; width: number; top: number; wall?: number; ice?: boolean; end?: number; joinL?: boolean; joinR?: boolean };
 // 발판: 아래에서 뛰어 올라 통과하고 위에 설 수 있다
-export type PlatformPiece = { x: number; y: number; width: number };
+// look: 그림만 다르다. earth = 돌기둥이 받치는 위층 흙길, palm = 야자수 꼭대기, ledge = 굴의 돌 발판, hidden = 안 그림(통나무집 마루 등), 없으면 나무판
+export type PlatformLook = 'plank' | 'earth' | 'palm' | 'hidden' | 'ledge';
+export type PlatformPiece = { x: number; y: number; width: number; look?: PlatformLook };
 // 적: 걷는 적은 minX~maxX 사이를 오간다 (없으면 놓인 땅 조각 끝까지). 말벌은 axis 방향으로 흔들린다
 export type EnemyPlacement = {
   kind: EnemyKind;
@@ -29,9 +32,25 @@ export type CannonPlacement =
 // 덩굴: 매달린 자리(x, y)와 길이. phase로 흔들림 시작을 어긋나게
 export type VinePlacement = { x: number; y: number; length: number; phase?: number };
 
+// 매달려 오르내리는 것 (2026-12-31): trunk = 가는 기둥, tree = 큰 나무, rope = 줄 (toX·speed가 있으면 매달린 동안 저절로 감)
+// top = 꼭대기(기둥은 올라서는 높이), bottom = 아래 끝
+export type ClimbPlacement = { kind: 'trunk' | 'tree' | 'rope'; x: number; top: number; bottom: number; toX?: number; speed?: number };
+// 비밀의 방 문: 앞에서 위로 밀면 bonusRooms[room]으로. y는 문 아래(서는 높이, 없으면 땅)
+export type DoorLook = 'cabin' | 'rock' | 'cave' | 'tree';
+export type DoorPlacement = { x: number; y?: number; room: number; look: DoorLook };
+// 금빛 동물 조각상: y는 받침 아래 높이
+export type StatueKind = 'boar' | 'kangaroo';
+export type StatuePlacement = { kind: StatueKind; x: number; y: number };
+// 도트 배경 분위기 (정글 월드 1~5). nightFrom이 있으면 그 x부터 비 오는 밤으로 바뀐다
+export type SceneMood = 'day' | 'gold' | 'forest' | 'dusk' | 'lair';
+
 // 깨지는 벽 (19-3c1): 땅 위에 선 바위 덩어리. 뛰어넘거나 올라설 수 있고, 던진 코코넛·멧돼지 돌진·대포로 날아가며 부순다.
-// bonus가 있으면 부순 자리에 그 보너스 방 입구가 나온다. gate는 보스를 이기면 열리는 문 (부술 수 없음)
-export type WallPlacement = { x: number; width?: number; height: number; bonus?: number; gate?: boolean };
+// bonus가 있으면 부순 자리에 그 보너스 방 입구가 나온다. gate는 보스를 이기면 열리는 문 (부술 수 없음), enter까지 있으면 싸움이 시작될 때 등 뒤에서 닫히는 문
+// cliff: 계단식 절벽의 옆면(x = 절벽 앞면). 절벽은 그대로 막혀 있고, 부수면 옆면에 굴 입구가 뚫린다
+export type WallPlacement = { x: number; width?: number; height: number; bonus?: number; gate?: boolean; cliff?: boolean; enter?: boolean };
+
+// 굴 장식 (그림만): 대장 간판, 과일 더미. y는 그림 아래쪽
+export type PropPlacement = { kind: 'sign' | 'pile'; x: number; y: number };
 // 보너스 방: 결승 뒤(코스 밖) x에 화면 하나 폭으로 따로 둔다. 방의 땅·과일·풍선은 코스 자료 ground·fruits·balloons에 같이 적는다
 export type BonusRoomPlacement = { x: number; seconds: number };
 // 보스 (월드 5번째 스테이지): minX~maxX 안에서 싸운다
@@ -73,6 +92,9 @@ export type JungleLevel = {
   // "정글모험" 글자 조각 4개 (차례대로), 한 판에 다 모으면 목숨 +1
   letters?: readonly { x: number; y: number }[];
   walls?: readonly WallPlacement[];
+  // 보스 싸움터 천장에서 떨어지는 종유석 x, 굴 장식
+  stalactites?: readonly number[];
+  props?: readonly PropPlacement[];
   bonusRooms?: readonly BonusRoomPlacement[];
   boss?: BossPlacement;
   boulders?: readonly BoulderPlacement[];
@@ -87,6 +109,13 @@ export type JungleLevel = {
   dark?: boolean;
   // 수레 판: 수레가 저절로 오른쪽으로 달리고 점프만 한다 (떨어지면 목숨 -1)
   cart?: boolean;
+  climbs?: readonly ClimbPlacement[];
+  doors?: readonly DoorPlacement[];
+  statues?: readonly StatuePlacement[];
+  scene?: SceneMood;
+  nightFrom?: number;
+  // 화면이 위로 따라갈 수 있는 끝 (음수, 없으면 위아래로 안 움직임)
+  ceiling?: number;
   // 깃발(중간 지점)과 결승 x
   checkpoints: readonly number[];
   finish: number;
@@ -109,4 +138,36 @@ export function fruitArc(x: number, y: number, count: number, width: number, hei
     const t = count === 1 ? 0.5 : index / (count - 1);
     return { x: x + t * width, y: y - 4 * height * t * (1 - t) };
   });
+}
+
+// 길 한 줄을 차례대로 잇는다: flat 평평하게, slope 높이 to까지 비탈로, gap 구덩이(다음 높이 to), step 높이만 바꿈(턱)
+export type RoadStep = { flat: number } | { slope: number; to: number } | { gap: number; to?: number } | { step: number };
+
+export function road(startX: number, startTop: number, steps: readonly RoadStep[]): GroundPiece[] {
+  const pieces: GroundPiece[] = [];
+  let x = startX;
+  let top = startTop;
+  for (const item of steps) {
+    if ('flat' in item) {
+      pieces.push({ x, width: item.flat, top });
+      x += item.flat;
+    } else if ('slope' in item) {
+      pieces.push({ x, width: item.slope, top, end: item.to });
+      x += item.slope;
+      top = item.to;
+    } else if ('gap' in item) {
+      x += item.gap;
+      top = item.to ?? top;
+    } else top = item.step;
+  }
+  return pieces;
+}
+
+// 비밀의 방 땅: 양옆 높은 벽과 바닥 (화면 하나 폭 340)
+export function roomGround(x: number): GroundPiece[] {
+  return [
+    { x: x - 30, width: 30, top: -300 },
+    { x, width: 340, top: 215 },
+    { x: x + 340, width: 30, top: -300 },
+  ];
 }

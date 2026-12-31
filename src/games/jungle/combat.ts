@@ -1,18 +1,19 @@
 import { boxesOverlap, shrinkBox } from '../action/collision';
 import { hurtPlayer } from './damage';
-import { defeatEnemy } from './defeat';
+import { defeatEnemy, ramEnemy } from './defeat';
 import { enemyBox } from './enemies';
 import { ENEMY_SPECS } from './enemy-specs';
 import { HERO_SPECS } from './heroes';
+import { addStompImpact } from './impacts';
 import { BOUNCE_GRACE, ROLL_EXTEND, STOMP_BOUNCE, STOMP_BOUNCE_HELD, STOMP_TOLERANCE } from './physics';
 import { RIDE_SPECS } from './ride-specs';
 import { playerBox, type JungleEvent, type JungleWorld } from './world';
 
 // 주인공과 적이 닿았을 때 (worklet)
 // - 대포로 날아가는 중: 닿은 적은 다 잡는다
-// - 탔을 때: 말벌은 못 잡음(맞음). 위에서 밟으면 잡고, 멧돼지는 옆으로 부딪혀도 잡는다
+// - 탔을 때: 위에서 밟으면 말벌까지 다 잡는다 (2027-01-01 사용자 요청). 멧돼지는 옆으로 부딪혀도 땅 적을 잡는다. 말벌에 옆·아래로 닿으면 맞음
 // - 걸어 다닐 때: 위에서 밟기 → 잡고 튕김 (날다람쥐는 투구 쓴 적을 밟으면 튕기기만), 구르는 중 → 잡고 구르기 연장, 그 밖 → 맞음
-// 말벌은 밟거나 굴러도 다친다 (코코넛으로만 잡음). 무적 동안은 그냥 지나간다
+// 걸어 다닐 때 말벌은 밟거나 굴러도 다친다 (코코넛으로 잡음). 무적 동안은 그냥 지나간다
 
 function bounce(world: JungleWorld, jumpHeld: boolean): void {
   'worklet';
@@ -53,7 +54,7 @@ export function resolveCombat(world: JungleWorld, prevBottom: number, jumpHeld: 
         continue;
       }
       if (rideKind !== null && RIDE_SPECS[rideKind].rams) {
-        defeatEnemy(world, enemy, player.facing, events);
+        ramEnemy(world, enemy, events);
         continue;
       }
       if (world.grace > 0) continue;
@@ -61,17 +62,18 @@ export function resolveCombat(world: JungleWorld, prevBottom: number, jumpHeld: 
       return;
     }
     if (rideKind !== null) {
+      if (fromAbove) {
+        defeatEnemy(world, enemy, player.facing, events);
+        addStompImpact(world, enemy.x, box.y);
+        bounce(world, jumpHeld);
+        continue;
+      }
       if (spec.flying && !spec.stompable) {
         hurtPlayer(world, events);
         return;
       }
-      if (fromAbove) {
-        defeatEnemy(world, enemy, player.facing, events);
-        bounce(world, jumpHeld);
-        continue;
-      }
       if (RIDE_SPECS[rideKind].rams) {
-        defeatEnemy(world, enemy, player.facing, events);
+        ramEnemy(world, enemy, events);
         continue;
       }
       hurtPlayer(world, events);
@@ -90,6 +92,7 @@ export function resolveCombat(world: JungleWorld, prevBottom: number, jumpHeld: 
         continue;
       }
       defeatEnemy(world, enemy, player.facing, events);
+      addStompImpact(world, enemy.x, box.y);
       bounce(world, jumpHeld);
       continue;
     }

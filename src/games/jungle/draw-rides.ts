@@ -4,10 +4,15 @@ import { drawPoseSprite, walkFrame } from './sprite-poses';
 import type { JungleSpriteName, JungleSprites } from './sprites';
 import type { JungleWorld } from './world';
 
-// 탈 것 동물 그리기 (worklet, 2026-12-28 그림으로 바꿈). x = 발 가운데, y = 발바닥, 등 높이는 RIDE_SEAT
+// 탈 것 동물 그리기 (worklet, 2026-12-28 그림으로 바꿈). x = 발 가운데, y = 발바닥. 탄 모습은 draw-riding.ts
 
 // 달리기·깡충깡충 한 칸에 가는 거리
-const RUN_STRIDE = 15;
+export const HOP_STRIDE = 15;
+// 멧돼지: 몸을 뻗었다 모으며 뛴다 (2026-12-31 종종걸음에서 되돌림)
+export const GALLOP_STRIDE = 18;
+
+// 공작새: 두 다리로 달린다
+export const BIRD_STRIDE = 17;
 
 export type RideMotion = 'still' | 'moving' | 'air' | 'charge';
 
@@ -16,10 +21,14 @@ function rideSprite(kind: RideKind, motion: RideMotion, walkCycle: number): Jung
   if (kind === 'boar') {
     if (motion === 'charge') return 'boar-charge';
     if (motion === 'air') return 'boar-jump';
-    return motion === 'moving' ? `boar-run${walkFrame(walkCycle, RUN_STRIDE)}` : 'boar-idle';
+    return motion === 'moving' ? `boar-run${walkFrame(walkCycle, GALLOP_STRIDE)}` : 'boar-idle';
+  }
+  if (kind === 'peacock') {
+    if (motion === 'air') return 'peacock-flap2';
+    return motion === 'still' ? 'peacock-idle' : `peacock-run${walkFrame(walkCycle, BIRD_STRIDE)}`;
   }
   if (motion === 'air') return 'kangaroo-jump';
-  return motion === 'still' ? 'kangaroo-idle' : `kangaroo-hop${walkFrame(walkCycle, RUN_STRIDE)}`;
+  return motion === 'still' ? 'kangaroo-idle' : `kangaroo-hop${walkFrame(walkCycle, HOP_STRIDE)}`;
 }
 
 export function drawRide(

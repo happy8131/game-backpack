@@ -1,7 +1,7 @@
 import { fruitArc, fruitBunch, fruitRow, type JungleLevel } from '../level';
 
 // 13스테이지 "물기둥 폭포" (19-3c3): 솟구치는 물기둥을 디딤돌 삼아 강을 건너고(차례로 솟는다),
-// 다 솟을 때 위에 서 있으면 높이 튀어 올라 높은 절벽(1600~2100)에 오른다
+// 공작새(2027-01-01)를 타면 톡톡 날아서도 건넌다. 다 솟을 때 위에 서 있으면 높이 튀어 올라 높은 절벽(1600~2100)에 오른다
 export const LEVEL_13: JungleLevel = {
   theme: 'waterfall',
   pace: 1.15,
@@ -41,6 +41,9 @@ export const LEVEL_13: JungleLevel = {
   coconuts: [{ x: 1080 }],
   boxes: [
     { kind: 'partner', x: 150 },
+    // 🦚 톡톡 날아 강과 절벽을 넘는다 (깃발마다 다시 탈 수 있다)
+    { kind: 'peacock', x: 215 },
+    { kind: 'peacock', x: 1760, y: 110 },
     { kind: 'partner', x: 2960 },
   ],
   cannons: [],
@@ -53,6 +56,9 @@ export const LEVEL_13: JungleLevel = {
   ],
   balloons: [{ kind: 'red', x: 1640, y: 40 }],
   fruits: [
+    // 공작새로 날며 먹는 하늘 과일 길
+    ...fruitArc(640, 130, 6, 270, 30),
+    ...fruitArc(2530, 115, 6, 290, 35),
     ...fruitRow(120, 195, 4),
     ...fruitRow(670, 180, 3, 95),
     ...fruitRow(1040, 195, 4),

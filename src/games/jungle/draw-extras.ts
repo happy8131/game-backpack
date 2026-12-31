@@ -1,28 +1,9 @@
 import { fillBox, fillCircle, type DrawContext } from '../action/drawing';
 import { SEED_RADIUS } from './enemy-specs';
-import { LETTER_RADIUS } from './letters';
 import { JUNGLE_WORLD_SIZE } from './physics';
 import type { JungleWorld } from './world';
 
-// 글자 조각·씨앗·보너스 방 남은 시간 (코드 그림)
-
-// 글자 조각: 반짝이는 금빛 메달. 몇 번째 글자인지 점으로 (위 막대에 정·글·모·험 글자로 보인다)
-export function drawLetters(ctx: DrawContext, world: JungleWorld): void {
-  'worklet';
-  for (let i = 0; i < world.letters.length; i++) {
-    const letter = world.letters[i];
-    if (letter.taken) continue;
-    if (letter.x < world.cameraX - 20 || letter.x > world.cameraX + 620) continue;
-    const y = letter.y + Math.sin(world.time * 3 + i) * 3;
-    const squash = Math.abs(Math.cos(world.time * 2.5 + i));
-    const r = LETTER_RADIUS;
-    fillBox(ctx, { x: letter.x - r * squash, y: y - r, width: r * 2 * squash + 0.5, height: r * 2 }, '#ffb300', r);
-    fillBox(ctx, { x: letter.x - (r - 2.5) * squash, y: y - r + 2.5, width: (r - 2.5) * 2 * squash + 0.5, height: (r - 2.5) * 2 }, '#ffe066', r);
-    for (let k = 0; k <= i; k++) {
-      fillCircle(ctx, { x: letter.x + (k - i / 2) * 4 * squash, y, radius: 1.4 }, '#b36b00');
-    }
-  }
-}
+// 씨앗·보너스 방 남은 시간 (코드 그림)
 
 export function drawSeeds(ctx: DrawContext, world: JungleWorld): void {
   'worklet';

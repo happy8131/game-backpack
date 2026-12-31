@@ -112,6 +112,7 @@ export function useJungle() {
           break;
         case 'fruit':
         case 'defeat':
+        case 'ram':
           setRound((current) => ({ ...current, score: event.score }));
           break;
         case 'grab':

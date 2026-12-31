@@ -7,6 +7,8 @@ export const jungleSounds = createSoundSet({
   hit: require('@/assets/sounds/games/runner/hit.wav'),
   fruit: require('@/assets/sounds/games/runner/coin.wav'),
   stomp: require('@/assets/sounds/games/runner/defeat.wav'),
+  // 멧돼지 들이받기: 묵직한 "쿵" (2027-01-01, scripts/sounds/games/jungle.js)
+  ram: require('@/assets/sounds/games/jungle/ram.wav'),
   roll: require('@/assets/sounds/games/runner/stumble.wav'),
   grab: require('@/assets/sounds/games/runner/item.wav'),
   throw: require('@/assets/sounds/games/runner/throw.wav'),

@@ -115,3 +115,17 @@ export const VINE_GRAB_DISTANCE = 24;
 export const VINE_RELEASE_SPEED = 300;
 export const VINE_RELEASE_JUMP = 560;
 export const VINE_REGRAB_SECONDS = 0.35;
+
+// 기둥·줄 오르기 (2026-12-31 정글 맵 개편)
+export const CLIMB_UP_SPEED = 115;
+export const CLIMB_DOWN_SPEED = 150;
+export const CLIMB_GRAB_DISTANCE = 15;
+export const CLIMB_REGRAB_SECONDS = 0.35;
+export const CLIMB_JUMP = 560;
+export const CLIMB_JUMP_SPEED = 200;
+export const ROPE_JUMP_SPEED = 260;
+// 놓은 줄이 처음 자리로 돌아오는 빠르기 배수
+export const ROPE_RETURN_RATE = 1.8;
+// 위아래로 따라가는 화면: 주인공 발이 화면의 이 높이쯤에 오도록 (level.ceiling이 있는 코스만)
+export const CAMERA_FEET_Y = 150;
+export const CAMERA_FOLLOW_Y = 5;

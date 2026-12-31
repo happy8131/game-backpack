@@ -1,6 +1,8 @@
 import { ClipOp } from '@shopify/react-native-skia';
 import { fillBox, fillCircle, type DrawContext } from '../action/drawing';
+import { BURROW_SECONDS, isMoleAngry, RUMBLE_SECONDS } from './boss-mole';
 import { turtleHeadBox, TURTLE_HEAD_BASE, TURTLE_WINDUP_SECONDS } from './boss-turtle';
+import { drawCrown, drawSteam } from './draw-lair';
 import { JUNGLE_WORLD_SIZE } from './physics';
 import { drawPoseSprite, flapFrame, SPRITE_POSES, walkFrame } from './sprite-poses';
 import type { JungleSpriteName, JungleSprites } from './sprites';
@@ -25,9 +27,11 @@ function bossPose(boss: JungleBoss, time: number): JungleSpriteName {
   switch (boss.kind) {
     case 'mole':
       if (boss.state === 'burrow') return 'boss-mole-mound';
-      if (boss.state === 'charge') return `boss-mole-walk${walkFrame(boss.x, MOLE_STRIDE)}`;
+      if (boss.state === 'charge') return `boss-mole-${isMoleAngry(boss) ? 'red-' : ''}walk${walkFrame(boss.x, MOLE_STRIDE)}`;
+      if (boss.state === 'defeated') return 'boss-mole-bare';
       if (boss.state === 'laugh') return 'boss-mole-laugh';
-      return boss.state === 'hurt' || boss.state === 'defeated' ? 'boss-mole-hurt' : 'boss-mole-idle';
+      if (boss.state === 'hurt') return 'boss-mole-hurt';
+      return isMoleAngry(boss) ? 'boss-mole-red-idle' : 'boss-mole-idle';
     case 'bat':
       if (boss.state === 'wait') return 'boss-bat-hang';
       if (boss.state === 'swoop') return 'boss-bat-swoop';
@@ -77,14 +81,18 @@ export function drawBoss(ctx: DrawContext, world: JungleWorld, sprites: JungleSp
     // 뒤집혀 떨어진다 (나는 보스는 y가 몸 가운데)
     const flying = boss.kind === 'bat' || boss.kind === 'queen';
     ctx.canvas.save();
+    // 두더지는 땅에 박혀 땅 위로 나온 부분만 보인다
+    if (boss.kind === 'mole') ctx.canvas.clipRect({ x: boss.x - 200, y: boss.groundY - 600, width: 400, height: 600 }, ClipOp.Intersect, false);
     ctx.canvas.rotate(180, boss.x, flying ? boss.y : boss.y - height / 2);
     drawPoseSprite(ctx, sprites, name, boss.x, boss.y, boss.facing);
     ctx.canvas.restore();
+    if (boss.kind === 'mole') drawCrown(ctx, boss, sprites);
     return;
   }
   if (boss.kind === 'mole') {
     if (boss.state === 'burrow') {
-      drawPoseSprite(ctx, sprites, name, boss.x, boss.groundY + Math.sin(world.time * 20) * 1.5, 1);
+      const rumbling = boss.time > BURROW_SECONDS - RUMBLE_SECONDS;
+      drawPoseSprite(ctx, sprites, name, boss.x, boss.groundY + Math.sin(world.time * (rumbling ? 45 : 20)) * (rumbling ? 3.5 : 1.5), 1);
       return;
     }
     if (boss.state === 'emerge') {
@@ -98,6 +106,7 @@ export function drawBoss(ctx: DrawContext, world: JungleWorld, sprites: JungleSp
     }
     const shake = boss.state === 'laugh' ? Math.sin(world.time * 30) * 2 : 0;
     drawPoseSprite(ctx, sprites, name, boss.x + shake, boss.y, boss.facing);
+    if (isMoleAngry(boss) && (boss.state === 'charge' || boss.state === 'skid')) drawSteam(ctx, boss, sprites, world.time);
     return;
   }
   if (boss.kind === 'turtle') {

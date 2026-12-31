@@ -13,6 +13,10 @@ export function playJungleFeedback(event: JungleEvent): void {
     case 'jump':
       jungleSounds.play('jump');
       break;
+    case 'flap':
+      jungleSounds.play('throw');
+      vibrate('selection');
+      break;
     case 'roll':
       jungleSounds.play('roll');
       vibrate('selection');
@@ -28,6 +32,10 @@ export function playJungleFeedback(event: JungleEvent): void {
     case 'fruit':
       // 자주 나므로 진동 없이 소리만
       jungleSounds.play('fruit');
+      break;
+    case 'ram':
+      jungleSounds.play('ram');
+      vibrate('heavy');
       break;
     case 'defeat':
       jungleSounds.play('stomp');
@@ -55,6 +63,7 @@ export function playJungleFeedback(event: JungleEvent): void {
     // 19-3b: 두 주인공·상자·탈 것·대포·덩굴 (소리는 19-3d에서 이 게임 것으로)
     case 'swap':
     case 'lifeUp':
+    case 'statue':
       jungleSounds.play('checkpoint');
       vibrate('success');
       break;
@@ -112,6 +121,14 @@ export function playJungleFeedback(event: JungleEvent): void {
     case 'bossHit':
       jungleSounds.play('stomp');
       vibrate('heavy');
+      break;
+    case 'bossSlam':
+      jungleSounds.play('ram');
+      vibrate('heavy');
+      break;
+    case 'rockFall':
+      jungleSounds.play('stomp');
+      vibrate('light');
       break;
     case 'bossDefeat':
       jungleSounds.play('boom');

@@ -1,5 +1,6 @@
 import { fillBox, fillCircle, fillPolygon, type DrawContext } from '../action/drawing';
 import { DRAW_BLEED, JUNGLE_WORLD_SIZE } from './physics';
+import { pieceTop } from './terrain';
 import type { JungleWorld } from './world';
 
 // 땅·발판·깃발·결승 (코드 그림). 좌표는 코스 좌표 (화면 이동은 draw.ts에서)
@@ -92,7 +93,7 @@ export function drawFlags(ctx: DrawContext, world: JungleWorld): void {
     let top = 215;
     for (let k = 0; k < world.level.ground.length; k++) {
       const piece = world.level.ground[k];
-      if (x >= piece.x && x <= piece.x + piece.width) top = piece.top;
+      if (x >= piece.x && x <= piece.x + piece.width) top = pieceTop(piece, x);
     }
     const passed = world.checkpointX >= x;
     fillBox(ctx, { x: x - 1.5, y: top - 46, width: 3, height: 46 }, '#5a4a3a');

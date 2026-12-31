@@ -1,5 +1,8 @@
 import { fillBox, fillCircle, strokeLine, type DrawContext } from '../action/drawing';
 import { BONUS_DOOR_HEIGHT } from './bonus-room';
+import { DOT, drawCell } from './dots';
+import type { JungleSprites } from './sprites';
+import { pieceTop } from './terrain';
 import type { JungleWorld } from './world';
 
 // 깨지는 벽(금 간 바위), 부순 뒤 보너스 방 입구, 보스 문 (코드 그림)
@@ -7,6 +10,10 @@ import type { JungleWorld } from './world';
 const ROCK = '#9a9184';
 const ROCK_DARK = '#6e665b';
 const CRACK = '#4a443c';
+
+// 절벽 옆면 그림 크기 (점)
+const CLIFF_W = 60;
+const CLIFF_H = 72;
 
 // 벽 아래 원래 땅 높이 (벽 조각은 빼고)
 function groundUnder(world: JungleWorld, x: number): number {
@@ -17,18 +24,27 @@ function groundUnder(world: JungleWorld, x: number): number {
     const piece = world.level.ground[k];
     if (piece.wall !== undefined) continue;
     if (x < piece.x || x > piece.x + piece.width) continue;
-    if (!found || piece.top < top) top = piece.top;
+    const height = pieceTop(piece, x);
+    if (!found || height < top) top = height;
     found = true;
   }
   return top;
 }
 
-export function drawWalls(ctx: DrawContext, world: JungleWorld): void {
+export function drawWalls(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites): void {
   'worklet';
   for (let i = 0; i < world.walls.length; i++) {
     const wall = world.walls[i];
+    // 정글 월드의 보스 문은 draw-lair.ts
+    if (wall.gate && world.level.scene) continue;
     if (wall.x + wall.width < world.cameraX - 20 || wall.x > world.cameraX + 620) continue;
     const base = wall.top;
+    if (wall.cliff) {
+      // 계단식 절벽 옆면: 금 간 바위 → 부수면 굴 입구 (들어갔다 나온 뒤에도 뚫린 채로)
+      const floor = groundUnder(world, wall.x - 2) + 1;
+      drawCell(ctx, sprites[wall.broken ? 'cliff-hole' : 'cliff-crack'], 0, 0, CLIFF_W, CLIFF_H, wall.x, floor - CLIFF_H / DOT);
+      continue;
+    }
     if (wall.broken) {
       // 보너스 방 입구 (아직 안 들어간 방만, 반짝인다)
       if (wall.bonus < 0 || world.bonusUsed[wall.bonus]) continue;
@@ -49,8 +65,14 @@ export function drawWalls(ctx: DrawContext, world: JungleWorld): void {
       fillBox(ctx, { x: wall.x - 2, y: base + height - 50, width: wall.width + 4, height: 6 }, '#5a3e24');
       continue;
     }
-    fillBox(ctx, { x: wall.x, y: base, width: wall.width, height }, ROCK, 5);
-    fillBox(ctx, { x: wall.x, y: base + height - 8, width: wall.width, height: 8 }, ROCK_DARK, 3);
+    if (world.level.scene) {
+      // 도트로 쌓은 바위
+      const rows = Math.min(200, (height + 3) * DOT);
+      drawCell(ctx, sprites.rocks, 4, 200 - rows, 50, rows, wall.x - 1.5, base);
+    } else {
+      fillBox(ctx, { x: wall.x, y: base, width: wall.width, height }, ROCK, 5);
+      fillBox(ctx, { x: wall.x, y: base + height - 8, width: wall.width, height: 8 }, ROCK_DARK, 3);
+    }
     // 금 (부술 수 있다는 표시)
     const cx = wall.x + wall.width / 2;
     strokeLine(ctx, { x: cx - 2, y: base + 4 }, { x: cx + 4, y: base + height * 0.4 }, CRACK, 2);

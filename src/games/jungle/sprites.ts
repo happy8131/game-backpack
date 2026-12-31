@@ -1,5 +1,7 @@
 import type { SkImage } from '@shopify/react-native-skia';
 
+import { JUNGLE_STAGE_SOURCES, type StageSpriteName } from './stage-sprites';
+
 // 정글 모험 그림 (2026-12-30 도트로 바꿈). 도트 한 점을 3x3칸으로 키워 저장해 화면에서 흐려지지 않는다.
 // 만드는 도구: preview/jungle/codixel/tools (npm run sprites는 이 그림들을 건드리지 않음)
 // 모두 오른쪽을 본다 (왼쪽은 뒤집어 그림). 크기·중심은 sprite-poses.ts
@@ -35,6 +37,9 @@ export type JungleSpriteName =
   | 'kangaroo-idle'
   | `kangaroo-hop${1 | 2 | 3 | 4}`
   | 'kangaroo-jump'
+  | 'peacock-idle'
+  | `peacock-run${1 | 2 | 3 | 4}`
+  | `peacock-flap${1 | 2 | 3}`
   | 'mole-idle'
   | `mole-walk${1 | 2 | 3 | 4}`
   | 'frog-idle'
@@ -60,6 +65,9 @@ export type JungleSpriteName =
   | 'boss-mole-laugh'
   | 'boss-mole-hurt'
   | 'boss-mole-mound'
+  | 'boss-mole-bare'
+  | 'boss-mole-red-idle'
+  | `boss-mole-red-walk${1 | 2 | 3 | 4}`
   | 'boss-bat-fly1'
   | 'boss-bat-fly2'
   | 'boss-bat-swoop'
@@ -80,7 +88,8 @@ export type JungleSpriteName =
   | 'boss-queen-hurt';
 
 // require는 고정된 글자여야 해서(번들러가 미리 읽음) 경로를 하나씩 적는다
-export const JUNGLE_SPRITE_SOURCES: Record<JungleSpriteName, number> = {
+export const JUNGLE_SPRITE_SOURCES: Record<JungleSpriteName | StageSpriteName, number> = {
+  ...JUNGLE_STAGE_SOURCES,
   'bear-idle': require('@/assets/images/games/jungle/bear-idle.png'),
   'bear-walk1': require('@/assets/images/games/jungle/bear-walk1.png'),
   'bear-walk2': require('@/assets/images/games/jungle/bear-walk2.png'),
@@ -129,6 +138,15 @@ export const JUNGLE_SPRITE_SOURCES: Record<JungleSpriteName, number> = {
   'kangaroo-hop3': require('@/assets/images/games/jungle/kangaroo-hop3.png'),
   'kangaroo-hop4': require('@/assets/images/games/jungle/kangaroo-hop4.png'),
   'kangaroo-jump': require('@/assets/images/games/jungle/kangaroo-jump.png'),
+  // 공작새는 임시 그림 (tools/stage/peacock-temp.js). 사용자 그림이 오면 같은 이름으로 바꾼다
+  'peacock-idle': require('@/assets/images/games/jungle/peacock-idle.png'),
+  'peacock-run1': require('@/assets/images/games/jungle/peacock-run1.png'),
+  'peacock-run2': require('@/assets/images/games/jungle/peacock-run2.png'),
+  'peacock-run3': require('@/assets/images/games/jungle/peacock-run3.png'),
+  'peacock-run4': require('@/assets/images/games/jungle/peacock-run4.png'),
+  'peacock-flap1': require('@/assets/images/games/jungle/peacock-flap1.png'),
+  'peacock-flap2': require('@/assets/images/games/jungle/peacock-flap2.png'),
+  'peacock-flap3': require('@/assets/images/games/jungle/peacock-flap3.png'),
   'mole-idle': require('@/assets/images/games/jungle/mole-idle.png'),
   'mole-walk1': require('@/assets/images/games/jungle/mole-walk1.png'),
   'mole-walk2': require('@/assets/images/games/jungle/mole-walk2.png'),
@@ -169,6 +187,13 @@ export const JUNGLE_SPRITE_SOURCES: Record<JungleSpriteName, number> = {
   'boss-mole-laugh': require('@/assets/images/games/jungle/boss-mole-laugh.png'),
   'boss-mole-hurt': require('@/assets/images/games/jungle/boss-mole-hurt.png'),
   'boss-mole-mound': require('@/assets/images/games/jungle/boss-mole-mound.png'),
+  // 왕관이 벗겨진 모습, 한 번 남았을 때의 빨간 얼굴
+  'boss-mole-bare': require('@/assets/images/games/jungle/boss-mole-bare.png'),
+  'boss-mole-red-idle': require('@/assets/images/games/jungle/boss-mole-red-idle.png'),
+  'boss-mole-red-walk1': require('@/assets/images/games/jungle/boss-mole-red-walk1.png'),
+  'boss-mole-red-walk2': require('@/assets/images/games/jungle/boss-mole-red-walk2.png'),
+  'boss-mole-red-walk3': require('@/assets/images/games/jungle/boss-mole-red-walk3.png'),
+  'boss-mole-red-walk4': require('@/assets/images/games/jungle/boss-mole-red-walk4.png'),
   'boss-bat-fly1': require('@/assets/images/games/jungle/boss-bat-fly1.png'),
   'boss-bat-fly2': require('@/assets/images/games/jungle/boss-bat-fly2.png'),
   'boss-bat-swoop': require('@/assets/images/games/jungle/boss-bat-swoop.png'),
@@ -189,4 +214,4 @@ export const JUNGLE_SPRITE_SOURCES: Record<JungleSpriteName, number> = {
   'boss-queen-hurt': require('@/assets/images/games/jungle/boss-queen-hurt.png'),
 };
 
-export type JungleSprites = Record<JungleSpriteName, SkImage | null>;
+export type JungleSprites = Record<JungleSpriteName | StageSpriteName, SkImage | null>;

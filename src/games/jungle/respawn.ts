@@ -1,5 +1,7 @@
+import { clearImpacts } from './impacts';
 import { resetBoulders } from './boulders';
 import { resetBoxes } from './boxes';
+import { resetClimbs } from './climbs';
 import { GRAVITY, MAX_FALL_SPEED, RESPAWN_INVINCIBLE, WATER_SINK_SPEED } from './physics';
 import { resetSnowballs } from './snowballs';
 import { recordTrail, resetTeam } from './team';
@@ -51,6 +53,9 @@ export function stepDown(world: JungleWorld, dt: number, events: JungleEvent[]):
   world.firefly = false;
   world.floatRide = -1;
   world.waves = [];
+  resetClimbs(world);
+  world.pickups = [];
+  clearImpacts(world);
   resetThorns(world);
   resetSnowballs(world);
   resetTeam(world);

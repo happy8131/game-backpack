@@ -421,3 +421,13 @@
 - 2026-12-31 19-3d ③ 월드 지도 4장을 도트 그림으로 바꿈(map-images.ts), 눈 산은 꼭대기로 오르는 길로 변경, 깬 자리 몹도 도트, 자리 동그라미는 없앰. 길은 곡선(worlds.ts smoothPath).
 - 지도 그림은 worlds.ts의 길에 맞춰 그려져 있음: 자리를 옮기면 preview/jungle/codixel/tools/map에서 그림도 다시 만들 것.
 - 다음: 아이폰에서 지도 확인. 남은 것: 맵 구조, 배경·땅·아이템 그림, 소리, 썸네일.
+- 2026-12-31 정글 월드 1~5 맵 전면 개편: 비탈(level.ts road), 위아래 화면(ceiling), 기둥·줄(climbs.ts), 비밀의 방 문(secret-doors.ts), 조각상, 도트 배경·땅(draw-stage-*), 네 발 달리기, 도는 아이템. 봇으로 1~4 클리어, 5~20은 바꾸기 전과 움직임 같음 확인.
+- 웹에서는 액션 게임판이 안 나와서 그림은 CanvasKit으로 뽑아 확인함(preview/jungle/codixel/tools/sim/render.js). 아이폰에서 느려지지 않는지 아직 못 봄.
+- 다음: 아이폰에서 해 보고 사용자가 말하는 곳 고치기. 남은 것: 다른 월드 맵 그림, 소리, 썸네일.
+- 2026-12-31 1·2·4스테이지 깨지는 벽 비밀방을 모두 절벽 옆면으로 옮김(level.ts 벽의 cliff). 멧돼지 달리기를 원본의 뛰는 자세로 되돌림(tools/boargallop.js, export.js를 다시 돌리면 이것도 다시 돌릴 것).
+- 2026-12-31 멧돼지 맵에는 밧줄 없음: 2스테이지 줄 → 징검다리, 1스테이지 기둥 → 디딤 야자수. rules8.js가 겹치면 실패로 알려 줌.
+- 2027-01-01 탄 모습을 걸터앉은 그림으로(draw-riding.ts, tools/stage/riders.js → export-riding.js). 탄 채로 위에서 밟으면 말벌도 잡음. 다음: 공작새 그림이 오면 같은 도구로 태우기.
+- 2027-01-01 멧돼지 들이받기 동작·충격 별(impacts.ts, draw-impacts.ts). 그림 도구: tools/boarbutt.js → tools/stage/burst.js, export-riding.js. 멈칫하는 동안 버튼을 누르면 바로 풀린다. 쿵 소리는 scripts/sounds/games/jungle.js의 ram.
+- 2027-01-01 공작새(13·14스테이지, 톡톡 날기 무제한). 그림은 임시(tools/stage/peacock-temp.js): 사용자 그림 3장이 오면 도트로 바꿔 peacock-*.png를 덮고 export-riding.js peacock을 다시 돌린다.
+- 2027-01-01 밤비를 만듦(draw-rain.ts, 코스에 nightFrom을 넣으면 내림. 4스테이지에서는 빼고 다른 월드에서 쓰기로 함, 그림은 preview/jungle/codixel/tools/stage/rain/rainart.js). 순서: 공작새 멈추고 정글 월드 1~5부터 끝낸다. 남은 것: 5스테이지, 2스테이지 벌, 4스테이지 비밀방 출구, 정글 소리.
+- 2027-01-01 5스테이지 개편(boss-mole.ts, stalactites.ts, draw-lair.ts, walls.ts의 enter 문). 봇 60판 모두 이김, 돌진 피할 틈 0.5초 이상, 아이폰 손맛은 아직. 그림 도구는 preview/jungle/codixel/tools/stage/lair. 정글 월드 남은 것: 정글 전용 음악·효과음.

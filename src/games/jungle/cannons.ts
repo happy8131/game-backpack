@@ -61,6 +61,8 @@ export function tryEnterCannon(world: JungleWorld, events: JungleEvent[]): void 
   'worklet';
   const player = world.player;
   if (player.mode !== 'normal' && player.mode !== 'launched') return;
+  // 공작새를 타면 대포를 지나쳐 날아간다 (2027-01-01)
+  if (world.ride >= 0 && world.animals[world.ride].kind === 'peacock') return;
   const centerY = player.y - PLAYER_HEIGHT / 2;
   for (let i = 0; i < world.cannons.length; i++) {
     if (i === player.lastCannon && player.lastCannonTime > 0) continue;

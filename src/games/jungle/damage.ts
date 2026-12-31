@@ -22,6 +22,7 @@ export function downPlayer(world: JungleWorld, reason: DownReason, events: Jungl
   player.rollTime = 0;
   player.chargeTime = 0;
   player.mode = 'normal';
+  player.climb = -1;
   // 구덩이는 든 것·탄 것·짝과 함께 화면 아래 끝까지 떨어진다 (2026-12-28, respawn.ts에서 움직이고 다시 시작할 때 처음대로)
   if (reason === 'pit') {
     player.vx = 0;

@@ -1,5 +1,7 @@
 import { dropHeldCoconut } from './coconut-break';
 import {
+  CLIMB_DOWN_SPEED,
+  CLIMB_UP_SPEED,
   PLAYER_HEIGHT,
   PLAYER_WIDTH,
   VINE_GRAB_DISTANCE,
@@ -79,11 +81,17 @@ export function tryGrabVine(world: JungleWorld, events: JungleEvent[]): void {
 }
 
 // 매달린 동안: 덩굴을 따라 흔들린다. ⤴를 누르면 뛰어내린다
-export function stepOnVine(world: JungleWorld, dir: -1 | 0 | 1, jumpPressed: boolean, events: JungleEvent[]): void {
+export function stepOnVine(world: JungleWorld, dt: number, dir: -1 | 0 | 1, climbY: -1 | 0 | 1, jumpPressed: boolean, events: JungleEvent[]): void {
   'worklet';
   const player = world.player;
   const vine = world.vines[player.vine];
   const angle = vineAngle(vine, world.time);
+  // 조이스틱 위아래로 줄을 오르내린다 (2026-12-31)
+  if (climbY !== 0) {
+    const move = climbY < 0 ? -CLIMB_UP_SPEED * dt : CLIMB_DOWN_SPEED * dt;
+    player.vineLength = Math.max(vine.length * 0.25, Math.min(vine.length, player.vineLength + move));
+    player.climbCycle += Math.abs(move);
+  }
   player.x = vine.x + Math.sin(angle) * player.vineLength;
   player.y = vine.y + Math.cos(angle) * player.vineLength + HAND_FROM_FEET;
   if (dir !== 0) player.facing = dir;
