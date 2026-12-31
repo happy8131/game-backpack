@@ -1,15 +1,14 @@
 import { spawnBurst } from '../action/particles';
+import { hitBossWithBarrel } from './boss-barrel';
 import { supplyCoconuts } from './boss-bat';
-import { breakCoconut } from './coconut-break';
 import { hurtPlayer } from './damage';
-import { COCONUT_RADIUS } from './physics';
 import { openGates } from './walls';
 import { playerBox, QUEEN_FLY_Y, type JungleBoss, type JungleEvent, type JungleWorld } from './world';
 
 // 보스 말벌 여왕 (worklet, 19-3c4, 눈 덮인 산 20스테이지 = 마지막 보스)
-// 싸움터 위를 8자로 날다가 → 주인공 자리로 낮게 덮쳐 온다(체력이 줄수록 빨라짐). 밟거나 구르면 다치고 코코넛으로만 맞는다.
-// 코코넛에 맞으면 움찔한 뒤 화가 나서 졸개 말벌을 부른다(체력 4·3이면 1마리, 2·1이면 2마리). 5번 맞히면 쓰러진다.
-// 싸움터 코코넛이 다 깨지면 잠시 뒤 제자리에 다시 생긴다
+// 싸움터 위를 8자로 날다가 → 주인공 자리로 낮게 덮쳐 온다(체력이 줄수록 빨라짐). 밟거나 구르면 다치고 나무통으로만 맞는다.
+// 나무통에 맞으면 움찔한 뒤 화가 나서 졸개 말벌을 부른다(체력 4·3이면 1마리, 2·1이면 2마리). 5번 맞히면 쓰러진다.
+// 싸움터 나무통이 다 깨지면 잠시 뒤 제자리에 다시 생긴다
 
 export const QUEEN_WIDTH = 50;
 export const QUEEN_HEIGHT = 34;
@@ -170,36 +169,29 @@ function defeatQueen(world: JungleWorld, boss: JungleBoss, events: JungleEvent[]
   events.push({ type: 'bossDefeat' });
 }
 
-// 던진 코코넛에 맞으면 체력 -1
-function checkCoconutHits(world: JungleWorld, boss: JungleBoss, events: JungleEvent[]): void {
+// 나무통(던진 것, 날다람쥐가 안은 것)에 맞으면 체력 -1
+function checkBarrelHits(world: JungleWorld, boss: JungleBoss, events: JungleEvent[]): void {
   'worklet';
   if (boss.state !== 'fly' && boss.state !== 'swoop') return;
   const box = queenBossBox(boss);
   if (!box) return;
-  for (let i = 0; i < world.coconuts.length; i++) {
-    const coconut = world.coconuts[i];
-    if (coconut.state !== 'thrown') continue;
-    const r = COCONUT_RADIUS;
-    if (coconut.x + r < box.x || coconut.x - r > box.x + box.width || coconut.y + r < box.y || coconut.y - r > box.y + box.height) continue;
-    breakCoconut(world, coconut, events);
-    boss.hp -= 1;
-    world.shake = 0.25;
-    spawnBurst(world.particles, { x: boss.x, y: boss.y, count: 14, colors: ['#ffd23f', '#ffffff', '#ff8a3d'], speed: 210, upward: false, size: 3.5, life: 0.45, gravity: false });
-    if (boss.hp <= 0) {
-      defeatQueen(world, boss, events);
-      return;
-    }
-    setState(boss, 'hurt');
-    events.push({ type: 'bossHit', hp: boss.hp });
+  if (!hitBossWithBarrel(world, box, events)) return;
+  boss.hp -= 1;
+  world.shake = 0.25;
+  spawnBurst(world.particles, { x: boss.x, y: boss.y, count: 14, colors: ['#ffd23f', '#ffffff', '#ff8a3d'], speed: 210, upward: false, size: 3.5, life: 0.45, gravity: false });
+  if (boss.hp <= 0) {
+    defeatQueen(world, boss, events);
     return;
   }
+  setState(boss, 'hurt');
+  events.push({ type: 'bossHit', hp: boss.hp });
 }
 
 export function updateQueenBoss(world: JungleWorld, boss: JungleBoss, dt: number, events: JungleEvent[]): void {
   'worklet';
   moveQueen(world, boss, dt, events);
   if (boss.state !== 'wait' && boss.state !== 'defeated') supplyCoconuts(world, boss, dt);
-  checkCoconutHits(world, boss, events);
+  checkBarrelHits(world, boss, events);
   const box = queenBossBox(boss);
   const player = world.player;
   if (!box || boss.state === 'hurt' || player.mode === 'cannon' || world.phase !== 'running') return;

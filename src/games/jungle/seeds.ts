@@ -1,6 +1,7 @@
 import { hurtPlayer } from './damage';
 import { PARROT_SPIT_INTERVAL, PARROT_SPIT_RANGE, SEED_LIFE, SEED_RADIUS, SEED_SPEED } from './enemy-specs';
-import { COCONUT_RADIUS, JUNGLE_WORLD_SIZE } from './physics';
+import { carryRadius } from './carry-specs';
+import { JUNGLE_WORLD_SIZE } from './physics';
 import { groundTopAt } from './terrain';
 import { playerBox, type JungleEvent, type JungleWorld } from './world';
 
@@ -45,7 +46,8 @@ export function updateSeeds(world: JungleWorld, dt: number, events: JungleEvent[
     if (held) {
       const hx = held.x - seed.x;
       const hy = held.y - seed.y;
-      if (hx * hx + hy * hy < (COCONUT_RADIUS + SEED_RADIUS) * (COCONUT_RADIUS + SEED_RADIUS)) continue;
+      const reach = carryRadius(held.kind) + SEED_RADIUS;
+      if (hx * hx + hy * hy < reach * reach) continue;
     }
     const hit =
       seed.x + SEED_RADIUS > body.x &&

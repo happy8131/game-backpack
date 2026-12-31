@@ -1,7 +1,8 @@
 import { spawnBurst } from '../action/particles';
 import { breakCoconut } from './coconut-break';
 import { hurtPlayer } from './damage';
-import { COCONUT_RADIUS, FALL_LIMIT, GRAVITY } from './physics';
+import { carryRadius } from './carry-specs';
+import { FALL_LIMIT, GRAVITY } from './physics';
 import { blockHorizontal, groundTopAt } from './terrain';
 import { playerBox, type JungleEvent, type JungleSnowball, type JungleWorld } from './world';
 
@@ -67,7 +68,7 @@ function hitByCoconut(world: JungleWorld, ball: JungleSnowball, events: JungleEv
   for (let i = 0; i < world.coconuts.length; i++) {
     const coconut = world.coconuts[i];
     if (coconut.state !== 'thrown') continue;
-    const reach = ball.r + COCONUT_RADIUS;
+    const reach = ball.r + carryRadius(coconut.kind);
     if ((coconut.x - ball.x) * (coconut.x - ball.x) + (coconut.y - cy) * (coconut.y - cy) > reach * reach) continue;
     breakCoconut(world, coconut, events);
     return true;

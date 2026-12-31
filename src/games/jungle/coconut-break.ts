@@ -2,7 +2,7 @@ import { spawnBurst } from '../action/particles';
 import { joinPartner } from './partner-join';
 import type { JungleCoconut, JungleEvent, JungleWorld } from './world';
 
-// 코코넛이 깨진다 (worklet): 벽·적에 부딪히거나, 든 채로 맞거나 대포·덩굴·탈 것에 올라탈 때.
+// 던지는 물건(쇠통·나무통)이 깨진다 (worklet): 벽·적에 부딪히거나, 든 채로 맞거나 대포·덩굴·탈 것에 올라탈 때.
 // 짝 상자가 깨지면 나무 조각이 튀고 짝이 그 자리에서 나온다
 export function breakCoconut(world: JungleWorld, coconut: JungleCoconut, events: JungleEvent[]): void {
   'worklet';
@@ -22,11 +22,12 @@ export function breakCoconut(world: JungleWorld, coconut: JungleCoconut, events:
     joinPartner(world, coconut.x, coconut.y + 9, events);
     return;
   }
+  const iron = coconut.kind === 'iron';
   spawnBurst(world.particles, {
     x: coconut.x,
     y: coconut.y,
-    count: 10,
-    colors: ['#7a4a22', '#f4ead2', '#5a3416'],
+    count: 14,
+    colors: iron ? ['#7c8c9a', '#aab8c0', '#343e50', '#a4602e'] : ['#a86a34', '#e8bc74', '#54301a', '#ccae6c'],
     speed: 200,
     upward: true,
     size: 3.5,

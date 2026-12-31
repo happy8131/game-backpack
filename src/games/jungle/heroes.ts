@@ -25,6 +25,10 @@ export const GLIDE_FALL_SPEED = 110;
 // 날다람쥐가 몸 앞에 드는 코코넛 위치 (발 가운데에서 앞으로, 발에서 위로)
 export const FRONT_CARRY_X = 15;
 export const FRONT_CARRY_Y = 14;
+// 쇠통을 든 자리: 날다람쥐가 안은 통, 곰이 머리 위로 든 통의 뚜껑 가운데 (그림과 맞춤)
+export const BARREL_CARRY_X = 12;
+export const BARREL_CARRY_Y = 17.5;
+export const BARREL_LIFT = 21;
 // 짝이 따라오는 늦음 (프레임 수, 60프레임 기준 약 0.25초)
 export const TRAIL_LENGTH = 15;
 

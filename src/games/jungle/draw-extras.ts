@@ -1,17 +1,24 @@
-import { fillBox, fillCircle, type DrawContext } from '../action/drawing';
-import { SEED_RADIUS } from './enemy-specs';
+import { fillBox, type DrawContext } from '../action/drawing';
+import { drawFrame } from './dots';
 import { JUNGLE_WORLD_SIZE } from './physics';
+import type { JungleSprites } from './sprites';
 import type { JungleWorld } from './world';
 
-// 씨앗·보너스 방 남은 시간 (코드 그림)
+// 앵무새가 뱉는 해바라기씨(도트, 2027-01-01)와 보너스 방 남은 시간(코드 그림)
 
-export function drawSeeds(ctx: DrawContext, world: JungleWorld): void {
+// 날아가며 도는 여덟 칸, 초당 넘기는 칸 수
+const SEED_FRAMES = 8;
+const SEED_SPIN = 14;
+
+export function drawSeeds(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites): void {
   'worklet';
+  const step = Math.floor(world.time * SEED_SPIN) % SEED_FRAMES;
+  ctx.paint.setAntiAlias(false);
   for (let i = 0; i < world.seeds.length; i++) {
     const seed = world.seeds[i];
-    fillCircle(ctx, { x: seed.x, y: seed.y, radius: SEED_RADIUS }, '#6b4a1e');
-    fillCircle(ctx, { x: seed.x - 1, y: seed.y - 1, radius: 1.4 }, '#c9a06a');
+    drawFrame(ctx, sprites['item-seed'], seed.vx < 0 ? SEED_FRAMES - 1 - step : step, SEED_FRAMES, seed.x, seed.y);
   }
+  ctx.paint.setAntiAlias(true);
 }
 
 // 보너스 방 남은 시간 막대 (화면 기준)

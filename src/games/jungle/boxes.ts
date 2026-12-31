@@ -1,6 +1,7 @@
 import { boxesOverlap, type Box } from '../action/collision';
 import { spawnBurst } from '../action/particles';
-import { BOX_SIZE, COCONUT_RADIUS, STOMP_BOUNCE, STOMP_TOLERANCE } from './physics';
+import { carryRadius } from './carry-specs';
+import { BOX_SIZE, STOMP_BOUNCE, STOMP_TOLERANCE } from './physics';
 import { joinFirefly } from './firefly';
 import { mountAnimal } from './rides';
 import { playerBox, type JungleBox, type JungleCoconut, type JungleEvent, type JungleWorld } from './world';
@@ -71,7 +72,7 @@ export function stepBoxes(world: JungleWorld, prevBottom: number, events: Jungle
 // 던진 코코넛이 상자에 닿으면 깬다 (부딪혔으면 true)
 export function hitBoxWithCoconut(world: JungleWorld, coconut: JungleCoconut, events: JungleEvent[]): boolean {
   'worklet';
-  const r = COCONUT_RADIUS;
+  const r = carryRadius(coconut.kind);
   for (let i = 0; i < world.boxes.length; i++) {
     const box = world.boxes[i];
     if (box.broken) continue;

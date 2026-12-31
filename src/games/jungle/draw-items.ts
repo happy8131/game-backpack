@@ -1,5 +1,7 @@
 import type { DrawContext } from '../action/drawing';
+import { isBarrel } from './carry-specs';
 import { drawFrame } from './dots';
+import { drawBarrel } from './draw-barrel';
 import { HERO_SPECS } from './heroes';
 import { JUNGLE_WORLD_SIZE } from './physics';
 import { PICKUP_SECONDS } from './pickups';
@@ -112,19 +114,18 @@ export function drawCoconuts(ctx: DrawContext, world: JungleWorld, sprites: Jung
     if (coconut.state === 'broken' || !visible(world, coconut.x)) continue;
     const lift = coconut.state === 'held' && HERO_SPECS[world.hero].carryOverhead ? OVERHEAD_LIFT : 0;
     const y = coconut.y - lift;
-    if (coconut.kind === 'partner') {
+    if (isBarrel(coconut.kind)) {
+      // 날다람쥐가 안은 통은 몸 그림에 같이 있다 (draw-player)
+      if (coconut.state === 'held' && !HERO_SPECS[world.hero].carryOverhead) continue;
+      drawBarrel(ctx, sprites, coconut);
+    } else {
       // 짝 상자: 혼자일 때 바닥에 놓인 상자는 살짝 흔들려 눈에 띄게
       const wobble = coconut.state === 'idle' && world.partner === null ? Math.sin(world.time * 10) * 1.5 : 0;
       drawFrame(ctx, sprites['crate-partner'], 0, 1, coconut.x + wobble, y - 3);
-    } else {
-      ctx.canvas.save();
-      ctx.canvas.rotate((coconut.spin * 180) / Math.PI, coconut.x, y);
-      drawFrame(ctx, sprites.coconut, 0, 1, coconut.x, y);
-      ctx.canvas.restore();
     }
     // 바닥에 놓인 것은 반짝인다 (집을 수 있다는 표시)
     if (coconut.state === 'idle') {
-      drawFrame(ctx, sprites['item-twinkle'], (Math.floor(world.time * TURN_SPEED) + i * 5) % TURN, TURN, coconut.x, y - 2, { scale: 0.9 });
+      drawFrame(ctx, sprites['item-twinkle'], (Math.floor(world.time * TURN_SPEED) + i * 5) % TURN, TURN, coconut.x, y - 2, { scale: isBarrel(coconut.kind) ? 1.4 : 0.9 });
     }
   }
 }

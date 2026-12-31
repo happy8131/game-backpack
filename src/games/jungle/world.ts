@@ -1,3 +1,4 @@
+import { carryRadius } from './carry-specs';
 import type { Particle } from '../action/particles';
 import { ENEMY_SPECS, type EnemyKind } from './enemy-specs';
 import { TRAIL_LENGTH, type HeroKind } from './heroes';
@@ -105,7 +106,8 @@ export type JungleEnemy = {
 export type CoconutState = 'idle' | 'held' | 'thrown' | 'broken';
 
 // 들고 던지는 것: 코코넛, 또는 🐾 짝 상자 (2026-12-25 사용자 요청: 짝 상자는 들어 던져 깨야 짝이 나온다)
-export type CarryKind = 'coconut' | 'partner';
+// 보통 스테이지는 쇠통, 보스 스테이지는 나무통
+export type CarryKind = 'iron' | 'wood' | 'partner';
 
 export type JungleCoconut = {
   kind: CarryKind;
@@ -510,9 +512,12 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
       timer: (placement.x % 97) / 97,
     };
   });
+  const throwKind: CarryKind = level.boss ? 'wood' : 'iron';
+  const throwRadius = carryRadius(throwKind);
   const coconuts = level.coconuts.map((item): JungleCoconut => {
     const top = item.y ?? groundTopAt(level.ground, item.x) ?? 215;
-    return { kind: 'coconut', x: item.x, y: top - 9, vx: 0, vy: 0, state: 'idle', kills: 0, spin: 0, homeX: item.x, homeY: top - 9 };
+    const y = top - throwRadius;
+    return { kind: throwKind, x: item.x, y, vx: 0, vy: 0, state: 'idle', kills: 0, spin: 0, homeX: item.x, homeY: y };
   });
   // 짝 상자는 코코넛처럼 들고 던진다 (깨지면 짝이 나온다)
   for (const item of level.boxes) {

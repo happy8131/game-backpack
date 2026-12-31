@@ -90,7 +90,7 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld, sprites: J
   // 대포는 안에 숨은 주인공을 가리게 주인공 다음에
   drawCannons(ctx, world, sprites);
   drawFleers(ctx, world, sprites);
-  drawSeeds(ctx, world);
+  drawSeeds(ctx, world, sprites);
   drawWaves(ctx, world);
   drawFirefly(ctx, world);
   drawPickups(ctx, world, sprites);

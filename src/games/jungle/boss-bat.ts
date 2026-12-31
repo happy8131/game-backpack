@@ -1,7 +1,7 @@
 import { spawnBurst } from '../action/particles';
-import { breakCoconut } from './coconut-break';
+import { hitBossWithBarrel } from './boss-barrel';
 import { hurtPlayer } from './damage';
-import { COCONUT_RADIUS, STOMP_BOUNCE, STOMP_BOUNCE_HELD, STOMP_TOLERANCE } from './physics';
+import { STOMP_BOUNCE, STOMP_BOUNCE_HELD, STOMP_TOLERANCE } from './physics';
 import { openGates } from './walls';
 import { playerBox, type JungleBoss, type JungleEvent, type JungleWorld } from './world';
 
@@ -125,23 +125,16 @@ function moveBoss(world: JungleWorld, boss: JungleBoss, dt: number, events: Jung
   }
 }
 
-// 던진 코코넛에 맞으면 떨어진다
-function checkCoconutHits(world: JungleWorld, boss: JungleBoss, events: JungleEvent[]): void {
+// 나무통(던진 것, 날다람쥐가 안은 것)에 맞으면 떨어진다
+function checkBarrelHits(world: JungleWorld, boss: JungleBoss, events: JungleEvent[]): void {
   'worklet';
   if (boss.state !== 'fly' && boss.state !== 'swoop') return;
   const box = batBossBox(boss);
   if (!box) return;
-  for (let i = 0; i < world.coconuts.length; i++) {
-    const coconut = world.coconuts[i];
-    if (coconut.state !== 'thrown') continue;
-    const r = COCONUT_RADIUS;
-    if (coconut.x + r < box.x || coconut.x - r > box.x + box.width || coconut.y + r < box.y || coconut.y - r > box.y + box.height) continue;
-    breakCoconut(world, coconut, events);
-    setState(boss, 'fall');
-    boss.vy = 0;
-    events.push({ type: 'bossLaugh' });
-    return;
-  }
+  if (!hitBossWithBarrel(world, box, events)) return;
+  setState(boss, 'fall');
+  boss.vy = 0;
+  events.push({ type: 'bossLaugh' });
 }
 
 // 싸움터 안 코코넛이 하나도 없으면 잠시 뒤 제자리에 다시 놓는다
@@ -151,7 +144,7 @@ export function supplyCoconuts(world: JungleWorld, boss: JungleBoss, dt: number)
   let first = -1;
   for (let i = 0; i < world.coconuts.length; i++) {
     const coconut = world.coconuts[i];
-    if (coconut.kind !== 'coconut' || coconut.homeX < boss.minX || coconut.homeX > boss.maxX) continue;
+    if (coconut.kind === 'partner' || coconut.homeX < boss.minX || coconut.homeX > boss.maxX) continue;
     if (coconut.state !== 'broken') alive = true;
     else if (first < 0) first = i;
   }
@@ -198,7 +191,7 @@ export function updateBatBoss(world: JungleWorld, boss: JungleBoss, dt: number, 
   'worklet';
   moveBoss(world, boss, dt, events);
   if (boss.state !== 'wait' && boss.state !== 'defeated') supplyCoconuts(world, boss, dt);
-  checkCoconutHits(world, boss, events);
+  checkBarrelHits(world, boss, events);
   const box = batBossBox(boss);
   const player = world.player;
   if (!box || player.mode === 'cannon' || world.phase !== 'running') return;

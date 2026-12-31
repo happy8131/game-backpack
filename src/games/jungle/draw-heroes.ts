@@ -7,7 +7,7 @@ import type { HeroPoseName, JungleSprites } from './sprites';
 // 두 주인공 그리기 (worklet, 2026-12-28 그림으로 바꿈). x = 발 가운데, y = 발바닥
 
 // 물건을 들고 두 발로 걸을 때 한 칸에 가는 거리 (2026-12-28 사용자 요청으로 느리게)
-const WALK_STRIDE: Record<HeroKind, number> = { bear: 19, squirrel: 23 };
+export const CARRY_STRIDE: Record<HeroKind, number> = { bear: 19, squirrel: 23 };
 
 export function drawHero(
   ctx: DrawContext,
@@ -26,7 +26,7 @@ export function drawHero(
 // 물건을 들고 걷는 칸
 export function heroCarryPose(kind: HeroKind, distance: number): HeroPoseName {
   'worklet';
-  return `carry${walkFrame(distance, WALK_STRIDE[kind])}`;
+  return `carry${walkFrame(distance, CARRY_STRIDE[kind])}`;
 }
 
 // 네 발로 달리기 (2026-12-31): 여덟 칸과 서 있는 칸 하나가 한 장에. 발바닥은 60줄, 몸 가운데는 center

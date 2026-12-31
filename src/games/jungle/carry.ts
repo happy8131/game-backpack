@@ -1,11 +1,11 @@
 import { hitBoxWithCoconut } from './boxes';
+import { carryRadius, isBarrel } from './carry-specs';
 import { breakCoconut } from './coconut-break';
 import { enemyBox } from './enemies';
 import {
   COCONUT_GRAVITY,
   COCONUT_MAX_KILLS,
   COCONUT_OFFSCREEN,
-  COCONUT_RADIUS,
   FALL_LIMIT,
   GRAB_DISTANCE,
   JUNGLE_WORLD_SIZE,
@@ -16,7 +16,7 @@ import {
 import { blockHorizontal, landingTop } from './terrain';
 import { breakableWallAt, breakWall } from './walls';
 import { defeatEnemy } from './defeat';
-import { FRONT_CARRY_X, FRONT_CARRY_Y, HERO_SPECS } from './heroes';
+import { BARREL_CARRY_X, BARREL_CARRY_Y, BARREL_LIFT, FRONT_CARRY_X, FRONT_CARRY_Y, HERO_SPECS } from './heroes';
 import type { JungleCoconut, JungleEvent, JungleWorld } from './world';
 
 // 코코넛·짝 상자 집기·들기·던지기 (worklet). 구르기 버튼 하나로: 가까이 있으면 집고, 들고 있으면 던진다
@@ -31,7 +31,7 @@ export function nearbyCoconut(world: JungleWorld): number {
   for (let i = 0; i < world.coconuts.length; i++) {
     const coconut = world.coconuts[i];
     if (coconut.state !== 'idle') continue;
-    if (Math.abs(coconut.y + COCONUT_RADIUS - player.y) > 24) continue;
+    if (Math.abs(coconut.y + carryRadius(coconut.kind) - player.y) > 24) continue;
     const distance = Math.abs(coconut.x - player.x);
     if (distance < bestDistance) {
       best = i;
@@ -60,10 +60,11 @@ export function throwCoconut(world: JungleWorld, events: JungleEvent[]): void {
   player.carrying = -1;
   coconut.state = 'thrown';
   coconut.kills = 0;
+  coconut.spin = 0;
   const spec = HERO_SPECS[world.hero];
   // 곰은 가슴 높이에서, 날다람쥐는 몸 앞에 든 자리에서 낮게 던진다
   coconut.x = player.x + player.facing * 10;
-  coconut.y = spec.carryOverhead ? player.y - PLAYER_HEIGHT + THROW_HEIGHT_DROP : player.y - FRONT_CARRY_Y;
+  coconut.y = spec.carryOverhead ? player.y - PLAYER_HEIGHT + THROW_HEIGHT_DROP : player.y - (isBarrel(coconut.kind) ? BARREL_CARRY_Y : FRONT_CARRY_Y);
   coconut.vx = player.facing * spec.throwSpeedX;
   coconut.vy = THROW_SPEED_Y;
   player.throwTime = THROW_POSE_SECONDS;
@@ -72,7 +73,7 @@ export function throwCoconut(world: JungleWorld, events: JungleEvent[]): void {
 
 function stepThrown(world: JungleWorld, coconut: JungleCoconut, dt: number, events: JungleEvent[]): void {
   'worklet';
-  const r = COCONUT_RADIUS;
+  const r = carryRadius(coconut.kind);
   coconut.vy += COCONUT_GRAVITY * dt;
   const nextX = coconut.x + coconut.vx * dt;
   // 벽(높은 땅 옆면)에 부딪히면 깨진다
@@ -142,7 +143,7 @@ export function hitWithHeldCoconut(world: JungleWorld, events: JungleEvent[]): v
   const player = world.player;
   if (player.carrying < 0) return;
   const coconut = world.coconuts[player.carrying];
-  const r = COCONUT_RADIUS;
+  const r = carryRadius(coconut.kind);
   for (let i = 0; i < world.enemies.length; i++) {
     const enemy = world.enemies[i];
     if (!enemy.alive) continue;
@@ -165,11 +166,11 @@ export function followHeldCoconut(world: JungleWorld): void {
   if (HERO_SPECS[world.hero].carryOverhead) {
     // 곰: 머리 위로 든다
     coconut.x = player.x;
-    coconut.y = player.y - PLAYER_HEIGHT - COCONUT_RADIUS + 2;
+    coconut.y = player.y - PLAYER_HEIGHT - (isBarrel(coconut.kind) ? BARREL_LIFT : carryRadius(coconut.kind) - 2);
   } else {
-    // 날다람쥐: 몸 앞에 든다
-    coconut.x = player.x + player.facing * FRONT_CARRY_X;
-    coconut.y = player.y - FRONT_CARRY_Y;
+    // 날다람쥐: 몸 앞에 든다 (쇠통은 가슴에 안는다)
+    coconut.x = player.x + player.facing * (isBarrel(coconut.kind) ? BARREL_CARRY_X : FRONT_CARRY_X);
+    coconut.y = player.y - (isBarrel(coconut.kind) ? BARREL_CARRY_Y : FRONT_CARRY_Y);
   }
 }
 
