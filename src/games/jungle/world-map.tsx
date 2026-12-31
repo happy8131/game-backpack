@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { useI18n } from '@/i18n';
 
 import type { StageResult } from '../stages';
 import { MapHeroes } from './map-heroes';
+import { MAP_IMAGES, mapFrame } from './map-images';
 import { MapNode, type MapNodeState } from './map-node';
 import { MapPath } from './map-path';
 import { pathIndexOfNode, pointOnPath } from './map-walk';
@@ -13,7 +14,7 @@ import { useMapWalk } from './use-map-walk';
 import { JUNGLE_WORLDS } from './worlds';
 
 // 정글 모험 월드 지도 (19-3c1, 참고 그림처럼): 길 위에 스테이지 자리 5개와 출구.
-// 깬 자리에는 대표 몹 얼굴이 나타나고, 두 주인공 말이 점선을 따라 걸어간다. 그림은 코드·이모지 임시 (19-3d)
+// 깬 자리에는 대표 몹이 나타나고, 두 주인공 말이 점선을 따라 걸어간다. 배경은 월드마다 도트 그림 한 장 (19-3d, map-images.ts)
 type WorldMapProps = {
   worldIndex: number;
   selectedStageId: string;
@@ -91,27 +92,22 @@ export function WorldMap({
   const selected = stages.find((stage) => stage.id === selectedStageId) ?? stages[0];
   const canPrev = worldIndex > 0;
   const canNext = worldIndex < JUNGLE_WORLDS.length - 1 && canEnterWorld(worldIndex + 1);
-  const exit = pointOnPath(world.path, pathIndexOfNode(world.path, 'exit'));
+  const frame = mapFrame(size.width, size.height);
 
   return (
     <View style={[styles.map, { backgroundColor: world.ground }]} onLayout={onLayout}>
       {size.width > 0 && (
-        <>
-          {world.decorations.map((item, index) => (
-            <Text key={index} style={[styles.decoration, { left: item.x * size.width - item.size / 2, top: item.y * size.height - item.size / 2, fontSize: item.size }]}>
-              {item.emoji}
-            </Text>
-          ))}
-          <MapPath path={world.path} width={size.width} height={size.height} color={world.pathColor} />
-          <Text style={[styles.exit, { left: exit.x * size.width - 18, top: exit.y * size.height - 22 }]}>🪧</Text>
+        <View style={[styles.frame, frame]}>
+          <Image source={MAP_IMAGES[world.id]} fadeDuration={0} style={{ width: frame.width, height: frame.height }} />
+          <MapPath path={world.path} width={frame.width} height={frame.height} />
           {stages.map((stage, slot) => {
             const point = pointOnPath(world.path, pathIndexOfNode(world.path, slot));
             const number = getStageNumberOf(stage);
             return (
               <MapNode
                 key={stage.id}
-                x={point.x * size.width}
-                y={point.y * size.height}
+                x={point.x * frame.width}
+                y={point.y * frame.height}
                 state={getNodeState(stage)}
                 boss={slot === stages.length - 1}
                 face={stage.config.face}
@@ -123,8 +119,8 @@ export function WorldMap({
               />
             );
           })}
-          <MapHeroes path={world.path} position={walk.position} width={size.width} height={size.height} />
-        </>
+          <MapHeroes path={world.path} position={walk.position} width={frame.width} height={frame.height} />
+        </View>
       )}
       {/* 위: 월드 이름과 고른 코스 이름, ◀ ▶ 월드 넘기기 */}
       <View style={styles.header} pointerEvents="box-none">
@@ -160,13 +156,8 @@ const styles = StyleSheet.create({
     flex: 1,
     overflow: 'hidden',
   },
-  decoration: {
+  frame: {
     position: 'absolute',
-    opacity: 0.9,
-  },
-  exit: {
-    position: 'absolute',
-    fontSize: 32,
   },
   header: {
     position: 'absolute',

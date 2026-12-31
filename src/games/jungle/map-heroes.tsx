@@ -3,7 +3,7 @@ import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reani
 
 import { pointOnPath } from './map-walk';
 import { JUNGLE_SPRITE_SOURCES } from './sprites';
-import type { MapPoint } from './worlds';
+import { PATH_STEPS, type MapPoint } from './worlds';
 
 // 지도 위 두 주인공 말 (곰 + 날다람쥐). position(꺾임점 번호)을 따라 움직인다
 const SIZE = 56;
@@ -12,7 +12,7 @@ export function MapHeroes({ path, position, width, height }: { path: readonly Ma
   const style = useAnimatedStyle(() => {
     const point = pointOnPath(path, position.get());
     // 걸을 때 통통 튄다
-    const hop = Math.abs(Math.sin(position.get() * Math.PI * 3)) * 6;
+    const hop = Math.abs(Math.sin((position.get() / PATH_STEPS) * Math.PI * 3)) * 6;
     return { transform: [{ translateX: point.x * width - SIZE / 2 }, { translateY: point.y * height - SIZE + 6 - hop }] };
   });
   return (

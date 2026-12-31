@@ -23,19 +23,20 @@ import { LEVEL_17 } from './levels/level-17';
 import { LEVEL_18 } from './levels/level-18';
 import { LEVEL_19 } from './levels/level-19';
 import { LEVEL_20 } from './levels/level-20';
+import type { JungleSpriteName } from './sprites';
 import { JUNGLE_WORLDS, STAGES_PER_WORLD, type JungleWorldId } from './worlds';
 
 // 게임 id (catalog.ts와 같음). 진행 기록 저장 키로 쓴다
 export const JUNGLE_GAME_ID = 'jungle';
 
 // 스테이지 20칸 = 4월드 × 5 (2026-12-26). level이 null이면 아직 못 들어간다 (🔜).
-// face: 깬 자리에 나타나는 대표 몹 얼굴 (이모지 임시, 19-3d에서 그림), nameKey: 지도 위에 보일 코스 이름
+// face: 깬 자리에 나타나는 대표 몹 그림, nameKey: 지도 위에 보일 코스 이름
 export type JungleConfig = {
   level: JungleLevel | null;
   world: JungleWorldId;
   // 월드 안 자리 (0~4, 4는 보스)
   slot: number;
-  face: string;
+  face: JungleSpriteName;
   nameKey: MessageKey;
 };
 export type JungleStage = StageDefinition<JungleConfig, ScoreStars>;
@@ -69,15 +70,12 @@ const LEVELS: readonly (JungleLevel | null)[] = [
   LEVEL_20,
 ];
 
-// 월드별 대표 몹 얼굴 (아직 안 만든 월드는 임시)
-const FACES: Record<JungleWorldId, readonly string[]> = {
-  jungle: ['🦔', '🪲', '🐸', '🦜', '👑'],
-  // 동굴: 박쥐, 천산갑(비슷한 고슴도치 이모지로 임시), 수레, 어둠(반딧불), 박쥐 왕
-  cave: ['🦇', '🦔', '⛏️', '✨', '👑'],
-  // 폭포: 거북, 통나무, 앵무새, 물기둥, 악어거북
-  waterfall: ['🐢', '🪵', '🦜', '💦', '👑'],
-  // 눈 산: 눈송이, 얼음, 가시 덩굴, 눈사태, 말벌 여왕
-  snow: ['❄️', '🧊', '🌵', '☃️', '👑'],
+// 월드별 대표 몹 (그 코스에 실제로 나오는 몹, 5번째는 보스)
+const FACES: Record<JungleWorldId, readonly JungleSpriteName[]> = {
+  jungle: ['mole-idle', 'beetle-idle', 'frog-idle', 'parrot-fly1', 'boss-mole-idle'],
+  cave: ['bat-fly1', 'pangolin-idle', 'mole-idle', 'bat-hang', 'boss-bat-fly2'],
+  waterfall: ['turtle-idle', 'frog-idle', 'parrot-fly1', 'wasp-fly1', 'boss-turtle-idle'],
+  snow: ['beetle-idle', 'mole-idle', 'frog-idle', 'wasp-fly1', 'boss-queen-fly1'],
 };
 
 export const JUNGLE_STAGES: readonly JungleStage[] = JUNGLE_WORLDS.flatMap((world, worldIndex) =>
