@@ -118,6 +118,22 @@ module.exports = {
       { at: 0.01, samples: slide(220, 720, 0.16, 0.26) },
       { at: 0.14, samples: warble(700, 980, 0.24, 24, 0.07, 0.01) },
     ]),
+    // GO/STOP 통: "땡" 하고 광산 불이 "위이잉" 꺼진다
+    stopHit: () => mix(0.75, [
+      { at: 0, samples: handDrum(190, 0.3, 141) },
+      { at: 0, samples: struck(520, [[1, 1, 0.16], [2.41, 0.6, 0.12], [3.9, 0.35, 0.07]], 0.5, 0.2, 0.001) },
+      { at: 0.08, samples: slide(420, 70, 0.55, 0.16, 'triangle') },
+    ]),
+    // 깨기 전 경고: 시계 같은 "째깍"
+    stopTick: () => mix(0.16, [
+      { at: 0, samples: woodBlock(1150, 0.2) },
+      { at: 0.07, samples: woodBlock(860, 0.14) },
+    ]),
+    // 불이 다시 켜지고 파수꾼이 "크르릉" 일어난다
+    goAgain: () => mix(0.6, [
+      { at: 0, samples: slide(80, 360, 0.28, 0.15, 'triangle') },
+      { at: 0.12, samples: warble(95, 70, 0.42, 23, 0.3, 0.05) },
+    ]),
     // 말벌 "위잉"
     buzz: () => warble(255, 300, 0.32, 26, 0.2, 0.09),
     // 박쥐가 덮침: 높은 "끼익" 두 번

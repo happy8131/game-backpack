@@ -20,6 +20,8 @@ export type EnemyPlacement = {
   minX?: number;
   maxX?: number;
   axis?: 'vertical' | 'horizontal';
+  // 떠다니는 바위섬에 선 파수꾼: isles의 번호 (x는 그 섬을 따른다)
+  isle?: number;
   // 박쥐: 종유석 끝에 매달려 있다가 덮친 뒤 제자리로 돌아온다
   roost?: boolean;
 };
@@ -45,8 +47,8 @@ export type DoorPlacement = { x: number; y?: number; room: number; look: DoorLoo
 export type StatueKind = 'boar' | 'kangaroo';
 export type StatuePlacement = { kind: StatueKind; x: number; y: number };
 // 도트 배경 분위기 (정글 월드 1~5). nightFrom이 있으면 그 x부터 비 오는 밤으로 바뀐다
-// amber = 동굴 월드 6스테이지의 호박빛 동굴
-export type SceneMood = 'day' | 'gold' | 'forest' | 'dusk' | 'lair' | 'amber';
+// amber = 동굴 월드 6스테이지의 호박빛 동굴, mine = 7스테이지의 불 꺼진 광산 (빛은 draw-mine-light.ts)
+export type SceneMood = 'day' | 'gold' | 'forest' | 'dusk' | 'lair' | 'amber' | 'mine';
 
 // 깨지는 벽 (19-3c1): 땅 위에 선 바위 덩어리. 뛰어넘거나 올라설 수 있고, 던진 코코넛·멧돼지 돌진·대포로 날아가며 부순다.
 // bonus가 있으면 부순 자리에 그 보너스 방 입구가 나온다. gate는 보스를 이기면 열리는 문 (부술 수 없음), enter까지 있으면 싸움이 시작될 때 등 뒤에서 닫히는 문
@@ -79,9 +81,21 @@ export type ThornPlacement =
 export type SnowballPlacement = { x: number; trigger: number };
 // 고무 타이어 (2027-01-01): 밟으면 살짝, 점프를 누르면 높이 튄다. y는 바닥 높이 (없으면 땅)
 // isle이 있으면 떠 있는 바위섬에 얹힌 타이어: 처음 밟으면 to까지 speed로 움직인다 (y는 섬 윗면)
+// 떠서 움직이는 작은 바위섬 (2027-01-02 동굴 7): 가운데 (x, y=윗면)에서 dx·dy만큼 부드럽게 오간다. seconds = 한 번 왕복, phase = 시작 어긋남(0~1)
+export type IslePlacement = { x: number; y: number; dx?: number; dy?: number; seconds: number; phase?: number };
 export type TirePlacement = { x: number; y?: number; isle?: { to: number; speed: number } };
 // 낮은 천장: 위에서 bottom까지 내려온 바위. 머리와 옆을 막는다
 export type RoofPiece = { x: number; width: number; bottom: number };
+// 불 꺼진 광산 (2027-01-02 동굴 7). switches: 매달린 GO/STOP 통의 가운데, lanterns: 늘 켜진 등불의 가운데, lamps: 천장 등의 갓,
+// backs: 땅에 세운 뒤쪽 구조물, lights: 먼 불빛
+export type MineBack = 'fence-1' | 'fence-2' | 'fence-3' | 'tin' | 'props-0' | 'props-1' | 'props-2';
+export type MinePlacement = {
+  switches: readonly { x: number; y: number }[];
+  lanterns: readonly { x: number; y: number }[];
+  lamps: readonly { x: number; y: number }[];
+  backs: readonly { look: MineBack; x: number }[];
+  lights: readonly { x: number; y: number }[];
+};
 // 코스 겉모습: 정글(밝은 숲) / 동굴(어두운 바위)
 export type LevelTheme = 'jungle' | 'cave' | 'waterfall' | 'snow';
 
@@ -120,9 +134,11 @@ export type JungleLevel = {
   thorns?: readonly ThornPlacement[];
   snowballs?: readonly SnowballPlacement[];
   tires?: readonly TirePlacement[];
+  isles?: readonly IslePlacement[];
   roofs?: readonly RoofPiece[];
   // 화면 앞을 지나가는 어두운 돌기둥 x (그림만. 적·구덩이·타이어 앞에는 두지 않는다)
   frontPillars?: readonly number[];
+  mine?: MinePlacement;
   theme?: LevelTheme;
   // 적·가시 공·눈덩이·보스가 움직이는 빠르기 배수 (없으면 1). 2026-12-28 난이도: 동굴 1.1, 폭포 1.15, 눈 산 1.2
   pace?: number;

@@ -29,6 +29,7 @@ import {
   WASP_SWAY,
   WASP_SWAY_SPEED,
 } from './enemy-specs';
+import { stepGuardSleep } from './guard';
 import { GRAVITY } from './physics';
 import { groundTopAt } from './terrain';
 import type { JungleEnemy, JungleEvent, JungleWorld } from './world';
@@ -276,6 +277,29 @@ function stepLizard(world: JungleWorld, enemy: JungleEnemy, dt: number, events?:
   }
 }
 
+// 바위섬의 파수꾼이 고개를 돌리는 간격
+const ISLE_LOOK_SECONDS = 1.3;
+
+// 파수꾼·도롱뇽: 걸은 거리를 timer에 쌓는다 (어느 쪽으로 가든 발이 앞으로 걷게)
+function stepMarcher(world: JungleWorld, enemy: JungleEnemy, dt: number): void {
+  'worklet';
+  // 바위섬에 선 파수꾼은 섬을 따라 움직이며 제자리에서 좌우를 살핀다
+  if (enemy.float >= 0) {
+    enemy.x = world.floats[enemy.float].x;
+    enemy.y = world.floats[enemy.float].top;
+    if (!stepGuardSleep(world, enemy, dt)) return;
+    enemy.baseY += dt;
+    if (enemy.baseY > ISLE_LOOK_SECONDS) {
+      enemy.baseY = 0;
+      enemy.vx = -enemy.vx;
+    }
+    return;
+  }
+  if (enemy.kind === 'guard' && !stepGuardSleep(world, enemy, dt)) return;
+  stepWalker(enemy, dt);
+  enemy.timer += Math.abs(enemy.vx) * dt;
+}
+
 // 들이받힌 적은 붕 떠서 날아간다
 const RAMMED_GRAVITY = 730;
 
@@ -301,6 +325,7 @@ export function updateEnemies(world: JungleWorld, dt: number, events?: JungleEve
     else if (enemy.kind === 'turtle') stepTurtle(world, enemy, dt, events);
     else if (enemy.kind === 'snake') stepSnake(world, enemy, dt, events);
     else if (enemy.kind === 'lizard') stepLizard(world, enemy, dt, events);
+    else if (enemy.kind === 'guard' || enemy.kind === 'newt') stepMarcher(world, enemy, dt);
     else if (enemy.kind === 'pangolin') {
       const before = enemy.action;
       stepPangolin(world, enemy, dt);
@@ -308,7 +333,7 @@ export function updateEnemies(world: JungleWorld, dt: number, events?: JungleEve
     }
     else stepWalker(enemy, dt);
     // 비탈 코스: 걷는 적은 땅 높이를 따라간다
-    if (world.level.sloped && enemy.grounded && enemy.kind !== 'frog' && enemy.kind !== 'bat' && enemy.kind !== 'snake' && enemy.kind !== 'lizard') {
+    if (world.level.sloped && enemy.grounded && enemy.float < 0 && enemy.kind !== 'frog' && enemy.kind !== 'bat' && enemy.kind !== 'snake' && enemy.kind !== 'lizard') {
       enemy.y = groundTopAt(world.level.ground, enemy.x) ?? feet;
     }
   }

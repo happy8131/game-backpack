@@ -48,10 +48,15 @@ const AMBER: Skin = { soil: 'amber-soil', strip: 'amber-strip', rocks: 'amber-ro
 // 호박빛 동굴은 땅속으로 이만큼 내려갈 때마다 한 겹씩 어두워진다
 const SHADE_STEP = 34;
 const SHADE_LAYERS = 4;
+// 광산의 석탄 땅은 금세 캄캄해진다
+const MINE: Skin = { soil: 'mine-soil', strip: 'mine-strip', rocks: 'rocks' };
+const MINE_STEP = 16;
+const MINE_LAYERS = 7;
 
 function skinOf(world: JungleWorld, cave: boolean): Skin {
   'worklet';
   if (world.level.scene === 'amber') return cave ? VIOLET : AMBER;
+  if (world.level.scene === 'mine' && !cave) return MINE;
   return cave ? CAVE : FOREST;
 }
 
@@ -100,7 +105,7 @@ function drawCliff(ctx: DrawContext, sprites: JungleSprites, skin: Skin, x: numb
 }
 
 // 조각 끝이 드러나 있으면 이웃 땅 높이 (아무것도 없으면 화면 아래), 이어져 있으면 null
-function openEdge(world: JungleWorld, piece: GroundPiece, side: -1 | 1): number | null {
+export function openEdge(world: JungleWorld, piece: GroundPiece, side: -1 | 1): number | null {
   'worklet';
   if (side < 0 ? piece.joinL : piece.joinR) return null;
   const x = side < 0 ? piece.x - 1 : piece.x + piece.width + 1;
@@ -174,8 +179,16 @@ export function drawStageGround(ctx: DrawContext, world: JungleWorld, sprites: J
         fillBox(ctx, { x: from, y, width: to - from, height: Math.max(0, bottom - y) }, 'rgba(4, 2, 3, 0.16)');
       }
     }
+    const mine = world.level.scene === 'mine' && !cave;
+    if (mine) {
+      for (let k = 1; k <= MINE_LAYERS; k++) {
+        const y = highest + MINE_STEP * k;
+        fillBox(ctx, { x: from, y, width: to - from, height: Math.max(0, bottom - y) }, 'rgba(3, 2, 3, 0.2)');
+      }
+    }
     if (dark) setShade(ctx, SHADE.cliff);
-    if (!cave || amber) {
+    // 광산의 턱 옆면은 나무로 막는다 (draw-mine.ts)
+    if (!mine && (!cave || amber)) {
       const openL = openEdge(world, piece, -1);
       const openR = openEdge(world, piece, 1);
       if (openL !== null) drawCliff(ctx, sprites, skin, piece.x, pieceTop(piece, piece.x) + 6, openL, false);

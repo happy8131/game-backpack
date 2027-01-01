@@ -3,7 +3,8 @@
 // 19-3c2: 박쥐 (천장에 매달려 있다가 덮쳐 내려옴), 천산갑 (가까이 오면 몸을 말고 굴러 돌진, 말았을 때는 코코넛으로만)
 // 2027-01-01 (동굴 6): 뱀 (기어 다니다 앞쪽 가까이 오면 움츠렸다가 낮게 뛰어듦), 도마뱀 (계단을 폴짝폴짝 뛰어 오간다)
 // 19-3c3: 거북 (가까이 오면 앞으로 콱 문다, 구르면 다침)
-export type EnemyKind = 'mole' | 'frog' | 'beetle' | 'wasp' | 'parrot' | 'bat' | 'pangolin' | 'turtle' | 'snake' | 'lizard';
+// 2027-01-02 (동굴 7): 천산갑 파수꾼 (절대 못 잡음, STOP 통으로 재운다. guard.ts), 입 큰 도롱뇽 (기어 다님, 다 잡힘)
+export type EnemyKind = 'mole' | 'frog' | 'beetle' | 'wasp' | 'parrot' | 'bat' | 'pangolin' | 'turtle' | 'snake' | 'lizard' | 'guard' | 'newt';
 
 export type EnemySpec = {
   width: number;
@@ -31,6 +32,8 @@ export const ENEMY_SPECS: Record<EnemyKind, EnemySpec> = {
   turtle: { width: 30, height: 20, speed: 28, stompable: true, rollable: false, armored: false, flying: false },
   snake: { width: 32, height: 14, speed: 42, stompable: true, rollable: true, armored: false, flying: false },
   lizard: { width: 24, height: 24, speed: 0, stompable: true, rollable: true, armored: false, flying: false },
+  guard: { width: 28, height: 50, speed: 75, stompable: false, rollable: false, armored: false, flying: false },
+  newt: { width: 34, height: 15, speed: 34, stompable: true, rollable: true, armored: false, flying: false },
 };
 
 // 개구리: 이 간격으로 이 빠르기로 뛰어오른다

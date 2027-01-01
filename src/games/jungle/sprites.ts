@@ -51,6 +51,18 @@ export type JungleSpriteName =
   | 'lizard-crouch'
   | 'lizard-leap'
   | 'lizard-fall'
+  | 'guard-walk1'
+  | 'guard-walk2'
+  | 'guard-walk3'
+  | 'guard-walk4'
+  | 'guard-doze'
+  | 'guard-curl'
+  | 'guard-ball1'
+  | 'guard-ball2'
+  | 'newt-walk1'
+  | 'newt-walk2'
+  | 'newt-walk3'
+  | 'newt-walk4'
   | 'frog-idle'
   | 'frog-jump'
   | 'beetle-idle'
@@ -170,6 +182,18 @@ export const JUNGLE_SPRITE_SOURCES: Record<JungleSpriteName | StageSpriteName, n
   'lizard-crouch': require('@/assets/images/games/jungle/mobs/lizard/lizard-crouch.png'),
   'lizard-leap': require('@/assets/images/games/jungle/mobs/lizard/lizard-leap.png'),
   'lizard-fall': require('@/assets/images/games/jungle/mobs/lizard/lizard-fall.png'),
+  'guard-walk1': require('@/assets/images/games/jungle/mobs/guard/guard-walk1.png'),
+  'guard-walk2': require('@/assets/images/games/jungle/mobs/guard/guard-walk2.png'),
+  'guard-walk3': require('@/assets/images/games/jungle/mobs/guard/guard-walk3.png'),
+  'guard-walk4': require('@/assets/images/games/jungle/mobs/guard/guard-walk4.png'),
+  'guard-doze': require('@/assets/images/games/jungle/mobs/guard/guard-doze.png'),
+  'guard-curl': require('@/assets/images/games/jungle/mobs/guard/guard-curl.png'),
+  'guard-ball1': require('@/assets/images/games/jungle/mobs/guard/guard-ball1.png'),
+  'guard-ball2': require('@/assets/images/games/jungle/mobs/guard/guard-ball2.png'),
+  'newt-walk1': require('@/assets/images/games/jungle/mobs/newt/newt-walk1.png'),
+  'newt-walk2': require('@/assets/images/games/jungle/mobs/newt/newt-walk2.png'),
+  'newt-walk3': require('@/assets/images/games/jungle/mobs/newt/newt-walk3.png'),
+  'newt-walk4': require('@/assets/images/games/jungle/mobs/newt/newt-walk4.png'),
   'frog-idle': require('@/assets/images/games/jungle/mobs/frog/frog-idle.png'),
   'frog-jump': require('@/assets/images/games/jungle/mobs/frog/frog-jump.png'),
   'beetle-idle': require('@/assets/images/games/jungle/mobs/beetle/beetle-idle.png'),

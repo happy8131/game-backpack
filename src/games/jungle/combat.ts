@@ -3,6 +3,7 @@ import { hurtPlayer } from './damage';
 import { defeatEnemy, ramEnemy } from './defeat';
 import { enemyBox } from './enemies';
 import { ENEMY_SPECS } from './enemy-specs';
+import { guardHarmless } from './guard';
 import { HERO_SPECS } from './heroes';
 import { addStompImpact } from './impacts';
 import { BOUNCE_GRACE, ROLL_EXTEND, STOMP_BOUNCE, STOMP_BOUNCE_HELD, STOMP_TOLERANCE } from './physics';
@@ -39,6 +40,12 @@ export function resolveCombat(world: JungleWorld, prevBottom: number, jumpHeld: 
     if (!enemy.alive) continue;
     const box = enemyBox(enemy);
     if (!boxesOverlap(body, box)) continue;
+    // 파수꾼: 잠들었으면 그냥 지나가고, 깨어 있으면 무엇을 해도 다친다
+    if (enemy.kind === 'guard') {
+      if (launched || guardHarmless(world, enemy)) continue;
+      hurtPlayer(world, events);
+      return;
+    }
     if (launched) {
       defeatEnemy(world, enemy, player.facing, events);
       continue;

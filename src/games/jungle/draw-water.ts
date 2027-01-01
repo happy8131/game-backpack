@@ -29,6 +29,8 @@ export function drawFloats(ctx: DrawContext, world: JungleWorld): void {
   'worklet';
   for (let i = 0; i < world.floats.length; i++) {
     const item = world.floats[i];
+    // 바위섬은 draw-mine.ts가 그린다
+    if (item.kind === 'isle') continue;
     if (item.x < world.cameraX - 80 || item.x > world.cameraX + JUNGLE_WORLD_SIZE.width + 80) continue;
     const half = item.width / 2;
     if (item.kind === 'log') {

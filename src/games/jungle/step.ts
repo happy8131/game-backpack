@@ -12,6 +12,7 @@ import { tryEnterBonus, updateBonus } from './bonus-room';
 import { stepOnClimb, tryGrabClimb, updateClimbs } from './climbs';
 import { tryEnterDoor } from './secret-doors';
 import { collectStatues } from './statues';
+import { resetGoStop, updateGoStop } from './go-stop';
 import { updateImpacts } from './impacts';
 import { updatePickups } from './pickups';
 import { updateBoulders } from './boulders';
@@ -123,6 +124,7 @@ function stepRunning(world: JungleWorld, dt: number, touch: TouchInput, events: 
   const prevBottom = world.player.y;
   movePlayer(world, dt, touch, action, events);
   updateTires(world, dt, prevBottom, action.jumpPressed, action.jumpHeld, events);
+  updateGoStop(world, dt, events);
   smashWalls(world, events);
   updateBoulders(world, dt, prevBottom, events);
   updateFloats(world, dt, prevBottom, events);
@@ -200,6 +202,7 @@ export function stepJungle(world: JungleWorld, dt: number, touch: TouchInput, ev
       if ((world.phase as string) === 'running') {
         resetBoss(world);
         resetGates(world);
+        resetGoStop(world);
         resetStalactites(world);
         world.seeds = [];
         world.bonusRoom = -1;

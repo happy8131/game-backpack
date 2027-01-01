@@ -12,6 +12,7 @@ import type {
   PropPlacement,
   JungleLevel,
   LevelTheme,
+  MinePlacement,
   PlatformPiece,
   RoofPiece,
   SceneMood,
@@ -106,6 +107,8 @@ export type JungleEnemy = {
   // 종유석에 매달린 박쥐: 덮친 뒤 제자리로 돌아온다. reach = 이번에 내려갈 깊이
   roost: boolean;
   reach: number;
+  // 올라서 있는 바위섬의 floats 번호 (-1이면 땅)
+  float: number;
   // 말벌 여왕이 부른 졸개 (다시 시작하면 없어진다, 19-3c4)
   minion?: boolean;
 };
@@ -188,6 +191,9 @@ export type JunglePickup = { x: number; y: number; time: number };
 // isle = 움직이는 바위섬에 얹힘: 처음 밟으면 moving이 켜져 to까지 간다
 export type JungleTire = { x: number; y: number; time: number; late: number; isle: boolean; moving: boolean; to: number; speed: number };
 
+// 매달린 GO/STOP 통 (go-stop.ts): time = 친 뒤 흐른 시간 (출렁이는 그림)
+export type JungleSwitch = { x: number; y: number; touching: boolean; time: number };
+
 export type JungleVine = { x: number; y: number; length: number; phase: number };
 
 // 깨지는 벽 (19-3c1): piece는 level.ground 안 땅 조각 번호 (부수면 그 조각을 치운다)
@@ -202,8 +208,13 @@ export type JungleStalactite = { x: number; y: number; vy: number; state: 'hang'
 export type JungleLetter = { x: number; y: number; taken: boolean };
 // 굴러가는 바위 (y는 바닥 높이)
 // 물 위 발판 (19-3c3): 통나무(흘러감) / 물기둥(오르내림). top은 윗면 높이, solid가 거짓이면 밟을 수 없다(물속)
+// 떠다니는 바위섬의 밟는 폭
+const ISLE_WIDTH = 66;
+
 export type JungleFloat = {
-  kind: 'log' | 'spout';
+  // isle = 떠다니는 바위섬: 가운데(from, peak)에서 to·rise만큼 오가고 speed는 1초에 도는 각도
+  kind: 'log' | 'spout' | 'isle';
+  rise?: number;
   x: number;
   top: number;
   width: number;
@@ -343,6 +354,10 @@ export type JungleEvent =
   | { type: 'lizardHop' }
   | { type: 'tire'; high: boolean }
   | { type: 'pangolinCurl' }
+  // GO/STOP 통을 침, 깨기 전 째깍, 다시 GO
+  | { type: 'stopHit' }
+  | { type: 'stopTick' }
+  | { type: 'goAgain' }
   | { type: 'spoutLaunch' }
   | { type: 'turtleBite' }
   | { type: 'bossWave' }
@@ -375,6 +390,7 @@ export type JungleWorld = {
     ceiling: number;
     roofs: readonly RoofPiece[];
     frontPillars: readonly number[];
+    mine: MinePlacement | null;
     // 비탈이 있는 코스인지
     sloped: boolean;
   };
@@ -395,6 +411,9 @@ export type JungleWorld = {
   // 점프를 누른 뒤 타이어에 닿을 때까지 기억해 두는 남은 시간
   tirePress: number;
   enemies: JungleEnemy[];
+  // GO/STOP 통과 STOP이 남은 시간 (0이면 GO)
+  switches: JungleSwitch[];
+  stopTime: number;
   coconuts: JungleCoconut[];
   fruits: JungleFruit[];
   balloons: JungleBalloon[];
@@ -565,6 +584,7 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
       timer: (placement.x % 97) / 97,
       roost: placement.roost ?? false,
       reach: 0,
+      float: placement.isle === undefined ? -1 : (level.logs ?? []).length + (level.spouts ?? []).length + placement.isle,
     };
   });
   // 나무통과 쇠통은 크기가 같다
@@ -640,6 +660,7 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
       ceiling: level.ceiling ?? 0,
       roofs: level.roofs ?? [],
       frontPillars: level.frontPillars ?? [],
+      mine: level.mine ?? null,
       sloped: level.ground.some((piece) => piece.end !== undefined),
     },
     player,
@@ -669,6 +690,8 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
     tires: (level.tires ?? []).map((item): JungleTire => ({ x: item.x, y: item.y ?? groundTopAt(level.ground, item.x) ?? 215, time: 9, late: 0, isle: item.isle !== undefined, moving: false, to: item.isle?.to ?? item.x, speed: item.isle?.speed ?? 0 })),
     tirePress: 0,
     enemies,
+    switches: (level.mine?.switches ?? []).map((item) => ({ x: item.x, y: item.y, touching: false, time: 9 })),
+    stopTime: 0,
     coconuts,
     fruits: level.fruits.map((fruit) => ({ x: fruit.x, y: fruit.y, value: fruit.value ?? 1, taken: false })),
     balloons: level.balloons.map((item) => ({ kind: item.kind, x: item.x, y: item.y, taken: false })),
@@ -737,6 +760,19 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
         speed: 0,
         peak: item.top,
         phase: item.phase ?? 0,
+      })),
+      ...(level.isles ?? []).map((item) => ({
+        kind: 'isle' as const,
+        x: item.x,
+        top: item.y,
+        width: ISLE_WIDTH,
+        solid: true,
+        from: item.x,
+        to: item.dx ?? 0,
+        speed: (Math.PI * 2) / item.seconds,
+        peak: item.y,
+        rise: item.dy ?? 0,
+        phase: (item.phase ?? 0) * Math.PI * 2,
       })),
     ],
     floatRide: -1,

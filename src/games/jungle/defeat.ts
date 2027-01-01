@@ -6,7 +6,8 @@ import type { JungleEnemy, JungleEvent, JungleWorld } from './world';
 // 적 쓰러뜨리기 (worklet): 점수, 튕겨 날아가는 모습, 별 조각
 export function defeatEnemy(world: JungleWorld, enemy: JungleEnemy, direction: number, events: JungleEvent[]): void {
   'worklet';
-  if (!enemy.alive) return;
+  // 파수꾼은 무엇으로도 못 잡는다
+  if (!enemy.alive || enemy.kind === 'guard') return;
   enemy.alive = false;
   enemy.defeatTime = 0;
   enemy.vx = direction * 120;
@@ -34,7 +35,7 @@ const RAM_UP_SPEED = 215;
 // 멧돼지가 들이받아 쓰러뜨리기: 큰 별이 터지고 적은 빙글빙글 돌며 앞으로 날아간다
 export function ramEnemy(world: JungleWorld, enemy: JungleEnemy, events: JungleEvent[]): void {
   'worklet';
-  if (!enemy.alive) return;
+  if (!enemy.alive || enemy.kind === 'guard') return;
   const player = world.player;
   enemy.alive = false;
   enemy.defeatTime = 0;

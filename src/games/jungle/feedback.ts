@@ -81,6 +81,17 @@ export function playJungleFeedback(event: JungleEvent): void {
     case 'frogHop':
       jungleSounds.play('frog');
       break;
+    case 'stopHit':
+      jungleSounds.play('stopHit');
+      vibrate('medium');
+      break;
+    case 'stopTick':
+      jungleSounds.play('stopTick');
+      break;
+    case 'goAgain':
+      jungleSounds.play('goAgain');
+      vibrate('light');
+      break;
     case 'snakeHiss':
       jungleSounds.play('hiss');
       break;

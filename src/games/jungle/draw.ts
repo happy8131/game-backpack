@@ -12,6 +12,8 @@ import { drawEnemies } from './draw-enemies';
 import { drawBonusTimer, drawSeeds } from './draw-extras';
 import { drawImpacts } from './draw-impacts';
 import { drawLair } from './draw-lair';
+import { drawMineBacks, drawMineHangings, drawMineIsles, drawMineSides } from './draw-mine';
+import { drawMineLight } from './draw-mine-light';
 import { drawPlayer } from './draw-player';
 import { drawAnimals } from './draw-rides';
 import { drawScenery } from './draw-scenery';
@@ -35,6 +37,9 @@ import { clearShade, inDarkRoom, setShade, SHADE } from './room-shade';
 import type { JungleSprites } from './sprites';
 import type { JungleWorld } from './world';
 
+// 광산에서 물건을 미리 밝히는 정도
+const MINE_LIFT = 1.55;
+
 // 정글 모험 그리기 (worklet): 배경은 화면 기준, 나머지는 화면을 cameraX만큼 옮겨 코스 좌표로 그린다
 export function drawJungleWorld(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites): void {
   'worklet';
@@ -49,10 +54,12 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld, sprites: J
   drawFloats(ctx, world);
   if (scene) {
     drawFinishMountain(ctx, world, sprites);
+    drawMineBacks(ctx, world, sprites);
     drawStagePlatformsBack(ctx, world, sprites);
     drawClimbs(ctx, world, sprites);
     drawRoomPit(ctx, world, sprites);
     drawStageGround(ctx, world, sprites);
+    drawMineSides(ctx, world, sprites);
     drawStagePlatforms(ctx, world, sprites);
     drawRoomHoles(ctx, world, sprites);
     drawLair(ctx, world, sprites);
@@ -68,6 +75,12 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld, sprites: J
   // 어두운 방: 주인공·과일·연기까지 그늘지게 (타이어 섬은 잘 보이게 그림 자체에 빛을 넣었다)
   const shaded = inDarkRoom(world);
   if (shaded) setShade(ctx, SHADE.things);
+  // 광산: 빛을 씌우면 어두워지는 만큼 주인공·적·물건을 미리 밝게 그린다
+  const mine = world.level.mine !== null;
+  if (mine) {
+    setShade(ctx, MINE_LIFT, 0);
+    drawMineIsles(ctx, world, sprites);
+  }
   drawWalls(ctx, world, sprites);
   drawBoxes(ctx, world, sprites);
   drawFruits(ctx, world, sprites);
@@ -108,6 +121,11 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld, sprites: J
   drawSeeds(ctx, world, sprites);
   drawWaves(ctx, world);
   drawFirefly(ctx, world);
+  if (mine) {
+    drawMineHangings(ctx, world, sprites);
+    clearShade(ctx);
+    drawMineLight(ctx, world, sprites);
+  }
   drawPickups(ctx, world, sprites);
   drawImpacts(ctx, world, sprites);
   drawParticles(ctx, world.particles);

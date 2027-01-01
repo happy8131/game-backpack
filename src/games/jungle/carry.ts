@@ -1,7 +1,9 @@
 import { hitBoxWithCoconut } from './boxes';
 import { carryRadius, isBarrel } from './carry-specs';
 import { breakCoconut } from './coconut-break';
+import { hurtPlayer } from './damage';
 import { enemyBox } from './enemies';
+import { guardHarmless } from './guard';
 import {
   COCONUT_GRAVITY,
   COCONUT_MAX_KILLS,
@@ -131,6 +133,12 @@ function stepThrown(world: JungleWorld, coconut: JungleCoconut, dt: number, even
     const box = enemyBox(enemy);
     if (coconut.x + r < box.x || coconut.x - r > box.x + box.width) continue;
     if (coconut.y + r < box.y || coconut.y - r > box.y + box.height) continue;
+    // 파수꾼: 자면 넘어 지나가고, 깨어 있으면 통·상자만 깨진다
+    if (enemy.kind === 'guard') {
+      if (guardHarmless(world, enemy)) continue;
+      breakCoconut(world, coconut, events);
+      return;
+    }
     defeatEnemy(world, enemy, coconut.vx > 0 ? 1 : -1, events);
     coconut.kills += 1;
     // 나무통과 짝 상자는 적 하나에 맞으면 깨진다
@@ -155,6 +163,17 @@ export function hitWithHeldCoconut(world: JungleWorld, events: JungleEvent[]): v
     const box = enemyBox(enemy);
     if (coconut.x + r < box.x || coconut.x - r > box.x + box.width) continue;
     if (coconut.y + r < box.y || coconut.y - r > box.y + box.height) continue;
+    // 깨어 있는 파수꾼은 통·상자로 막지 못한다: 깨지면서 주인공도 맞는다
+    if (enemy.kind === 'guard') {
+      if (world.invincible > 0 || guardHarmless(world, enemy)) continue;
+      hurtPlayer(world, events);
+      if (coconut.state !== 'held') return;
+      player.carrying = -1;
+      // 혼자 쓰러졌으면 상자 속 짝은 나오지 않는다 (다시 시작할 때 상자가 돌아온다)
+      if (coconut.kind === 'partner') coconut.state = 'broken';
+      else breakCoconut(world, coconut, events);
+      return;
+    }
     defeatEnemy(world, enemy, player.facing, events);
     player.carrying = -1;
     breakCoconut(world, coconut, events);

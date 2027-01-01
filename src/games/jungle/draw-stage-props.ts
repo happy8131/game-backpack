@@ -33,7 +33,7 @@ export function drawFinishMountain(ctx: DrawContext, world: JungleWorld, sprites
     drawStanding(ctx, sprites['door-rock'], x, y + 2);
     return;
   }
-  if (world.level.scene === 'amber') {
+  if (world.level.scene === 'amber' || world.level.scene === 'mine') {
     const exit = sprites['amber-exit'];
     if (exit) drawCell(ctx, exit, 0, 0, exit.width(), exit.height(), x - EXIT_DOOR / DOT, y - EXIT_GROUND / DOT);
     return;

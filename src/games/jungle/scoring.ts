@@ -14,7 +14,7 @@ function countSecretFruits(level: JungleLevel): number {
     .reduce((sum, fruit) => sum + (fruit.value ?? 1), 0);
 }
 
-// 만점 기준 점수: 과일을 다 줍고 적을 다 잡았을 때 (별은 이 점수 대비 비율로, ../score-stars.ts)
+// 만점 기준 점수: 과일을 다 줍고 (못 잡는 파수꾼을 뺀) 적을 다 잡았을 때 (별은 이 점수 대비 비율로, ../score-stars.ts)
 export function getJungleBaseScore(level: JungleLevel): number {
-  return (countFruits(level) - countSecretFruits(level)) * FRUIT_POINTS + level.enemies.length * ENEMY_POINTS;
+  return (countFruits(level) - countSecretFruits(level)) * FRUIT_POINTS + level.enemies.filter((enemy) => enemy.kind !== 'guard').length * ENEMY_POINTS;
 }

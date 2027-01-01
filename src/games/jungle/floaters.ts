@@ -51,6 +51,13 @@ function moveFloat(world: JungleWorld, item: JungleFloat, dt: number): void {
     item.solid = true;
     return;
   }
+  // 바위섬: 가운데에서 부드럽게 오간다
+  if (item.kind === 'isle') {
+    const swing = Math.sin(world.time * item.speed + item.phase);
+    item.x = item.from + item.to * swing;
+    item.top = item.peak + (item.rise ?? 0) * swing;
+    return;
+  }
   item.top = spoutTop(item, spoutTime(world, item));
   item.solid = item.top < WATER_SURFACE - 4;
 }
