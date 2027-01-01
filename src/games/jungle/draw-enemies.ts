@@ -1,5 +1,5 @@
 import type { DrawContext } from '../action/drawing';
-import { ENEMY_DEFEAT_SECONDS, ENEMY_SPECS, TURTLE_BITE_SECONDS } from './enemy-specs';
+import { BAT_SWOOP_SECONDS, ENEMY_DEFEAT_SECONDS, ENEMY_SPECS, TURTLE_BITE_SECONDS } from './enemy-specs';
 import { drawPoseSprite, flapFrame, walkFrame } from './sprite-poses';
 import type { JungleSpriteName, JungleSprites } from './sprites';
 import type { JungleEnemy, JungleWorld } from './world';
@@ -11,6 +11,7 @@ const MOLE_STRIDE = 3.6;
 const BEETLE_STRIDE = 2.7;
 const PANGOLIN_STRIDE = 3.2;
 const TURTLE_STRIDE = 3.3;
+const SNAKE_STRIDE = 6.4;
 // 1초에 날갯짓 그림이 바뀌는 횟수
 const WASP_FLAPS = 22;
 const PARROT_FLAPS = 8;
@@ -44,13 +45,21 @@ function enemyPose(enemy: JungleEnemy, time: number): JungleSpriteName {
     case 'turtle':
       if (!enemy.alive) return 'turtle-idle';
       return enemy.action > 0 ? 'turtle-bite' : `turtle-walk${walkFrame(enemy.x, TURTLE_STRIDE)}`;
+    case 'snake':
+      if (!enemy.alive || enemy.vy !== 0) return 'snake-leap';
+      return enemy.action > 0 ? 'snake-coil' : `snake-walk${walkFrame(enemy.x, SNAKE_STRIDE)}`;
+    case 'lizard':
+      if (enemy.alive && enemy.vy === 0) return 'lizard-crouch';
+      return enemy.alive && enemy.vy < 0 ? 'lizard-leap' : 'lizard-fall';
   }
 }
 
 function drawOne(ctx: DrawContext, enemy: JungleEnemy, world: JungleWorld, sprites: JungleSprites): void {
   'worklet';
   const toPlayer = world.player.x < enemy.x ? -1 : 1;
-  const face = enemy.kind === 'frog' || enemy.kind === 'wasp' || enemy.kind === 'parrot' ? toPlayer : enemy.vx >= 0 ? 1 : -1;
+  // 제자리로 돌아가는 박쥐는 가는 쪽을 본다
+  const returning = enemy.roost && enemy.action > 0 && enemy.action < BAT_SWOOP_SECONDS / 2;
+  const face = returning ? (enemy.vx >= 0 ? -1 : 1) : enemy.kind === 'frog' || enemy.kind === 'wasp' || enemy.kind === 'parrot' ? toPlayer : enemy.vx >= 0 ? 1 : -1;
   const name = enemyPose(enemy, world.time);
   let x = enemy.x;
   if (name === 'turtle-bite') x += face * TURTLE_LUNGE * Math.min(1, (TURTLE_BITE_SECONDS - enemy.action) / TURTLE_LUNGE_SECONDS);

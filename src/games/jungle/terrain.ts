@@ -1,4 +1,4 @@
-import type { GroundPiece, PlatformPiece } from './level';
+import type { GroundPiece, PlatformPiece, RoofPiece } from './level';
 
 // 땅·발판 판정 (worklet). 땅 조각은 위(top)부터 화면 아래 끝까지 꽉 찬 덩어리, 발판은 위에만 설 수 있는 얇은 판.
 // 비탈 (2026-12-31 정글 맵 개편): 땅 조각에 end가 있으면 왼쪽 top에서 오른쪽 end까지 부드럽게 휘어 이어진다.
@@ -83,6 +83,16 @@ export function blockHorizontal(
     } else if (bottom <= piece.top + 0.5) continue;
     // 오른쪽으로 가다 왼쪽 벽에, 왼쪽으로 가다 오른쪽 벽에
     return moving > 0 ? piece.x : piece.x + piece.width;
+  }
+  return null;
+}
+
+// 몸(left~right, 머리 높이 head)이 파고든 낮은 천장 (없으면 null)
+export function roofAt(roofs: readonly RoofPiece[], left: number, right: number, head: number): RoofPiece | null {
+  'worklet';
+  for (let i = 0; i < roofs.length; i++) {
+    const roof = roofs[i];
+    if (right > roof.x && left < roof.x + roof.width && head < roof.bottom) return roof;
   }
   return null;
 }

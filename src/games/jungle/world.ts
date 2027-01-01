@@ -13,6 +13,7 @@ import type {
   JungleLevel,
   LevelTheme,
   PlatformPiece,
+  RoofPiece,
   SceneMood,
   StatueKind,
 } from './level';
@@ -99,6 +100,9 @@ export type JungleEnemy = {
   action: number;
   // 개구리 점프·말벌 흔들림 시계
   timer: number;
+  // 종유석에 매달린 박쥐: 덮친 뒤 제자리로 돌아온다. reach = 이번에 내려갈 깊이
+  roost: boolean;
+  reach: number;
   // 말벌 여왕이 부른 졸개 (다시 시작하면 없어진다, 19-3c4)
   minion?: boolean;
 };
@@ -166,6 +170,9 @@ export type JungleStatue = { kind: StatueKind; x: number; y: number; taken: bool
 // 부딪힌 자리의 별 (impacts.ts). big이면 들이받기
 export type JungleImpact = { x: number; y: number; vx: number; time: number; big: boolean };
 export type JunglePickup = { x: number; y: number; time: number };
+
+// 고무 타이어 (tires.ts): y는 바닥, time = 밟힌 뒤 흐른 시간(그림), late = 밟은 뒤 늦게 눌러도 높이 뛰는 남은 시간
+export type JungleTire = { x: number; y: number; time: number; late: number };
 
 export type JungleVine = { x: number; y: number; length: number; phase: number };
 
@@ -317,6 +324,10 @@ export type JungleEvent =
   // 가까이 있는 개구리가 뛰어오름, 말벌이 흔들리며 날아듦 (멀리 있으면 안 낸다)
   | { type: 'frogHop' }
   | { type: 'waspBuzz' }
+  // 뱀이 움츠리며 쉭, 가까이 있는 도마뱀이 폴짝, 타이어를 밟음 (high면 점프를 눌러 높이)
+  | { type: 'snakeHiss' }
+  | { type: 'lizardHop' }
+  | { type: 'tire'; high: boolean }
   | { type: 'pangolinCurl' }
   | { type: 'spoutLaunch' }
   | { type: 'turtleBite' }
@@ -347,6 +358,8 @@ export type JungleWorld = {
     nightFrom: number;
     props: readonly PropPlacement[];
     ceiling: number;
+    roofs: readonly RoofPiece[];
+    frontPillars: readonly number[];
     // 비탈이 있는 코스인지
     sloped: boolean;
   };
@@ -363,6 +376,9 @@ export type JungleWorld = {
   boxes: JungleBox[];
   cannons: JungleCannon[];
   vines: JungleVine[];
+  tires: JungleTire[];
+  // 점프를 누른 뒤 타이어에 닿을 때까지 기억해 두는 남은 시간
+  tirePress: number;
   enemies: JungleEnemy[];
   coconuts: JungleCoconut[];
   fruits: JungleFruit[];
@@ -522,6 +538,8 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
       action: 0,
       // 개구리끼리 같이 뛰지 않게 시작 시계를 어긋나게
       timer: (placement.x % 97) / 97,
+      roost: placement.roost ?? false,
+      reach: 0,
     };
   });
   const throwKind: CarryKind = level.boss ? 'wood' : 'iron';
@@ -594,6 +612,8 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
       nightFrom: level.nightFrom ?? Number.MAX_VALUE,
       props: level.props ?? [],
       ceiling: level.ceiling ?? 0,
+      roofs: level.roofs ?? [],
+      frontPillars: level.frontPillars ?? [],
       sloped: level.ground.some((piece) => piece.end !== undefined),
     },
     player,
@@ -615,6 +635,8 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
       })
     ),
     vines: level.vines.map((item): JungleVine => ({ x: item.x, y: item.y, length: item.length, phase: item.phase ?? 0 })),
+    tires: (level.tires ?? []).map((item): JungleTire => ({ x: item.x, y: item.y ?? groundTopAt(level.ground, item.x) ?? 215, time: 9, late: 0 })),
+    tirePress: 0,
     enemies,
     coconuts,
     fruits: level.fruits.map((fruit) => ({ x: fruit.x, y: fruit.y, value: fruit.value ?? 1, taken: false })),
@@ -716,6 +738,12 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
 export function bodyHalfWidth(world: JungleWorld): number {
   'worklet';
   return (world.ride >= 0 ? RIDE_WIDTH : PLAYER_WIDTH) / 2;
+}
+
+// 선 몸의 키 (탔으면 동물까지). 낮은 천장 판정에 쓴다
+export function bodyHeight(world: JungleWorld): number {
+  'worklet';
+  return world.ride >= 0 ? RIDE_HEIGHT : PLAYER_HEIGHT;
 }
 
 // 주인공 몸 상자 (구를 때는 낮아지고, 탔으면 동물까지)

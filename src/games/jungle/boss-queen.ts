@@ -92,6 +92,8 @@ function callMinions(world: JungleWorld, boss: JungleBoss, events: JungleEvent[]
       rammed: false,
       action: 0,
       timer: k * 0.4,
+      roost: false,
+      reach: 0,
       minion: true,
     });
     spawnBurst(world.particles, { x, y, count: 8, colors: ['#ffd23f', '#3a2a10'], speed: 120, upward: false, size: 3, life: 0.35, gravity: false });

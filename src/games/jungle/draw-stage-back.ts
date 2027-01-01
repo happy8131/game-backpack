@@ -18,6 +18,7 @@ const LAYERS: Record<SceneMood | 'night' | 'cave', Layers> = {
   forest: { far: 'far-forest', near: 'near-forest', top: '#0b1a18', bottom: '#0c191b' },
   dusk: { far: 'far-dusk', near: 'near-dusk', top: '#17173f', bottom: '#0c191a' },
   night: { far: 'far-night', near: 'near-night', top: '#05060f', bottom: '#08111d' },
+  amber: { far: 'far-amber', near: 'near-amber', top: '#060405', bottom: '#090606' },
   lair: { far: 'far-lair', near: null, top: '#17110f', bottom: '#211814' },
   cave: { far: 'far-cave', near: null, top: '#0a0810', bottom: '#110b1a' },
 };
@@ -48,8 +49,8 @@ function drawLayers(ctx: DrawContext, sprites: JungleSprites, layers: Layers, ca
     fillBox(ctx, { x: left, y: 100, width: right - left, height: TALL }, layers.bottom);
   }
   tileArea(ctx, sprites[layers.far], left, 0, right, 1, -cameraX * FAR_RATE, LAYER_TOP - cameraY * 0.15, false, alpha);
-  // 깊은 숲: 가까운 나무 그림 위쪽은 어두운 나뭇잎 지붕으로 덮는다
-  if (layers.near === 'near-forest') fillBox(ctx, { x: left, y: -TALL, width: right - left, height: TALL + LAYER_TOP - cameraY * 0.4 + 1 }, layers.top);
+  // 깊은 숲·호박빛 동굴: 가까운 그림 위쪽은 어두운 지붕(천장)으로 덮는다
+  if (layers.near === 'near-forest' || layers.near === 'near-amber') fillBox(ctx, { x: left, y: -TALL, width: right - left, height: TALL + LAYER_TOP - cameraY * 0.4 + 1 }, layers.top);
   if (layers.near) tileArea(ctx, sprites[layers.near], left, 0, right, 1, -cameraX * NEAR_RATE, LAYER_TOP - cameraY * 0.4, false, alpha);
 }
 

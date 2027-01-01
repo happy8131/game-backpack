@@ -27,9 +27,9 @@ import {
   PEACOCK_GLIDE_SPEED,
   RIDE_SPECS,
 } from './ride-specs';
-import { blockHorizontal, iceUnder, landingTop, stickToSlope, supportAt } from './terrain';
+import { blockHorizontal, iceUnder, landingTop, roofAt, stickToSlope, supportAt } from './terrain';
 import { breakableWallAt, breakWall } from './walls';
-import { bodyHalfWidth, type JungleEvent, type JungleWorld } from './world';
+import { bodyHalfWidth, bodyHeight, type JungleEvent, type JungleWorld } from './world';
 
 // 주인공 움직임 (worklet): 걷기, 누르는 시간만큼 점프, 구르기(구르다 뛰기), 중력, 땅·발판에 서기, 벽에 막히기.
 // 19-3b: 주인공마다 빠르기가 다르고(heroes.ts), 탔으면 동물 빠르기·점프(ride-specs.ts), 날다람쥐 활강, 멧돼지 돌진
@@ -130,6 +130,11 @@ function moveHorizontal(world: JungleWorld, dt: number, events: JungleEvent[]): 
       blocked = blockHorizontal(world.level.ground, nextX - half, nextX + half, player.y, player.vx);
     }
   }
+  // 낮은 천장 바위의 옆면
+  if (blocked === null) {
+    const roof = roofAt(world.level.roofs, nextX - half, nextX + half, player.y - bodyHeight(world));
+    if (roof) blocked = player.vx > 0 ? roof.x : roof.x + roof.width;
+  }
   if (blocked !== null) {
     player.x = player.vx > 0 ? blocked - half : blocked + half;
     player.vx = 0;
@@ -173,7 +178,16 @@ function moveVertical(world: JungleWorld, dt: number, jumpHeld: boolean): void {
     player.vy = 0;
   }
   player.airTime += dt;
-  if (player.vy < 0) return;
+  if (player.vy < 0) {
+    // 낮은 천장에 머리를 부딪힌다
+    const roof = roofAt(world.level.roofs, player.x - half, player.x + half, player.y - bodyHeight(world));
+    if (roof) {
+      player.y = Math.min(prevBottom, roof.bottom + bodyHeight(world));
+      player.vy = 0;
+      player.rising = false;
+    }
+    return;
+  }
   player.rising = false;
   const top = landingTop(world.level.ground, world.level.platforms, player.x - half, player.x + half, prevBottom, player.y);
   if (top === null) return;

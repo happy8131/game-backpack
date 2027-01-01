@@ -14,6 +14,9 @@ const CABIN_FLOOR = 122;
 // 바위산 그림: 문 가운데 122줄, 땅 368줄
 const FINISH_DOOR = 122;
 const FINISH_GROUND = 368;
+// 호박빛 동굴 출구 그림: 문 가운데 100줄, 땅 225줄
+const EXIT_DOOR = 100;
+const EXIT_GROUND = 225;
 
 function inView(world: JungleWorld, x: number, margin: number): boolean {
   'worklet';
@@ -28,6 +31,11 @@ export function drawFinishMountain(ctx: DrawContext, world: JungleWorld, sprites
   const y = groundTopAt(world.level.ground, x) ?? 215;
   if (world.level.scene === 'lair') {
     drawStanding(ctx, sprites['door-rock'], x, y + 2);
+    return;
+  }
+  if (world.level.scene === 'amber') {
+    const exit = sprites['amber-exit'];
+    if (exit) drawCell(ctx, exit, 0, 0, exit.width(), exit.height(), x - EXIT_DOOR / DOT, y - EXIT_GROUND / DOT);
     return;
   }
   const image = sprites['finish-cave'];

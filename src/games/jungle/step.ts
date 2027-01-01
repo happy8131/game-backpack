@@ -27,6 +27,7 @@ import { groundTopAt } from './terrain';
 import { startCharge, startRoll, stepPlayer, type JungleAction } from './player';
 import { checkProgress, collectBalloons, collectFruits } from './progress';
 import { mountStanding, updateAnimals } from './rides';
+import { updateTires } from './tires';
 import { recordTrail, swapHeroes, updateFleers } from './team';
 import { stepOnVine, tryGrabVine, updateVineTimer } from './vines';
 import type { JungleEvent, JungleWorld } from './world';
@@ -108,6 +109,7 @@ function stepRunning(world: JungleWorld, dt: number, touch: TouchInput, events: 
   if (touch.swapPresses > 0) swapHeroes(world, events);
   const prevBottom = world.player.y;
   movePlayer(world, dt, touch, action, events);
+  updateTires(world, dt, prevBottom, action.jumpPressed, action.jumpHeld, events);
   smashWalls(world, events);
   updateBoulders(world, dt, prevBottom, events);
   updateFloats(world, dt, prevBottom, events);

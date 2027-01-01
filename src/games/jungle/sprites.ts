@@ -42,6 +42,15 @@ export type JungleSpriteName =
   | `peacock-flap${1 | 2 | 3}`
   | 'mole-idle'
   | `mole-walk${1 | 2 | 3 | 4}`
+  | 'snake-walk1'
+  | 'snake-walk2'
+  | 'snake-walk3'
+  | 'snake-walk4'
+  | 'snake-coil'
+  | 'snake-leap'
+  | 'lizard-crouch'
+  | 'lizard-leap'
+  | 'lizard-fall'
   | 'frog-idle'
   | 'frog-jump'
   | 'beetle-idle'
@@ -152,6 +161,15 @@ export const JUNGLE_SPRITE_SOURCES: Record<JungleSpriteName | StageSpriteName, n
   'mole-walk2': require('@/assets/images/games/jungle/mole-walk2.png'),
   'mole-walk3': require('@/assets/images/games/jungle/mole-walk3.png'),
   'mole-walk4': require('@/assets/images/games/jungle/mole-walk4.png'),
+  'snake-walk1': require('@/assets/images/games/jungle/snake-walk1.png'),
+  'snake-walk2': require('@/assets/images/games/jungle/snake-walk2.png'),
+  'snake-walk3': require('@/assets/images/games/jungle/snake-walk3.png'),
+  'snake-walk4': require('@/assets/images/games/jungle/snake-walk4.png'),
+  'snake-coil': require('@/assets/images/games/jungle/snake-coil.png'),
+  'snake-leap': require('@/assets/images/games/jungle/snake-leap.png'),
+  'lizard-crouch': require('@/assets/images/games/jungle/lizard-crouch.png'),
+  'lizard-leap': require('@/assets/images/games/jungle/lizard-leap.png'),
+  'lizard-fall': require('@/assets/images/games/jungle/lizard-fall.png'),
   'frog-idle': require('@/assets/images/games/jungle/frog-idle.png'),
   'frog-jump': require('@/assets/images/games/jungle/frog-jump.png'),
   'beetle-idle': require('@/assets/images/games/jungle/beetle-idle.png'),

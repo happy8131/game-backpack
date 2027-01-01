@@ -15,6 +15,10 @@ export function playJungleFeedback(event: JungleEvent): void {
     case 'vineJump':
       jungleSounds.play('jump');
       break;
+    case 'tire':
+      jungleSounds.play(event.high ? 'tireHigh' : 'tire');
+      vibrate(event.high ? 'light' : 'selection');
+      break;
     case 'flap':
       jungleSounds.play('flap');
       vibrate('selection');
@@ -76,6 +80,12 @@ export function playJungleFeedback(event: JungleEvent): void {
     // 공격하는 소리 (진동은 맞았을 때만)
     case 'frogHop':
       jungleSounds.play('frog');
+      break;
+    case 'snakeHiss':
+      jungleSounds.play('hiss');
+      break;
+    case 'lizardHop':
+      jungleSounds.play('lizard');
       break;
     case 'waspBuzz':
       jungleSounds.play('buzz');

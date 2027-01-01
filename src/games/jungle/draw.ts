@@ -21,8 +21,10 @@ import { drawFlags, drawGround } from './draw-terrain';
 import { drawClimbs } from './draw-climbs';
 import { drawRain } from './draw-rain';
 import { drawStageBack, nightAmount } from './draw-stage-back';
+import { drawBatSpikes, drawFrontPillars } from './draw-stage-front';
 import { drawStageGround, drawStagePlatforms, drawStagePlatformsBack } from './draw-stage-ground';
 import { drawDoors, drawFinishMountain, drawStageFlags } from './draw-stage-props';
+import { drawTires } from './draw-tires';
 import { drawWalls } from './draw-walls';
 import { DRAW_BLEED, JUNGLE_WORLD_SIZE, WATER_SURFACE } from './physics';
 import type { JungleSprites } from './sprites';
@@ -49,6 +51,8 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld, sprites: J
     drawLair(ctx, world, sprites);
     drawDoors(ctx, world, sprites);
     drawStageFlags(ctx, world, sprites);
+    drawBatSpikes(ctx, world, sprites);
+    drawTires(ctx, world, sprites);
   } else {
     drawGround(ctx, world);
     drawFlags(ctx, world);
@@ -96,6 +100,7 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld, sprites: J
   drawPickups(ctx, world, sprites);
   drawImpacts(ctx, world, sprites);
   drawParticles(ctx, world.particles);
+  drawFrontPillars(ctx, world, sprites);
   ctx.canvas.restore();
   // 어두운 판: 주인공 둘레만 밝게 (체력 막대·남은 시간은 덮지 않게 먼저)
   drawDarkness(ctx, world);

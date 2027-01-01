@@ -96,6 +96,13 @@ export const CAMERA_FOLLOW = 8;
 export const SWAP_HIT_INVINCIBLE = 1.2;
 // 날다람쥐가 투구 쓴 적을 밟고 튕긴 직후 그 적과 다시 닿아도 봐주는 시간
 export const BOUNCE_GRACE = 0.15;
+// 고무 타이어 (2027-01-01 동굴 6): 밟는 높이(땅에서), 반폭. 그냥 밟으면 낮게(약 22), 점프를 누르면 높게(약 200) 튄다
+export const TIRE_TOP = 20;
+export const TIRE_HALF = 20;
+export const TIRE_LOW_SPEED = 300;
+export const TIRE_HIGH_SPEED = 900;
+// 닿기 조금 전·조금 뒤에 눌러도 높이 뛴다
+export const TIRE_PRESS_SECONDS = 0.15;
 // 상자 (짝 상자·동물 상자) 크기
 export const BOX_SIZE = 26;
 

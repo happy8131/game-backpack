@@ -98,6 +98,26 @@ module.exports = {
       { at: 0, samples: warble(210, 330, 0.08, 34, 0.3) },
       { at: 0.09, samples: warble(300, 200, 0.1, 30, 0.27) },
     ]),
+    // 뱀이 움츠리며 "쉬익"
+    hiss: () => mix(0.42, [
+      { at: 0, samples: noise(0.14, 0.9, 0.12, 131, 0.04) },
+      { at: 0.12, samples: noise(0.28, 0.95, 0.17, 132, 0.08) },
+    ]),
+    // 도마뱀이 폴짝: 짧고 작은 "찍" (자주 나므로 작게)
+    lizard: () => mix(0.14, [
+      { at: 0, samples: slide(620, 1050, 0.07, 0.1, 'triangle') },
+      { at: 0.01, samples: woodBlock(520, 0.08) },
+    ]),
+    // 고무 타이어: 살짝 "통", 높이 "또오잉"
+    tire: () => mix(0.16, [
+      { at: 0, samples: handDrum(210, 0.24, 133) },
+      { at: 0.01, samples: slide(250, 380, 0.11, 0.16) },
+    ]),
+    tireHigh: () => mix(0.42, [
+      { at: 0, samples: handDrum(180, 0.34, 134) },
+      { at: 0.01, samples: slide(220, 720, 0.16, 0.26) },
+      { at: 0.14, samples: warble(700, 980, 0.24, 24, 0.07, 0.01) },
+    ]),
     // 말벌 "위잉"
     buzz: () => warble(255, 300, 0.32, 26, 0.2, 0.09),
     // 박쥐가 덮침: 높은 "끼익" 두 번

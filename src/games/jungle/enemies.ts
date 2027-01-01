@@ -8,10 +8,20 @@ import {
   ENEMY_SPECS,
   FROG_HOP_INTERVAL,
   FROG_HOP_SPEED,
+  LIZARD_CROUCH_SECONDS,
+  LIZARD_GRAVITY,
+  LIZARD_SPEED_X,
+  LIZARD_SPEED_Y,
   PANGOLIN_CURL_SECONDS,
   PANGOLIN_REST_SECONDS,
   PANGOLIN_ROLL_SPEED,
   PANGOLIN_TRIGGER_RANGE,
+  SNAKE_COIL_SECONDS,
+  SNAKE_GRAVITY,
+  SNAKE_LEAP_SPEED_X,
+  SNAKE_LEAP_SPEED_Y,
+  SNAKE_REST_SECONDS,
+  SNAKE_TRIGGER_RANGE,
   TURTLE_BITE_RANGE,
   TURTLE_BITE_REACH,
   TURTLE_BITE_SECONDS,
@@ -93,6 +103,21 @@ function stepParrot(enemy: JungleEnemy, dt: number): void {
   enemy.y = enemy.baseY + Math.sin(enemy.timer * 3 + enemy.baseX) * 6;
 }
 
+// 제자리로 돌아오는 박쥐(roost)가 덮치기를 시작할 때: 주인공 쪽으로 갈 거리(vx)와 내려갈 깊이(reach)를 정한다.
+// 깊이는 지나는 길의 땅보다 낮아지지 않게
+function aimRoost(world: JungleWorld, enemy: JungleEnemy): void {
+  'worklet';
+  const player = world.player;
+  const target = Math.max(enemy.minX, Math.min(enemy.maxX, player.x));
+  enemy.vx = target - enemy.baseX || 1;
+  let lowest = player.y - 14;
+  for (let i = 0; i <= 8; i++) {
+    const top = groundTopAt(world.level.ground, enemy.baseX + (enemy.vx * i) / 8);
+    if (top !== null) lowest = Math.min(lowest, top - 22);
+  }
+  enemy.reach = Math.max(20, lowest - enemy.baseY);
+}
+
 // 박쥐 (19-3c2): 천장에 매달려 있다가 주인공이 가까이 오면 잠깐 퍼덕인 뒤 활 모양으로 덮쳐 내려와(가장 낮을 때 머리 높이) 반대쪽 천장에 다시 매달린다
 function stepBat(world: JungleWorld, enemy: JungleEnemy, dt: number, events?: JungleEvent[]): void {
   'worklet';
@@ -111,6 +136,10 @@ function stepBat(world: JungleWorld, enemy: JungleEnemy, dt: number, events?: Ju
     enemy.action -= dt;
     if (enemy.action <= BAT_SWOOP_SECONDS) {
       enemy.action = BAT_SWOOP_SECONDS;
+      if (enemy.roost) {
+        aimRoost(world, enemy);
+        return;
+      }
       // 수레 판은 수레가 갈 자리를 미리 겨냥한다 (뛰어넘는 맛)
       const lead = world.level.cart ? player.vx * (BAT_SWOOP_SECONDS / 2) : 0;
       const dx = player.x + lead - enemy.x;
@@ -122,6 +151,14 @@ function stepBat(world: JungleWorld, enemy: JungleEnemy, dt: number, events?: Ju
   }
   enemy.action = Math.max(0, enemy.action - dt);
   const progress = 1 - enemy.action / BAT_SWOOP_SECONDS;
+  if (enemy.roost) {
+    // 활처럼 내려갔다가 같은 종유석으로 돌아온다
+    const swing = Math.sin(Math.PI * progress);
+    enemy.x = enemy.baseX + enemy.vx * swing * swing;
+    enemy.y = enemy.baseY + enemy.reach * swing;
+    if (enemy.action <= 0) enemy.timer = 0;
+    return;
+  }
   enemy.x = Math.max(enemy.minX, Math.min(enemy.maxX, enemy.x + enemy.vx * dt));
   const floor = groundTopAt(world.level.ground, enemy.x) ?? 215;
   enemy.y = enemy.baseY + (floor - 22 - enemy.baseY) * Math.sin(Math.PI * progress);
@@ -173,6 +210,72 @@ function stepTurtle(world: JungleWorld, enemy: JungleEnemy, dt: number, events?:
   }
 }
 
+// 뱀 (2027-01-01): 기어 다니다가 앞쪽 가까이 오면 움츠렸다가 낮게 뛰어든다. 범위 밖으로는 안 나간다
+function stepSnake(world: JungleWorld, enemy: JungleEnemy, dt: number, events?: JungleEvent[]): void {
+  'worklet';
+  const floorAt = groundTopAt(world.level.ground, enemy.x) ?? enemy.baseY;
+  if (enemy.vy !== 0) {
+    // 뛰어드는 중
+    enemy.x = Math.max(enemy.minX, Math.min(enemy.maxX, enemy.x + enemy.vx * dt));
+    enemy.vy += SNAKE_GRAVITY * dt;
+    enemy.y += enemy.vy * dt;
+    const floor = groundTopAt(world.level.ground, enemy.x) ?? enemy.baseY;
+    if (enemy.vy > 0 && enemy.y >= floor) {
+      enemy.y = floor;
+      enemy.vy = 0;
+      enemy.vx = Math.sign(enemy.vx || 1) * ENEMY_SPECS.snake.speed;
+      enemy.timer = 0;
+    }
+    return;
+  }
+  enemy.y = floorAt;
+  if (enemy.action > 0) {
+    enemy.action = Math.max(0, enemy.action - dt);
+    if (enemy.action <= 0) {
+      enemy.vx = Math.sign(enemy.vx || 1) * SNAKE_LEAP_SPEED_X;
+      enemy.vy = -SNAKE_LEAP_SPEED_Y;
+    }
+    return;
+  }
+  stepWalker(enemy, dt);
+  enemy.timer += dt;
+  const player = world.player;
+  const dx = player.x - enemy.x;
+  const ahead = Math.sign(dx) === Math.sign(enemy.vx);
+  if (enemy.timer >= SNAKE_REST_SECONDS && ahead && Math.abs(dx) < SNAKE_TRIGGER_RANGE && Math.abs(player.y - enemy.y) < 50) {
+    enemy.action = SNAKE_COIL_SECONDS;
+    if (events) events.push({ type: 'snakeHiss' });
+  }
+}
+
+// 도마뱀 (2027-01-01): 웅크렸다가 폴짝. 계단을 오르내리며 내려선 자리의 땅에 맞춰 선다
+function stepLizard(world: JungleWorld, enemy: JungleEnemy, dt: number, events?: JungleEvent[]): void {
+  'worklet';
+  const ground = world.level.ground;
+  if (enemy.vy === 0) {
+    enemy.timer += dt;
+    if (enemy.timer < LIZARD_CROUCH_SECONDS) return;
+    if (enemy.x < enemy.minX + 30) enemy.vx = LIZARD_SPEED_X;
+    else if (enemy.x > enemy.maxX - 30) enemy.vx = -LIZARD_SPEED_X;
+    else enemy.vx = (enemy.vx > 0 ? 1 : -1) * LIZARD_SPEED_X;
+    enemy.vy = -LIZARD_SPEED_Y;
+    if (events && isNear(world, enemy)) events.push({ type: 'lizardHop' });
+    return;
+  }
+  enemy.vy += LIZARD_GRAVITY * dt;
+  enemy.y += enemy.vy * dt;
+  const nextX = Math.max(enemy.minX, Math.min(enemy.maxX, enemy.x + enemy.vx * dt));
+  const ahead = groundTopAt(ground, nextX);
+  // 구덩이나 아직 넘지 못한 높은 턱 쪽으로는 나아가지 않는다
+  if (ahead !== null && enemy.y <= ahead + 0.5) enemy.x = nextX;
+  const floor = groundTopAt(ground, enemy.x) ?? enemy.baseY;
+  if (enemy.vy > 0 && enemy.y >= floor) {
+    enemy.y = floor;
+    enemy.vy = 0;
+    enemy.timer = 0;
+  }
+}
+
 // 들이받힌 적은 붕 떠서 날아간다
 const RAMMED_GRAVITY = 730;
 
@@ -196,6 +299,8 @@ export function updateEnemies(world: JungleWorld, dt: number, events?: JungleEve
       stepParrot(enemy, dt);
     } else if (enemy.kind === 'bat') stepBat(world, enemy, dt, events);
     else if (enemy.kind === 'turtle') stepTurtle(world, enemy, dt, events);
+    else if (enemy.kind === 'snake') stepSnake(world, enemy, dt, events);
+    else if (enemy.kind === 'lizard') stepLizard(world, enemy, dt, events);
     else if (enemy.kind === 'pangolin') {
       const before = enemy.action;
       stepPangolin(world, enemy, dt);
@@ -203,7 +308,7 @@ export function updateEnemies(world: JungleWorld, dt: number, events?: JungleEve
     }
     else stepWalker(enemy, dt);
     // 비탈 코스: 걷는 적은 땅 높이를 따라간다
-    if (world.level.sloped && enemy.grounded && enemy.kind !== 'frog' && enemy.kind !== 'bat') {
+    if (world.level.sloped && enemy.grounded && enemy.kind !== 'frog' && enemy.kind !== 'bat' && enemy.kind !== 'snake' && enemy.kind !== 'lizard') {
       enemy.y = groundTopAt(world.level.ground, enemy.x) ?? feet;
     }
   }

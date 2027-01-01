@@ -3,8 +3,9 @@ import { ClipOp, Skia } from '@shopify/react-native-skia';
 import { fillBox, type DrawContext } from '../action/drawing';
 import { DOT, drawCell, tileArea } from './dots';
 import type { GroundPiece, PlatformPiece } from './level';
-import { JUNGLE_WORLD_SIZE } from './physics';
+import { DRAW_BLEED, JUNGLE_WORLD_SIZE } from './physics';
 import type { JungleSprites } from './sprites';
+import type { StageSpriteName } from './stage-sprites';
 import { groundTopAt, pieceTop } from './terrain';
 import type { JungleWorld } from './world';
 
@@ -37,11 +38,25 @@ function viewBottom(world: JungleWorld): number {
   return world.cameraY + JUNGLE_WORLD_SIZE.height + 260;
 }
 
+// 땅 그림 한 벌: 비밀의 방은 보라 동굴, amber는 호박빛 동굴, 나머지는 숲 흙길
+type Skin = { soil: StageSpriteName; strip: StageSpriteName; rocks: StageSpriteName };
+const FOREST: Skin = { soil: 'soil', strip: 'path-strip', rocks: 'rocks' };
+const CAVE: Skin = { soil: 'cave-soil', strip: 'cave-strip', rocks: 'rocks' };
+const AMBER: Skin = { soil: 'amber-soil', strip: 'amber-strip', rocks: 'amber-rocks' };
+// 호박빛 동굴은 땅속으로 이만큼 내려갈 때마다 한 겹씩 어두워진다
+const SHADE_STEP = 34;
+const SHADE_LAYERS = 4;
+
+function skinOf(world: JungleWorld, cave: boolean): Skin {
+  'worklet';
+  return cave ? CAVE : world.level.scene === 'amber' ? AMBER : FOREST;
+}
+
 // 띠 한 줄을 left~right에. capL·capR면 둥근 끝
 function drawStrip(
   ctx: DrawContext,
   sprites: JungleSprites,
-  cave: boolean,
+  skin: Skin,
   piece: GroundPiece,
   left: number,
   right: number,
@@ -49,7 +64,7 @@ function drawStrip(
   capR: boolean
 ): void {
   'worklet';
-  const image = sprites[cave ? 'cave-strip' : 'path-strip'];
+  const image = sprites[skin.strip];
   const lift = STRIP_TOP / DOT;
   const from = capL ? piece.x + CAP_U : piece.x;
   const to = capR ? piece.x + piece.width - CAP_U : piece.x + piece.width;
@@ -72,12 +87,12 @@ function drawStrip(
 }
 
 // 구덩이·턱 옆면에 쌓인 바위
-function drawCliff(ctx: DrawContext, sprites: JungleSprites, x: number, top: number, bottom: number, flip: boolean): void {
+function drawCliff(ctx: DrawContext, sprites: JungleSprites, skin: Skin, x: number, top: number, bottom: number, flip: boolean): void {
   'worklet';
   const w = ROCK_W / DOT;
   for (let y = top; y < bottom; y += ROCK_H / DOT) {
     const rows = Math.min(ROCK_H, (bottom - y) * DOT);
-    drawCell(ctx, sprites.rocks, 0, ROCK_H - rows, ROCK_W, rows, flip ? x - w : x, y, { flip });
+    drawCell(ctx, sprites[skin.rocks], 0, ROCK_H - rows, ROCK_W, rows, flip ? x - w : x, y, { flip });
   }
 }
 
@@ -92,6 +107,36 @@ function openEdge(world: JungleWorld, piece: GroundPiece, side: -1 | 1): number 
   const next = groundTopAt(world.level.ground, x);
   if (next === null) return viewBottom(world);
   return next > mine + 4 ? next : null;
+}
+
+// 낮은 천장 바위: 위에서 내려온 덩어리와 아래 끝의 짧은 종유석
+const FRINGE_LIFT = 7;
+
+function drawRoofs(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites, left: number, right: number): void {
+  'worklet';
+  for (let i = 0; i < world.level.roofs.length; i++) {
+    const roof = world.level.roofs[i];
+    const end = roof.x + roof.width;
+    if (end < left || roof.x > right) continue;
+    const top = world.cameraY - DRAW_BLEED;
+    ctx.canvas.save();
+    ctx.canvas.clipRect(Skia.XYWHRect(roof.x, top, roof.width, roof.bottom - top), ClipOp.Intersect, false);
+    const from = Math.max(roof.x, left);
+    const to = Math.min(end, right);
+    // 옆면 무늬가 화면을 따라 움직이지 않게 천장 끝에서부터 위로 쌓는다
+    const high = Math.max(top, world.cameraY - 300);
+    tileArea(ctx, sprites['amber-soil'], from, high, to, roof.bottom, 0, 230);
+    fillBox(ctx, { x: from, y: high, width: to - from, height: roof.bottom - high }, 'rgba(4, 2, 3, 0.3)');
+    for (let y = roof.bottom - ROCK_H / DOT; y > high - ROCK_H / DOT; y -= ROCK_H / DOT) {
+      drawCell(ctx, sprites['amber-rocks'], 0, 0, ROCK_W, ROCK_H, roof.x, y);
+      drawCell(ctx, sprites['amber-rocks'], 0, 0, ROCK_W, ROCK_H, end - ROCK_W / DOT, y, { flip: true });
+    }
+    ctx.canvas.restore();
+    ctx.canvas.save();
+    ctx.canvas.clipRect(Skia.XYWHRect(roof.x, roof.bottom - FRINGE_LIFT, roof.width, 40), ClipOp.Intersect, false);
+    tileArea(ctx, sprites['amber-fringe'], from, 0, to, roof.bottom + 40, roof.x, roof.bottom - FRINGE_LIFT, false);
+    ctx.canvas.restore();
+  }
 }
 
 export function drawStageGround(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites): void {
@@ -115,12 +160,19 @@ export function drawStageGround(ctx: DrawContext, world: JungleWorld, sprites: J
     points.push(Skia.Point(to, pieceTop(piece, to)), Skia.Point(to, bottom), Skia.Point(from, bottom));
     ctx.canvas.save();
     ctx.canvas.clipPath(Skia.Path.Polygon(points, true), ClipOp.Intersect, false);
-    tileArea(ctx, sprites[cave ? 'cave-soil' : 'soil'], from, highest, to, bottom, 0, 230);
+    const skin = skinOf(world, cave);
+    tileArea(ctx, sprites[skin.soil], from, highest, to, bottom, 0, 230);
+    if (!cave && world.level.scene === 'amber') {
+      for (let k = 1; k <= SHADE_LAYERS; k++) {
+        const y = highest + SHADE_STEP * k;
+        fillBox(ctx, { x: from, y, width: to - from, height: Math.max(0, bottom - y) }, 'rgba(4, 2, 3, 0.16)');
+      }
+    }
     if (!cave) {
       const openL = openEdge(world, piece, -1);
       const openR = openEdge(world, piece, 1);
-      if (openL !== null) drawCliff(ctx, sprites, piece.x, pieceTop(piece, piece.x) + 6, openL, false);
-      if (openR !== null) drawCliff(ctx, sprites, piece.x + piece.width, pieceTop(piece, piece.x + piece.width) + 6, openR, true);
+      if (openL !== null) drawCliff(ctx, sprites, skin, piece.x, pieceTop(piece, piece.x) + 6, openL, false);
+      if (openR !== null) drawCliff(ctx, sprites, skin, piece.x + piece.width, pieceTop(piece, piece.x + piece.width) + 6, openR, true);
     }
     ctx.canvas.restore();
   }
@@ -128,8 +180,9 @@ export function drawStageGround(ctx: DrawContext, world: JungleWorld, sprites: J
     const piece = ground[i];
     if (piece.wall !== undefined || piece.x + piece.width < left || piece.x > right) continue;
     const cave = piece.x >= world.level.length;
-    drawStrip(ctx, sprites, cave, piece, left, right, openEdge(world, piece, -1) !== null, openEdge(world, piece, 1) !== null);
+    drawStrip(ctx, sprites, skinOf(world, cave), piece, left, right, openEdge(world, piece, -1) !== null, openEdge(world, piece, 1) !== null);
   }
+  drawRoofs(ctx, world, sprites, left, right);
   ctx.paint.setAntiAlias(true);
 }
 
@@ -170,11 +223,12 @@ function drawUpperPathBack(ctx: DrawContext, world: JungleWorld, sprites: Jungle
   const width = plat.width - 20;
   ctx.canvas.save();
   ctx.canvas.clipRect(Skia.XYWHRect(left, plat.y + 6, width, floor - plat.y), ClipOp.Intersect, false);
-  tileArea(ctx, sprites.soil, left, plat.y, left + width, floor + 10, 60, 230);
+  const skin = skinOf(world, false);
+  tileArea(ctx, sprites[skin.soil], left, plat.y, left + width, floor + 10, 60, 230);
   fillBox(ctx, { x: left, y: plat.y, width, height: floor - plat.y + 10 }, 'rgba(10, 8, 16, 0.5)');
   ctx.canvas.restore();
-  drawCliff(ctx, sprites, plat.x + 4, plat.y + 8, floorL + 4, false);
-  drawCliff(ctx, sprites, plat.x + plat.width - 4, plat.y + 8, floorR + 4, true);
+  drawCliff(ctx, sprites, skin, plat.x + 4, plat.y + 8, floorL + 4, false);
+  drawCliff(ctx, sprites, skin, plat.x + plat.width - 4, plat.y + 8, floorR + 4, true);
 }
 
 // 야자수 그림: 서는 자리는 위에서 20줄 아래, 가운데 80줄째
@@ -213,7 +267,7 @@ export function drawStagePlatforms(ctx: DrawContext, world: JungleWorld, sprites
     if (plat.x + plat.width < left || plat.x > right) continue;
     const cave = plat.x >= world.level.length;
     if (plat.look === 'earth' || cave) {
-      drawStrip(ctx, sprites, cave, { x: plat.x, width: plat.width, top: plat.y }, left, right, true, true);
+      drawStrip(ctx, sprites, skinOf(world, cave), { x: plat.x, width: plat.width, top: plat.y }, left, right, true, true);
       continue;
     }
     if (plat.look === 'palm' || plat.look === 'hidden' || plat.look === 'ledge') continue;
