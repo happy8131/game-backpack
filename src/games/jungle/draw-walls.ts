@@ -16,6 +16,11 @@ const CLIFF_W = 60;
 const CLIFF_H = 72;
 const AMBER_HOLE_W = 66;
 const AMBER_HOLE_H = 80;
+// 광산: 덧댄 널빤지, 부서진 굴
+const MINE_CRACK_W = 62;
+const MINE_CRACK_H = 78;
+const MINE_HOLE_W = 76;
+const MINE_HOLE_H = 94;
 
 // 벽 아래 원래 땅 높이 (벽 조각은 빼고)
 function groundUnder(world: JungleWorld, x: number): number {
@@ -54,6 +59,11 @@ export function drawWalls(ctx: DrawContext, world: JungleWorld, sprites: JungleS
     if (wall.cliff) {
       // 계단식 절벽 옆면: 금 간 바위 → 부수면 굴 입구 (들어갔다 나온 뒤에도 뚫린 채로)
       const floor = groundUnder(world, wall.x - 2) + 1;
+      if (world.level.scene === 'mine') {
+        if (wall.broken) drawCell(ctx, sprites['mine-hole'], 0, 0, MINE_HOLE_W, MINE_HOLE_H, wall.x - 1 / DOT, floor - 1 - (MINE_HOLE_H - 2) / DOT);
+        else drawCell(ctx, sprites['mine-crack'], 0, 0, MINE_CRACK_W, MINE_CRACK_H, wall.x + 1 / DOT, floor - 1 - 80 / DOT);
+        continue;
+      }
       if (world.level.scene === 'amber' && wall.broken) drawCell(ctx, sprites['amber-hole'], 0, 0, AMBER_HOLE_W, AMBER_HOLE_H, wall.x, floor - AMBER_HOLE_H / DOT);
       else {
         const name = wall.broken ? 'cliff-hole' : world.level.scene === 'amber' ? 'amber-crack' : 'cliff-crack';

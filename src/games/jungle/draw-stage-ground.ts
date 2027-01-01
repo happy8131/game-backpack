@@ -56,7 +56,7 @@ const MINE_LAYERS = 7;
 function skinOf(world: JungleWorld, cave: boolean): Skin {
   'worklet';
   if (world.level.scene === 'amber') return cave ? VIOLET : AMBER;
-  if (world.level.scene === 'mine' && !cave) return MINE;
+  if (world.level.scene === 'mine') return MINE;
   return cave ? CAVE : FOREST;
 }
 
@@ -179,7 +179,7 @@ export function drawStageGround(ctx: DrawContext, world: JungleWorld, sprites: J
         fillBox(ctx, { x: from, y, width: to - from, height: Math.max(0, bottom - y) }, 'rgba(4, 2, 3, 0.16)');
       }
     }
-    const mine = world.level.scene === 'mine' && !cave;
+    const mine = world.level.scene === 'mine';
     if (mine) {
       for (let k = 1; k <= MINE_LAYERS; k++) {
         const y = highest + MINE_STEP * k;

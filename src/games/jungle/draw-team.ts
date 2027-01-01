@@ -22,7 +22,9 @@ export function drawPartner(ctx: DrawContext, world: JungleWorld, sprites: Jungl
   if (player.mode === 'launched') {
     // 대포통에서는 짝도 바로 뒤에서 함께 구르며 날아간다
     if (!flyingFromBarrel(world)) return;
-    const behind = Math.min(PARTNER_GAP, Math.max(0, LAUNCH_STRAIGHT_SECONDS - player.launchTime) * LAUNCH_SPEED) / LAUNCH_SPEED;
+    // 통에서 나온 뒤 난 시간 (절벽을 뚫고 나올 때는 통이 없다)
+    const flown = player.lastCannon >= 0 ? world.cannons[player.lastCannon].fired : Math.max(0, LAUNCH_STRAIGHT_SECONDS - player.launchTime);
+    const behind = Math.min(PARTNER_GAP, flown * LAUNCH_SPEED) / LAUNCH_SPEED;
     const y = player.y - PLAYER_HEIGHT / 2 + ROLL_HEIGHT / 2;
     drawHero(ctx, sprites, world.partner, 'roll', player.x - player.vx * behind, y - player.vy * behind, player.facing, world.time * 25 - 1);
     return;

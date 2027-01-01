@@ -23,6 +23,23 @@ const CANNON_CATCH = CANNON_RADIUS + 14;
 // 방으로 보내는 통: 쏘아 올려지는 모습을 보여 주는 시간
 const ROOM_SHOT_SECONDS = 0.2;
 const TWO_PI = Math.PI * 2;
+// 여러 번 쓰는 통이 다음 방향으로 도는 빠르기 (라디안/초): 안에 있을 때, 비었을 때. 쏘고 잠깐 멈췄다가 돈다
+const TURN_INSIDE = 11;
+const TURN_EMPTY = 5;
+const TURN_WAIT = 0.15;
+// 여러 번 쓰는 통은 멀리 떨어진 다음 통까지 곧게 난다 (가장 먼 대각선 약 1.1초)
+const LONG_FLIGHT_SECONDS = 1.5;
+
+// 여러 번 쓰는 통: 들어 있으면 이번에 쏠 쪽으로, 쏜 뒤에는 다음에 쏠 쪽으로 돈다 (한 번도 안 썼으면 처음 방향 그대로)
+function turnToShot(world: JungleWorld, index: number, dt: number): void {
+  'worklet';
+  const cannon = world.cannons[index];
+  const inside = world.player.mode === 'cannon' && world.player.cannon === index;
+  if (!inside && (cannon.shot === 0 || cannon.fired < TURN_WAIT)) return;
+  const left = cannon.shots[Math.min(cannon.shot, cannon.shots.length - 1)] - cannon.angle;
+  const step = (inside ? TURN_INSIDE : TURN_EMPTY) * dt;
+  cannon.angle += Math.max(-step, Math.min(step, left));
+}
 
 // 도는 대포는 늘 돈다 (안에 없어도 보이게)
 export function updateCannons(world: JungleWorld, dt: number): void {
@@ -30,6 +47,7 @@ export function updateCannons(world: JungleWorld, dt: number): void {
   for (let i = 0; i < world.cannons.length; i++) {
     const cannon = world.cannons[i];
     cannon.fired += dt;
+    if (cannon.shots.length > 0) turnToShot(world, i, dt);
     if (cannon.speed === 0) continue;
     cannon.angle += cannon.speed * dt;
     if (cannon.angle > Math.PI) cannon.angle -= TWO_PI;
@@ -93,8 +111,12 @@ function fireCannon(world: JungleWorld, events: JungleEvent[]): void {
   'worklet';
   const player = world.player;
   const cannon = world.cannons[player.cannon];
+  if (cannon.shots.length > 0) {
+    cannon.angle = cannon.shots[Math.min(cannon.shot, cannon.shots.length - 1)];
+    cannon.shot += 1;
+  }
   player.mode = 'launched';
-  player.launchTime = LAUNCH_STRAIGHT_SECONDS;
+  player.launchTime = cannon.shots.length > 0 ? LONG_FLIGHT_SECONDS : LAUNCH_STRAIGHT_SECONDS;
   player.vx = Math.cos(cannon.angle) * LAUNCH_SPEED;
   player.vy = Math.sin(cannon.angle) * LAUNCH_SPEED;
   if (Math.abs(player.vx) > 1) player.facing = player.vx > 0 ? 1 : -1;

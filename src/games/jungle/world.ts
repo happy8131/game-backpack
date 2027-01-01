@@ -172,6 +172,9 @@ export type JungleCannon = {
   room: number;
   returnX: number;
   returnY: number;
+  // 들어갈 때마다 차례로 쏘는 방향 (비어 있으면 늘 angle)과 지금 몇 번째
+  shots: number[];
+  shot: number;
   // 쏜 지 지난 시간 (통이 뒤로 밀리는 동작)
   fired: number;
 };
@@ -683,6 +686,8 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
         room: item.kind === 'auto' ? item.room ?? -1 : -1,
         returnX: item.kind === 'auto' ? item.returnX ?? item.x : item.x,
         returnY: item.kind === 'auto' ? item.returnY ?? 215 : 215,
+        shots: item.kind === 'auto' ? (item.shots ?? []).map((angle) => angle * DEG) : [],
+        shot: 0,
         fired: 9,
       })
     ),

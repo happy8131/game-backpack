@@ -446,3 +446,4 @@
 - 2027-01-01 나무통은 던지면 땅·벽·적에 처음 닿을 때 깨지고 쇠통만 굴러감(carry.ts). 쇠통은 2스테이지만, 6스테이지 아랫길도 나무통. 시험: sim/rules18.js, 보스는 sim/boss18.js. 아이폰 확인 전.
 - 2027-01-01 정글 그림 256장을 폴더로 정리(characters·rides·mobs·bosses·items·effects·worlds/<월드>). preview의 원본·미리보기도 같은 폴더. 그림 도구는 tools/where.js가 이름으로 새 자리를 찾아 준다.
 - 2027-01-02 7스테이지 "천산갑 굴"을 불 꺼진 광산으로 새로 만듦: go-stop.ts(통 10개, 4초), guard.ts(못 잡는 파수꾼), draw-mine.ts, draw-mine-light.ts(어두운 막을 하드라이트로 겹치는 빛), 떠다니는 바위섬은 floaters.ts의 isle(길이 7312). 그림 도구 codixel/tools/stage/mine, 시험 sim/rules19.js, 그리기는 sim-ui/draw-all.js. 비밀의 방은 아직 없음. 아이폰에서 빛 그리기 속도·색 확인 전.
+- 2027-01-02 7스테이지 첫 번째 비밀의 방(level-7-room-1.ts, 입구 3240 절벽). 대포에 shots(들어갈 때마다 쏘는 방향 목록), 방에 drop(공중에서 떨어져 나옴)·follow(쏘는 대로 화면이 따라감)를 더함. 그림 도구 stage/mine/room.js·export-room.js, 시험 sim/rules20.js. 아이폰 확인 전.

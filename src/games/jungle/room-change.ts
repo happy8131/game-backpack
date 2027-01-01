@@ -8,14 +8,26 @@ import { placePlayer, type JungleEvent, type JungleWorld } from './world';
 // 어두워지는 시간, 밝아지는 시간
 const FADE_OUT = 0.35;
 const FADE_IN = 0.4;
+// 공중에서 떨어져 나올 때: 밝아지는 동안 살짝 떠오르는 빠르기, 봐주는 시간
+const DROP_RISE = 420;
+const DROP_INVINCIBLE = 1.6;
 
 function arrive(world: JungleWorld): void {
   'worklet';
   const index = world.fadeRoom;
+  const drop = index < 0 && world.bonusRoom >= 0 ? world.level.bonusRooms[world.bonusRoom].drop : undefined;
   world.snapCamera = true;
   world.bonusRoom = index;
   world.cannonPuffs = [];
   if (index < 0) {
+    if (drop) {
+      placePlayer(world, drop.x, drop.y);
+      world.player.onGround = false;
+      world.player.airTime = 1;
+      world.player.vy = -DROP_RISE;
+      world.invincible = Math.max(world.invincible, DROP_INVINCIBLE);
+      return;
+    }
     const blast = world.fadeBlast >= 0 ? world.level.bonusRooms[world.fadeBlast].blast : undefined;
     world.fadeBlast = -1;
     placePlayer(world, blast ? blast.x + 20 : world.bonusReturnX, blast ? blast.y : world.bonusReturnY);

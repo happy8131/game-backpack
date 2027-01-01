@@ -75,13 +75,13 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld, sprites: J
   // 어두운 방: 주인공·과일·연기까지 그늘지게 (타이어 섬은 잘 보이게 그림 자체에 빛을 넣었다)
   const shaded = inDarkRoom(world);
   if (shaded) setShade(ctx, SHADE.things);
+  drawWalls(ctx, world, sprites);
   // 광산: 빛을 씌우면 어두워지는 만큼 주인공·적·물건을 미리 밝게 그린다
   const mine = world.level.mine !== null;
   if (mine) {
     setShade(ctx, MINE_LIFT, 0);
     drawMineIsles(ctx, world, sprites);
   }
-  drawWalls(ctx, world, sprites);
   drawBoxes(ctx, world, sprites);
   drawFruits(ctx, world, sprites);
   drawBalloons(ctx, world, sprites);
@@ -115,8 +115,10 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld, sprites: J
   if (entering) ctx.canvas.restore();
   if (sinking) ctx.canvas.restore();
   // 대포는 안에 숨은 주인공을 가리게 주인공 다음에
-  drawCannons(ctx, world, sprites);
-  drawCannonSmoke(ctx, world, sprites);
+  if (!mine) {
+    drawCannons(ctx, world, sprites);
+    drawCannonSmoke(ctx, world, sprites);
+  }
   drawFleers(ctx, world, sprites);
   drawSeeds(ctx, world, sprites);
   drawWaves(ctx, world);
@@ -125,6 +127,9 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld, sprites: J
     drawMineHangings(ctx, world, sprites);
     clearShade(ctx);
     drawMineLight(ctx, world, sprites);
+    // 어두운 방에서도 대포통과 연기는 또렷하게
+    drawCannons(ctx, world, sprites);
+    drawCannonSmoke(ctx, world, sprites);
   }
   drawPickups(ctx, world, sprites);
   drawImpacts(ctx, world, sprites);

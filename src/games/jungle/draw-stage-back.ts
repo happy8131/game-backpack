@@ -13,7 +13,7 @@ import type { JungleWorld } from './world';
 
 type Layers = { far: StageSpriteName; near: StageSpriteName | null; top: string; bottom: string };
 
-const LAYERS: Record<SceneMood | 'night' | 'cave' | 'violet', Layers> = {
+const LAYERS: Record<SceneMood | 'night' | 'cave' | 'violet' | 'mineRoom', Layers> = {
   day: { far: 'far-day', near: 'near-day', top: '#3a4a8c', bottom: '#0c191a' },
   gold: { far: 'far-gold', near: 'near-gold', top: '#46508e', bottom: '#0c191a' },
   forest: { far: 'far-forest', near: 'near-forest', top: '#0b1a18', bottom: '#0c191b' },
@@ -21,6 +21,7 @@ const LAYERS: Record<SceneMood | 'night' | 'cave' | 'violet', Layers> = {
   night: { far: 'far-night', near: 'near-night', top: '#05060f', bottom: '#08111d' },
   amber: { far: 'far-amber', near: 'near-amber', top: '#060405', bottom: '#090606' },
   mine: { far: 'mine-far', near: null, top: '#0b0909', bottom: '#0b0909' },
+  mineRoom: { far: 'mine-room-far', near: null, top: '#0d0907', bottom: '#0d0907' },
   lair: { far: 'far-lair', near: null, top: '#17110f', bottom: '#211814' },
   violet: { far: 'far-violet', near: 'near-violet', top: '#06050c', bottom: '#06060b' },
   cave: { far: 'far-cave', near: null, top: '#0a0810', bottom: '#110b1a' },
@@ -31,6 +32,8 @@ const GROUND_ROW = 621;
 const LAYER_TOP = 215 - GROUND_ROW / DOT;
 const FAR_RATE = 0.12;
 const NEAR_RATE = 0.36;
+// 대포통이 쏘는 대로 화면이 움직이는 광산 방: 바로 뒤의 나무 격자라 많이 흐른다
+const LATTICE_RATE = 0.65;
 const SIDE = 140;
 const TALL = 700;
 // 밤으로 바뀌는 데 걸리는 거리
@@ -53,8 +56,9 @@ function drawLayers(ctx: DrawContext, sprites: JungleSprites, layers: Layers, ca
   }
   if (dark) setShade(ctx, SHADE.far);
   // 광산 바위벽은 위아래로도 이어진다 (깊은 구덩이 밑까지)
-  if (layers.far === 'mine-far') {
-    tileArea(ctx, sprites[layers.far], left, -SIDE * 2, right, TALL, -cameraX * FAR_RATE, LAYER_TOP - cameraY * 0.15);
+  if (layers.far === 'mine-far' || layers.far === 'mine-room-far') {
+    const lattice = layers.far === 'mine-room-far';
+    tileArea(ctx, sprites[layers.far], left, -SIDE * 2, right, TALL, -cameraX * (lattice ? LATTICE_RATE : FAR_RATE), LAYER_TOP - cameraY * (lattice ? LATTICE_RATE : 0.15));
     return;
   }
   tileArea(ctx, sprites[layers.far], left, 0, right, 1, -cameraX * FAR_RATE, LAYER_TOP - cameraY * 0.15, false, alpha);
@@ -75,6 +79,7 @@ export function drawStageBack(ctx: DrawContext, world: JungleWorld, sprites: Jun
   ctx.paint.setAntiAlias(false);
   if (world.bonusRoom >= 0) {
     if (world.level.scene === 'amber') drawLayers(ctx, sprites, LAYERS.violet, world.cameraX - world.level.bonusRooms[world.bonusRoom].x, world.cameraY, 1, inDarkRoom(world));
+    else if (world.level.scene === 'mine') drawLayers(ctx, sprites, LAYERS.mineRoom, world.cameraX - world.level.bonusRooms[world.bonusRoom].x, world.cameraY, 1);
     else drawLayers(ctx, sprites, LAYERS.cave, world.cameraX, 0, 1);
   } else {
     const night = nightAmount(world);

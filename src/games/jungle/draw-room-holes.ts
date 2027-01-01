@@ -9,6 +9,9 @@ import type { JungleWorld } from './world';
 
 const HOLE_W = 66;
 const HOLE_H = 80;
+// 광산 방: 부서진 널 굴과 반듯한 나무 문
+const MINE_W = 76;
+const MINE_H = 94;
 // 들어온 굴이 뚫린 왼쪽 벽 폭 (방 왼쪽에서부터)
 const LEFT_WALL = 40;
 
@@ -21,6 +24,13 @@ export function drawRoomHoles(ctx: DrawContext, world: JungleWorld, sprites: Jun
   const exit = room.x + room.exit;
   const lift = (HOLE_H - 2) / DOT;
   ctx.paint.setAntiAlias(false);
+  if (world.level.scene === 'mine') {
+    const up = (MINE_H - 2) / DOT;
+    drawCell(ctx, sprites['mine-hole'], 0, 0, MINE_W, MINE_H, entry - (MINE_W - 1) / DOT, (groundTopAt(world.level.ground, entry + 4) ?? 215) - up, { flip: true });
+    drawCell(ctx, sprites['mine-exit'], 0, 0, MINE_W, MINE_H, exit - 1 / DOT, (groundTopAt(world.level.ground, exit - 4) ?? 215) - up);
+    ctx.paint.setAntiAlias(true);
+    return;
+  }
   const dark = inDarkRoom(world);
   if (dark) setShade(ctx, SHADE.holeIn);
   drawCell(ctx, sprites['violet-hole-in'], 0, 0, HOLE_W, HOLE_H, entry - HOLE_W / DOT, (groundTopAt(world.level.ground, entry + 4) ?? 215) - lift, { flip: true });

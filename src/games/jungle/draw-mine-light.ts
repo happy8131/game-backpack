@@ -4,7 +4,9 @@ import { fillBox, type DrawContext } from '../action/drawing';
 import { DOT, drawCell, drawFrame } from './dots';
 import { enemyPose } from './draw-enemies';
 import { mineVisible, swingOf } from './draw-mine';
+import { SHOT_SECONDS } from './cannon-smoke';
 import { WARN_SECONDS } from './go-stop';
+import { WALL_SMOKE_SECONDS } from './impacts';
 import { DRAW_BLEED, JUNGLE_WORLD_SIZE } from './physics';
 import type { JungleSpriteName, JungleSprites } from './sprites';
 import { groundTopAt } from './terrain';
@@ -15,7 +17,9 @@ import type { JungleWorld } from './world';
 // 2) 그 위에 스스로 빛나는 것(불꽃, 후광, 불티, 먼지, 눈빛, 통 글자)을 더한다
 
 // 주변 빛: GO는 어두운 초록, STOP은 더 어두운 빨강
-const AMBIENT = { go: 'rgb(38, 57, 31)', stop: 'rgb(50, 23, 20)' } as const;
+const AMBIENT = { go: 'rgb(38, 57, 31)', stop: 'rgb(50, 23, 20)', room: 'rgb(94, 84, 71)' } as const;
+// 쏘거나 벽이 터질 때 번쩍이는 빛의 크기
+const FLASH_SCALE = 0.68;
 // 등불 그림: 32칸이 되풀이된다. 칸마다의 밝기는 export.js가 알려 준 값
 const FLAME_FRAMES = 32;
 const FLAME_FPS = 14;
@@ -64,7 +68,7 @@ function drawLightMask(ctx: DrawContext, world: JungleWorld, sprites: JungleSpri
   paint.setBlendMode(BlendMode.HardLight);
   canvas.saveLayer(paint, Skia.XYWHRect(area.x, area.y, area.width, area.height));
   paint.setBlendMode(BlendMode.SrcOver);
-  fillBox(ctx, area, AMBIENT[mode]);
+  fillBox(ctx, area, AMBIENT[world.bonusRoom >= 0 ? 'room' : mode]);
   paint.setBlendMode(BlendMode.Plus);
   for (let i = 0; i < mine.lamps.length; i++) {
     const lamp = mine.lamps[i];
@@ -85,6 +89,14 @@ function drawLightMask(ctx: DrawContext, world: JungleWorld, sprites: JungleSpri
   for (let i = 0; i < mine.lights.length; i++) {
     const light = mine.lights[i];
     if (mineVisible(world, light.x, 60)) drawFrame(ctx, sprites['mine-light-warm'], 0, 1, light.x, light.y, { scale: FAR_SCALE, alpha: 0.5 + 0.1 * Math.sin(world.time * 5 + i * 2.3) });
+  }
+  for (let i = 0; i < world.cannonPuffs.length; i++) {
+    const puff = world.cannonPuffs[i];
+    if (puff.kind === 'shot' && puff.time < SHOT_SECONDS) drawFrame(ctx, sprites['mine-light-warm'], 0, 1, puff.x, puff.y, { scale: FLASH_SCALE, alpha: 0.75 * (1 - puff.time / SHOT_SECONDS) });
+  }
+  for (let i = 0; i < world.impacts.length; i++) {
+    const spot = world.impacts[i];
+    if (spot.wall !== 'none') drawFrame(ctx, sprites['mine-light-warm'], 0, 1, spot.x, spot.y, { scale: FLASH_SCALE, alpha: 0.9 * (1 - spot.time / WALL_SMOKE_SECONDS) });
   }
   // 출구 굴로 들어오는 바깥 빛
   if (mineVisible(world, world.level.finish, 90)) drawFrame(ctx, sprites['mine-light-day'], 0, 1, world.level.finish + 4, (groundTopAt(world.level.ground, world.level.finish) ?? 215) - 55);

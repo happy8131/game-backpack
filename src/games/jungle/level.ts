@@ -31,8 +31,9 @@ export type EnemyPlacement = {
 export type BoxPlacement = { kind: 'partner' | RideKind | 'firefly'; x: number; y?: number };
 // 대나무 대포: 가운데 자리. angle은 도(0 = 오른쪽, -90 = 위). 도는 대포는 speed(초당 도)로 돈다
 export type CannonPlacement =
-  // look barrel = 금빛 발바닥 대포통 (비밀의 방). room이 있으면 쏘아 올려 그 방으로 보내고 returnX·returnY로 돌아온다
-  | { kind: 'auto'; x: number; y: number; angle: number; look?: 'barrel'; room?: number; returnX?: number; returnY?: number }
+  // look barrel = 금빛 발바닥 대포통 (비밀의 방). room이 있으면 쏘아 올려 그 방으로 보내고 returnX·returnY로 돌아온다.
+  // shots = 들어갈 때마다 차례로 쏘는 방향(도). 다음 방향으로 스스로 돈다 (angle은 처음 기다리는 방향)
+  | { kind: 'auto'; x: number; y: number; angle: number; look?: 'barrel'; room?: number; returnX?: number; returnY?: number; shots?: readonly number[] }
   | { kind: 'rotate'; x: number; y: number; angle: number; speed: number };
 // 덩굴: 매달린 자리(x, y)와 길이. phase로 흔들림 시작을 어긋나게
 export type VinePlacement = { x: number; y: number; length: number; phase?: number };
@@ -61,8 +62,9 @@ export type PropPlacement = { kind: 'sign' | 'pile'; x: number; y: number };
 // exit가 있으면 시간 제한 없이 그 자리(방 왼쪽에서부터)의 출구 굴로 걸어 나가는 긴 방 (2027-01-01). width는 방 폭, start는 들어와 서는 자리.
 // ceiling이 있으면 위로도 따라가고, pit은 떨어져도 밖으로 나올 뿐인 낭떠러지.
 // dark면 어둡게, pillars는 화면 앞을 지나가는 돌기둥 (방 왼쪽에서부터).
-// blast가 있으면 출구로 나올 때 코스의 그 절벽 옆면(x)을 뚫고 날아간다 (room-blast.ts)
-export type BonusRoomPlacement = { x: number; seconds?: number; exit?: number; width?: number; start?: number; ceiling?: number; pit?: { from: number; to: number }; dark?: boolean; pillars?: readonly number[]; blast?: { x: number; y: number; vx: number; vy: number } };
+// blast가 있으면 출구로 나올 때 코스의 그 절벽 옆면(x)을 뚫고 날아간다 (room-blast.ts). drop이 있으면 나올 때 그 자리 공중에서 떨어져 내려선다.
+// follow면 화면이 주인공을 가운데에 두고 바짝 따라간다 (통이 쏘는 대로)
+export type BonusRoomPlacement = { x: number; seconds?: number; exit?: number; width?: number; start?: number; ceiling?: number; follow?: boolean; pit?: { from: number; to: number }; dark?: boolean; pillars?: readonly number[]; blast?: { x: number; y: number; vx: number; vy: number }; drop?: { x: number; y: number } };
 // 보스 (월드 5번째 스테이지): minX~maxX 안에서 싸운다
 export type BossPlacement = { kind: 'mole' | 'bat' | 'turtle' | 'queen'; minX: number; maxX: number };
 // 떠내려가는 통나무 (19-3c3): 물 위를 from에서 to로 speed만큼 흘러가고, to를 지나면 from에서 다시 나온다 (강둑 땅 밑에서 나와 밑으로 들어감)
