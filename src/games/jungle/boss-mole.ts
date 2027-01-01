@@ -71,11 +71,12 @@ function chargeSpeed(boss: JungleBoss): number {
 }
 
 // 주인공 쪽으로 달리기 시작
-function startDash(world: JungleWorld, boss: JungleBoss): void {
+function startDash(world: JungleWorld, boss: JungleBoss, events: JungleEvent[]): void {
   'worklet';
   setState(boss, 'charge');
   boss.facing = world.player.x >= boss.x ? 1 : -1;
   boss.vx = boss.facing * chargeSpeed(boss);
+  events.push({ type: 'bossDash' });
 }
 
 // 돌진: 처음에는 잠시 달리다 멈추고, 2번 밟은 뒤로는 벽까지 달린다
@@ -163,7 +164,7 @@ function moveBoss(world: JungleWorld, boss: JungleBoss, dt: number, events: Jung
     }
     case 'emerge':
       if (boss.time >= EMERGE_SECONDS) {
-        startDash(world, boss);
+        startDash(world, boss, events);
         boss.dashes = 1;
       }
       return;
@@ -176,7 +177,7 @@ function moveBoss(world: JungleWorld, boss: JungleBoss, dt: number, events: Jung
       boss.x = Math.max(boss.minX + BOSS_WIDTH / 2, Math.min(boss.maxX - BOSS_WIDTH / 2, boss.x + boss.vx * dt));
       if (Math.random() < 0.5) dirt(world, boss.x + boss.facing * 18, boss.groundY, 1);
       if (boss.time >= SKID_SECONDS) {
-        startDash(world, boss);
+        startDash(world, boss, events);
         boss.dashes = 2;
       }
       return;

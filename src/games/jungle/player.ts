@@ -184,6 +184,10 @@ function moveVertical(world: JungleWorld, dt: number, jumpHeld: boolean): void {
   player.momentum = 0;
 }
 
+// 멧돼지·캥거루가 한 번 뛰는 거리 (그림 네 칸, draw-rides.ts의 GALLOP_STRIDE·HOP_STRIDE × 4)
+const GALLOP_LENGTH = 72;
+const HOP_LENGTH = 60;
+
 export function stepPlayer(world: JungleWorld, dt: number, action: JungleAction, events: JungleEvent[]): void {
   'worklet';
   const player = world.player;
@@ -229,5 +233,15 @@ export function stepPlayer(world: JungleWorld, dt: number, action: JungleAction,
 
   moveHorizontal(world, dt, events);
   moveVertical(world, dt, action.jumpHeld);
-  if (player.onGround) player.walkCycle += Math.abs(player.vx) * dt;
+  if (player.onGround) {
+    const before = player.walkCycle;
+    player.walkCycle += Math.abs(player.vx) * dt;
+    // 탄 동물: 달리기 네 칸이 한 바퀴 돌 때마다 발소리 한 번 (멧돼지 다그닥, 캥거루 통)
+    const kind = world.ride >= 0 ? world.animals[world.ride].kind : null;
+    if (kind === 'boar' && Math.floor(player.walkCycle / GALLOP_LENGTH) !== Math.floor(before / GALLOP_LENGTH)) {
+      events.push({ type: 'gallop' });
+    } else if (kind === 'kangaroo' && Math.floor(player.walkCycle / HOP_LENGTH) !== Math.floor(before / HOP_LENGTH)) {
+      events.push({ type: 'hop' });
+    }
+  }
 }

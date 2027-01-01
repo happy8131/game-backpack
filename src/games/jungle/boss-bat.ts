@@ -134,7 +134,7 @@ function checkBarrelHits(world: JungleWorld, boss: JungleBoss, events: JungleEve
   if (!hitBossWithBarrel(world, box, events)) return;
   setState(boss, 'fall');
   boss.vy = 0;
-  events.push({ type: 'bossLaugh' });
+  events.push({ type: 'bossStun' });
 }
 
 // 싸움터 안 코코넛이 하나도 없으면 잠시 뒤 제자리에 다시 놓는다

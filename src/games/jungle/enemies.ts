@@ -51,12 +51,21 @@ function stepWalker(enemy: JungleEnemy, dt: number): void {
   }
 }
 
-function stepFrog(enemy: JungleEnemy, dt: number): void {
+// 공격 소리가 나는 거리: 멀리 있는 적까지 울리면 시끄럽다
+const HEAR_RANGE = 150;
+
+function isNear(world: JungleWorld, enemy: JungleEnemy): boolean {
+  'worklet';
+  return Math.abs(world.player.x - enemy.x) < HEAR_RANGE;
+}
+
+function stepFrog(world: JungleWorld, enemy: JungleEnemy, dt: number, events?: JungleEvent[]): void {
   'worklet';
   enemy.timer += dt;
   if (enemy.y >= enemy.baseY && enemy.timer >= FROG_HOP_INTERVAL) {
     enemy.timer = 0;
     enemy.vy = -FROG_HOP_SPEED;
+    if (events && isNear(world, enemy)) events.push({ type: 'frogHop' });
   }
   enemy.vy += GRAVITY * dt;
   enemy.y += enemy.vy * dt;
@@ -66,9 +75,12 @@ function stepFrog(enemy: JungleEnemy, dt: number): void {
   }
 }
 
-function stepWasp(enemy: JungleEnemy, dt: number): void {
+function stepWasp(world: JungleWorld, enemy: JungleEnemy, dt: number, events?: JungleEvent[]): void {
   'worklet';
+  // 한 번 갔다 올 때마다 윙
+  const before = Math.floor((enemy.timer * WASP_SWAY_SPEED) / 2);
   enemy.timer += dt;
+  if (events && Math.floor((enemy.timer * WASP_SWAY_SPEED) / 2) !== before && isNear(world, enemy)) events.push({ type: 'waspBuzz' });
   const offset = Math.sin(enemy.timer * WASP_SWAY_SPEED * Math.PI) * WASP_SWAY;
   if (enemy.axis === 'vertical') enemy.y = enemy.baseY + offset;
   else enemy.x = enemy.baseX + offset;
@@ -82,7 +94,7 @@ function stepParrot(enemy: JungleEnemy, dt: number): void {
 }
 
 // 박쥐 (19-3c2): 천장에 매달려 있다가 주인공이 가까이 오면 잠깐 퍼덕인 뒤 활 모양으로 덮쳐 내려와(가장 낮을 때 머리 높이) 반대쪽 천장에 다시 매달린다
-function stepBat(world: JungleWorld, enemy: JungleEnemy, dt: number): void {
+function stepBat(world: JungleWorld, enemy: JungleEnemy, dt: number, events?: JungleEvent[]): void {
   'worklet';
   const player = world.player;
   if (enemy.action <= 0) {
@@ -90,6 +102,7 @@ function stepBat(world: JungleWorld, enemy: JungleEnemy, dt: number): void {
     const dx = player.x - enemy.x;
     if (enemy.timer >= BAT_REST_SECONDS && Math.abs(dx) < BAT_TRIGGER_RANGE && player.y > enemy.baseY) {
       enemy.action = BAT_SWOOP_SECONDS + BAT_WAKE_SECONDS;
+      if (events) events.push({ type: 'batSwoop' });
     }
     return;
   }
@@ -176,12 +189,12 @@ export function updateEnemies(world: JungleWorld, dt: number, events?: JungleEve
       continue;
     }
     const feet = enemy.y;
-    if (enemy.kind === 'frog') stepFrog(enemy, dt);
-    else if (enemy.kind === 'wasp') stepWasp(enemy, dt);
+    if (enemy.kind === 'frog') stepFrog(world, enemy, dt, events);
+    else if (enemy.kind === 'wasp') stepWasp(world, enemy, dt, events);
     else if (enemy.kind === 'parrot') {
       enemy.timer += dt;
       stepParrot(enemy, dt);
-    } else if (enemy.kind === 'bat') stepBat(world, enemy, dt);
+    } else if (enemy.kind === 'bat') stepBat(world, enemy, dt, events);
     else if (enemy.kind === 'turtle') stepTurtle(world, enemy, dt, events);
     else if (enemy.kind === 'pangolin') {
       const before = enemy.action;

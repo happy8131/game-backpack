@@ -36,8 +36,9 @@ function setState(boss: JungleBoss, state: JungleBoss['state']): void {
   boss.time = 0;
 }
 
-function startSwoop(world: JungleWorld, boss: JungleBoss): void {
+function startSwoop(world: JungleWorld, boss: JungleBoss, events: JungleEvent[]): void {
   'worklet';
+  events.push({ type: 'queenSwoop' });
   setState(boss, 'swoop');
   const dir = world.player.x >= boss.x ? 1 : -1;
   boss.fromX = boss.x;
@@ -123,7 +124,7 @@ function moveQueen(world: JungleWorld, boss: JungleBoss, dt: number, events: Jun
       boss.x += Math.sign(dx) * Math.min(Math.abs(dx), FLY_SPEED * dt);
       boss.y += Math.sign(dy) * Math.min(Math.abs(dy), FLY_SPEED * dt);
       boss.facing = player.x >= boss.x ? 1 : -1;
-      if (boss.time >= FLY_SECONDS) startSwoop(world, boss);
+      if (boss.time >= FLY_SECONDS) startSwoop(world, boss, events);
       return;
     }
     case 'swoop': {

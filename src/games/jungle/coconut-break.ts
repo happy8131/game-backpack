@@ -34,7 +34,7 @@ export function breakCoconut(world: JungleWorld, coconut: JungleCoconut, events:
     life: 0.5,
     gravity: true,
   });
-  events.push({ type: 'coconutBreak' });
+  events.push({ type: 'coconutBreak', iron });
 }
 
 // 들고 있던 코코넛을 놓친다 (깨짐)

@@ -2,7 +2,7 @@ import type { AudioSource } from 'expo-audio';
 import type { ReactElement } from 'react';
 
 import { BUBBLE_OTTER_LOADING, BUBBLE_OTTER_MUSIC, BubbleOtterGame } from './bubble-otter';
-import { JUNGLE_LOADING, JUNGLE_MUSIC, JungleGame } from './jungle';
+import { JUNGLE_LOADING, JungleGame } from './jungle';
 import { LightsOffGame } from './lights-off';
 import type { GameLoadingInfo } from './loading';
 import { MemoryMatchGame } from './memory-match';
@@ -35,7 +35,8 @@ const GAME_MODULES: Record<string, GameModule> = {
   // 테니스 배경음은 19-2c
   tennis: { render: () => <TennisGame />, music: TENNIS_MUSIC, loading: TENNIS_LOADING },
   // 정글 모험 배경음은 19-3d
-  jungle: { render: () => <JungleGame />, music: JUNGLE_MUSIC, loading: JUNGLE_LOADING },
+  // 정글 모험은 월드·보스마다 곡이 달라 게임 안에서 튼다 (jungle/sounds.ts)
+  jungle: { render: () => <JungleGame />, music: null, loading: JUNGLE_LOADING },
 };
 
 // 게임 화면을 그린다. 등록되지 않은 게임이면 null.

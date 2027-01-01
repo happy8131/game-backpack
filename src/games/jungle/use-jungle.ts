@@ -237,6 +237,8 @@ export function useJungle() {
   return {
     stage,
     stageNumber: getStageNumber(JUNGLE_STAGES, stage.id) ?? 1,
+    worldIndex: worldIndexOf(stage),
+    isBossStage: level.boss != null,
     bestResults,
     world,
     input,

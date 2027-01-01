@@ -270,7 +270,8 @@ export type JungleEvent =
   | { type: 'defeat'; score: number }
   // 멧돼지로 들이받아 잡음
   | { type: 'ram'; score: number }
-  | { type: 'coconutBreak' }
+  // 던진 통이 깨짐 (쇠통인지 나무통인지)
+  | { type: 'coconutBreak'; iron: boolean }
   | { type: 'checkpoint' }
   // 앞 주인공·짝·탄 것이 바뀌었을 때 (화면 버튼 모양)
   | { type: 'team'; hero: HeroKind; hasPartner: boolean; ride: RideKind | null }
@@ -281,6 +282,9 @@ export type JungleEvent =
   | { type: 'mount' }
   | { type: 'rideLost' }
   | { type: 'charge' }
+  // 탄 멧돼지·캥거루가 달리며 한 번 뛸 때마다 (발소리)
+  | { type: 'gallop' }
+  | { type: 'hop' }
   | { type: 'bounce' }
   | { type: 'cannonEnter' }
   | { type: 'cannonFire' }
@@ -295,7 +299,12 @@ export type JungleEvent =
   | { type: 'spit' }
   | { type: 'bossAppear' }
   | { type: 'bossHit'; hp: number }
+  // 두더지 대장이 웃음 (밟을 때), 박쥐 왕이 통에 맞아 떨어짐
   | { type: 'bossLaugh' }
+  | { type: 'bossStun' }
+  // 두더지 대장 돌진 시작, 말벌 여왕이 덮치기 시작
+  | { type: 'bossDash' }
+  | { type: 'queenSwoop' }
   // 대장이 벽을 들이받음, 종유석이 떨어져 부서짐
   | { type: 'bossSlam' }
   | { type: 'rockFall' }
@@ -305,6 +314,9 @@ export type JungleEvent =
   | { type: 'fireflyJoin' }
   | { type: 'fireflyLost' }
   | { type: 'batSwoop' }
+  // 가까이 있는 개구리가 뛰어오름, 말벌이 흔들리며 날아듦 (멀리 있으면 안 낸다)
+  | { type: 'frogHop' }
+  | { type: 'waspBuzz' }
   | { type: 'pangolinCurl' }
   | { type: 'spoutLaunch' }
   | { type: 'turtleBite' }

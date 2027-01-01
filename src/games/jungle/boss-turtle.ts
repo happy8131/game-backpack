@@ -110,6 +110,7 @@ function moveBoss(world: JungleWorld, boss: JungleBoss, dt: number, events: Jung
     case 'bite':
       if (boss.time >= TURTLE_WINDUP_SECONDS + LUNGE_SECONDS) {
         setState(boss, 'stuck');
+        events.push({ type: 'turtleBite' });
         world.shake = 0.15;
         spawnBurst(world.particles, { x: boss.x + boss.facing * (TURTLE_HEAD_BASE + BITE_REACH), y: boss.groundY, count: 8, colors: ['#8a6a44', '#b08a5c'], speed: 140, upward: true, size: 3, life: 0.4, gravity: true });
         if (boss.hp <= 2) sendWaves(world, boss, events);

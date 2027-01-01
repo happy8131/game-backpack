@@ -25,7 +25,9 @@ function writeSoundModule(outputDir, { effects = {}, music }) {
   // 지운 소리가 남지 않도록 폴더를 비우고 다시 만든다
   fs.rmSync(outputDir, { recursive: true, force: true });
   const outputs = Object.entries(effects).map(([name, make]) => [`${name}.wav`, make]);
-  if (music) outputs.push(['bgm.wav', music]);
+  // 곡이 하나면 bgm.wav, 여러 개면 { 이름: 만들기 }
+  const songs = typeof music === 'function' ? { bgm: music } : (music ?? {});
+  for (const [name, make] of Object.entries(songs)) outputs.push([`${name}.wav`, make]);
   for (const [fileName, make] of outputs) {
     const samples = make();
     const filePath = path.join(outputDir, fileName);

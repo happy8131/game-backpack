@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { useSoundSet } from '@/feedback';
+import { useBackgroundMusic, useSoundSet } from '@/feedback';
 import { useI18n } from '@/i18n';
 
 import type { DrawContext } from '../action/drawing';
@@ -18,7 +18,7 @@ import { LetterPieces } from './letter-pieces';
 import { MapFooter } from './map-footer';
 import { drawJungleWorld } from './draw';
 import { JUNGLE_WORLD_SIZE } from './physics';
-import { jungleSounds } from './sounds';
+import { jungleMusicFor, jungleSounds } from './sounds';
 import { JUNGLE_SPRITE_SOURCES } from './sprites';
 import { SwapButton } from './swap-button';
 import { JUNGLE_MAX_STARS } from './stages';
@@ -40,6 +40,8 @@ const FAIL_TEXTS = {
 export function JungleGame() {
   useSoundSet(jungleSounds);
   const game = useJungle();
+  // 지도에서는 보고 있는 월드 곡, 게임에서는 그 스테이지 곡
+  useBackgroundMusic(game.view === 'map' ? jungleMusicFor(game.map.worldIndex, false) : jungleMusicFor(game.worldIndex, game.isBossStage));
   // 그림은 로딩 화면에서 미리 불러 둔다. 혹시 아직이면 다 불러올 때까지 게임판을 비워 둔다
   const { images: sprites, ready } = useSkiaImages(JUNGLE_SPRITE_SOURCES);
   const draw = useCallback(
