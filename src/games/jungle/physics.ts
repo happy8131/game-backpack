@@ -33,7 +33,7 @@ export const ICE_ACCEL = 330;
 export const ICE_FRICTION = 190;
 export const AIR_ACCEL = 900;
 export const GRAVITY = 2000;
-// 점프: 꾹 누르면 약 100 높이, 짧게 누르면 손을 뗄 때 위로 가는 빠르기를 줄여 약 절반
+// 점프: 약 100 높이. 날다람쥐와 탄 동물은 짧게 누르면 손을 뗄 때 위로 가는 빠르기를 줄여 덜 높이 뛴다 (곰은 늘 100)
 export const JUMP_SPEED = 640;
 export const JUMP_CUT = 0.5;
 // 땅 끝을 막 벗어난 뒤에도 점프를 받아 주는 시간

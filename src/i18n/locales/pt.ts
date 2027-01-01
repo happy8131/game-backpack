@@ -306,7 +306,7 @@ export const pt: Messages = {
   // 정글 모험 (19-3a)
   'games.jungle.title': 'Aventura na selva',
   'games.jungle.description': 'Pise, role e arremesse para atravessar a selva',
-  'loading.jungle.tip1': 'Pule nos inimigos para vencê-los. Segure ⤴ para pular mais alto',
+  'loading.jungle.tip1': 'Pule nos inimigos para vencê-los. Com o esquilo, segure ⤴ para planar',
   'loading.jungle.tip2': 'Toque em 🌀 para rolar contra os inimigos. Aperte ⤴ rolando para passar buracos largos',
   'loading.jungle.tip3': 'Toque em 🌀 perto de um barril para pegá-lo e de novo para arremessar. Vença as vespas com barris ou pise nelas montado num animal',
   'loading.jungle.tip4': 'Com os dois, um golpe só troca pelo parceiro. Pegue uma caixa 🐾 com 🌀 e jogue para quebrá-la e libertar o parceiro',

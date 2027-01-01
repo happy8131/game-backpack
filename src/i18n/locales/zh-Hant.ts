@@ -306,7 +306,7 @@ export const zhHant: Messages = {
   // 정글 모험 (19-3a)
   'games.jungle.title': '叢林大冒險',
   'games.jungle.description': '踩、滾、丟,一路穿越叢林',
-  'loading.jungle.tip1': '踩敵人的頭打倒牠們。長按⤴跳得更高',
+  'loading.jungle.tip1': '踩敵人的頭打倒牠們。鼯鼠長按⤴可以滑翔',
   'loading.jungle.tip2': '按🌀滾動撞倒敵人。滾動時按⤴能跳過寬的坑洞',
   'loading.jungle.tip3': '在桶子旁按🌀拿起,再按一次丟出。黃蜂要用桶子打倒,或騎著動物踩下去',
   'loading.jungle.tip4': '兩人一起時被打到，夥伴會換上來。用🌀舉起🐾箱子丟出去，箱子破掉夥伴就會出來',

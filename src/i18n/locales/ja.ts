@@ -306,7 +306,7 @@ export const ja: Messages = {
   // 정글 모험 (19-3a)
   'games.jungle.title': 'ジャングル大冒険',
   'games.jungle.description': 'ふんで、ころがって、なげてジャングルを進もう',
-  'loading.jungle.tip1': '敵の頭をふんでたおそう。⤴を長おしで高くジャンプ',
+  'loading.jungle.tip1': '敵の頭をふんでたおそう。モモンガは⤴を長おしで滑空',
   'loading.jungle.tip2': '🌀でころがって体当たり。ころがり中に⤴で広い穴もこえられる',
   'loading.jungle.tip3': 'タルのそばで🌀を押すと持ち上げ、もう一度で投げる。ハチはタルか、動物に乗って踏めばたおせる',
   'loading.jungle.tip4': 'ふたりなら当たってもなかまが代わりに出ます。🐾の箱を🌀で持ち上げて投げると、こわれてなかまが出てきます',

@@ -103,7 +103,7 @@ function tryJump(world: JungleWorld, events: JungleEvent[]): void {
   }
   if (!canJump || player.rising) return;
   player.vy = -(world.ride >= 0 ? RIDE_SPECS[world.animals[world.ride].kind].jumpSpeed : JUMP_SPEED);
-  player.rising = true;
+  player.rising = world.ride >= 0 || HERO_SPECS[world.hero].holdJump;
   player.onGround = false;
   // 한 번 뛰면 다시 땅에 닿을 때까지 또 못 뛴다
   player.airTime = 1;
@@ -195,7 +195,7 @@ export function stepPlayer(world: JungleWorld, dt: number, action: JungleAction,
   player.throwTime = Math.max(0, player.throwTime - dt);
   player.flapTime = Math.max(0, player.flapTime - dt);
   if (action.jumpPressed) tryJump(world, events);
-  // 짧게 누르고 떼면 덜 높이 뛴다
+  // 짧게 누르고 떼면 덜 높이 뛴다 (날다람쥐와 탄 동물만, 곰은 늘 같은 높이)
   if (player.rising && !action.jumpHeld && player.vy < 0) {
     player.vy *= JUMP_CUT;
     player.rising = false;

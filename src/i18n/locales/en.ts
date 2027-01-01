@@ -305,7 +305,7 @@ export const en = {
   // 정글 모험 (19-3a)
   'games.jungle.title': 'Jungle Trek',
   'games.jungle.description': 'Stomp, roll and throw your way through the jungle',
-  'loading.jungle.tip1': 'Jump on enemies to beat them. Hold ⤴ to jump higher',
+  'loading.jungle.tip1': 'Jump on enemies to beat them. As the squirrel, hold ⤴ to glide',
   'loading.jungle.tip2': 'Tap 🌀 to roll into enemies. Press ⤴ while rolling to clear wide pits',
   'loading.jungle.tip3': 'Tap 🌀 next to a barrel to pick it up, tap again to throw. Beat wasps with barrels, or stomp them while riding',
   'loading.jungle.tip4': 'With both friends, a hit just swaps in your partner. Pick up a 🐾 box with 🌀 and throw it to break it and free your partner',

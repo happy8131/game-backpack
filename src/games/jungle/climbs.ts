@@ -1,3 +1,4 @@
+import { HERO_SPECS } from './heroes';
 import { dropHeldCoconut } from './coconut-break';
 import {
   CLIMB_DOWN_SPEED,
@@ -107,7 +108,7 @@ export function stepOnClimb(
     player.vy = -CLIMB_JUMP;
     player.momentum = Math.abs(player.vx);
     player.onGround = false;
-    player.rising = true;
+    player.rising = HERO_SPECS[world.hero].holdJump;
     player.airTime = 1;
     events.push({ type: 'vineJump' });
     return;

@@ -306,7 +306,7 @@ export const es: Messages = {
   // 정글 모험 (19-3a)
   'games.jungle.title': 'Aventura en la jungla',
   'games.jungle.description': 'Pisa, rueda y lanza para cruzar la jungla',
-  'loading.jungle.tip1': 'Salta sobre los enemigos para vencerlos. Mantén ⤴ para saltar más alto',
+  'loading.jungle.tip1': 'Salta sobre los enemigos para vencerlos. Con la ardilla, mantén ⤴ para planear',
   'loading.jungle.tip2': 'Toca 🌀 para rodar contra los enemigos. Pulsa ⤴ mientras ruedas para cruzar pozos anchos',
   'loading.jungle.tip3': 'Toca 🌀 junto a un barril para cogerlo y otra vez para lanzarlo. Vence a las avispas con barriles o písalas montando un animal',
   'loading.jungle.tip4': 'Con los dos, un golpe solo cambia a tu compañero. Levanta una caja 🐾 con 🌀 y lánzala para romperla y liberar a tu compañero',

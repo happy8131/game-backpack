@@ -1,3 +1,4 @@
+import { HERO_SPECS } from './heroes';
 import { dropHeldCoconut } from './coconut-break';
 import {
   CLIMB_DOWN_SPEED,
@@ -103,7 +104,7 @@ export function stepOnVine(world: JungleWorld, dt: number, dir: -1 | 0 | 1, clim
   player.vy = -VINE_RELEASE_JUMP;
   player.momentum = VINE_RELEASE_SPEED;
   player.onGround = false;
-  player.rising = true;
+  player.rising = HERO_SPECS[world.hero].holdJump;
   player.airTime = 1;
   player.lastVine = player.vine;
   player.lastVineTime = VINE_REGRAB_SECONDS;

@@ -306,7 +306,7 @@ export const tr: Messages = {
   // 정글 모험 (19-3a)
   'games.jungle.title': 'Orman Macerası',
   'games.jungle.description': 'Ezerek, yuvarlanarak ve fırlatarak ormanı geç',
-  'loading.jungle.tip1': 'Düşmanların üstüne zıplayarak onları yen. Daha yükseğe zıplamak için ⤴ basılı tut',
+  'loading.jungle.tip1': 'Düşmanların üstüne zıplayarak onları yen. Sincapla süzülmek için ⤴ basılı tut',
   'loading.jungle.tip2': 'Düşmanlara yuvarlanmak için 🌀 dokun. Yuvarlanırken ⤴ ile geniş çukurları geç',
   'loading.jungle.tip3': 'Varilin yanında 🌀 ile al, tekrar dokunarak fırlat. Eşek arılarını varille ya da bir hayvana binip üstlerine basarak yen',
   'loading.jungle.tip4': 'İkiniz birlikteyken bir darbe sadece arkadaşını öne geçirir. 🐾 kutusunu 🌀 ile kaldırıp fırlat, kırılınca arkadaşın çıkar',

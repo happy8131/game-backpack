@@ -306,7 +306,7 @@ export const id: Messages = {
   // 정글 모험 (19-3a)
   'games.jungle.title': 'Petualangan Hutan',
   'games.jungle.description': 'Injak, berguling, dan lempar untuk melewati hutan',
-  'loading.jungle.tip1': 'Lompati kepala musuh untuk mengalahkannya. Tahan ⤴ untuk lompat lebih tinggi',
+  'loading.jungle.tip1': 'Lompati kepala musuh untuk mengalahkannya. Sebagai tupai, tahan ⤴ untuk melayang',
   'loading.jungle.tip2': 'Ketuk 🌀 untuk berguling menabrak musuh. Tekan ⤴ saat berguling untuk melewati lubang lebar',
   'loading.jungle.tip3': 'Ketuk 🌀 di dekat tong untuk mengangkatnya, ketuk lagi untuk melempar. Kalahkan tawon dengan tong atau injak sambil menunggang hewan',
   'loading.jungle.tip4': 'Kalau berdua, terkena serangan hanya menukar dengan teman. Angkat kotak 🐾 dengan 🌀 lalu lempar agar pecah dan teman keluar',

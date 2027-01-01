@@ -306,7 +306,7 @@ export const it: Messages = {
   // 정글 모험 (19-3a)
   'games.jungle.title': 'Avventura nella giungla',
   'games.jungle.description': 'Salta, rotola e lancia per attraversare la giungla',
-  'loading.jungle.tip1': 'Salta sui nemici per batterli. Tieni premuto ⤴ per saltare più in alto',
+  'loading.jungle.tip1': 'Salta sui nemici per batterli. Con lo scoiattolo, tieni premuto ⤴ per planare',
   'loading.jungle.tip2': 'Tocca 🌀 per rotolare contro i nemici. Premi ⤴ mentre rotoli per superare buche larghe',
   'loading.jungle.tip3': 'Tocca 🌀 vicino a un barile per prenderlo, di nuovo per lanciarlo. Batti le vespe con i barili o saltaci sopra in groppa a un animale',
   'loading.jungle.tip4': 'In due, un colpo fa solo entrare il compagno. Solleva una cassa 🐾 con 🌀 e lanciala per romperla e liberare il compagno',

@@ -306,7 +306,7 @@ export const fr: Messages = {
   // 정글 모험 (19-3a)
   'games.jungle.title': 'Aventure dans la jungle',
   'games.jungle.description': 'Écrase, roule et lance pour traverser la jungle',
-  'loading.jungle.tip1': 'Saute sur les ennemis pour les battre. Maintiens ⤴ pour sauter plus haut',
+  'loading.jungle.tip1': 'Saute sur les ennemis pour les battre. Avec l’écureuil, maintiens ⤴ pour planer',
   'loading.jungle.tip2': 'Touche 🌀 pour rouler sur les ennemis. Appuie sur ⤴ en roulant pour franchir les grands trous',
   'loading.jungle.tip3': 'Touche 🌀 près d’un tonneau pour le prendre, encore pour le lancer. Contre les guêpes : un tonneau, ou saute dessus à dos d’animal',
   'loading.jungle.tip4': 'À deux, un coup fait juste passer ton partenaire devant. Soulève une caisse 🐾 avec 🌀 et lance-la pour la casser et libérer ton partenaire',

@@ -13,11 +13,13 @@ export type HeroSpec = {
   // 코코넛을 머리 위로 드는지 (아니면 몸 앞)
   carryOverhead: boolean;
   glide: boolean;
+  // 누르는 시간만큼 점프 높이가 달라지는지 (2027-01-01 사용자 결정: 곰은 늘 같은 높이)
+  holdJump: boolean;
 };
 
 export const HERO_SPECS: Record<HeroKind, HeroSpec> = {
-  bear: { walkSpeed: 150, rollSpeed: 300, throwSpeedX: 380, heavy: true, carryOverhead: true, glide: false },
-  squirrel: { walkSpeed: 185, rollSpeed: 340, throwSpeedX: 300, heavy: false, carryOverhead: false, glide: true },
+  bear: { walkSpeed: 150, rollSpeed: 300, throwSpeedX: 380, heavy: true, carryOverhead: true, glide: false, holdJump: false },
+  squirrel: { walkSpeed: 185, rollSpeed: 340, throwSpeedX: 300, heavy: false, carryOverhead: false, glide: true, holdJump: true },
 };
 
 // 활강: 떨어지는 빠르기를 이만큼으로 묶는다

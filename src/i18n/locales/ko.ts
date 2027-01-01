@@ -306,7 +306,7 @@ export const ko: Messages = {
   // 정글 모험 (19-3a)
   'games.jungle.title': '정글 모험',
   'games.jungle.description': '밟고 구르고 던지며 정글을 지나가기',
-  'loading.jungle.tip1': '적 머리를 밟아 잡아요. ⤴를 꾹 누르면 더 높이 뛰어요',
+  'loading.jungle.tip1': '적 머리를 밟아 잡아요. 날다람쥐는 ⤴를 꾹 누르면 활강해요',
   'loading.jungle.tip2': '🌀로 굴러 부딪쳐요. 구르다 ⤴를 누르면 넓은 구덩이도 넘어요',
   'loading.jungle.tip3': '통 옆에서 🌀를 누르면 들고, 한 번 더 누르면 던져요. 말벌은 통으로 잡거나 동물을 타고 밟아요',
   'loading.jungle.tip4': '둘이 함께면 한 대 맞아도 짝이 대신 나와요. 🐾 상자를 🌀로 들어 던지면 깨지면서 짝이 나와요',

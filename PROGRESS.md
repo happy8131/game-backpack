@@ -435,3 +435,4 @@
 - 2027-01-01 정글 월드 곡 2개와 효과음 35개(멧돼지·캥거루 발소리, 적 공격 포함). 악기는 scripts/sounds/instruments.js, 곡은 songs/jungle.js, 고르기는 jungle/sounds.ts jungleMusicFor(다른 월드는 아직 null). 귀로 들은 확인은 아이폰에서 남음.
 - 2027-01-01 정글 교대 버튼이 안 눌리던 것 고침: GameTopBar 가운데 칸(hud)은 pointerEvents none이라 버튼을 두면 안 눌린다. 게임판 위로 옮기고 제스처로 받음(swap-button.tsx).
 - 2027-01-01 정글 조작 버튼 그림(button-icons.ts): 점프·구르기는 앞 주인공이 뛰는·구르는 그림, 던지기는 든 물건(쇠통·나무통·상자), 탔을 때는 그 동물. 이모티콘은 안 쓴다(사용자 결정). 그림은 buttons/에 게임 도트 4배.
+- 2027-01-01 정글 곰 점프를 한 가지 높이로(heroes.ts holdJump). 날다람쥐·탄 동물은 그대로. 적을 밟을 때 누르고 있으면 더 튕기는 것은 그대로 둠.
