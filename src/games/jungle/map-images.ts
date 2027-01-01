@@ -5,10 +5,10 @@ import type { JungleWorldId } from './worlds';
 // 월드 지도 그림 (2026-12-31, 도트 216x352점을 4배로 키워 저장). 길과 스테이지 자리는 worlds.ts의 path와 맞춰 그렸다.
 // 만드는 도구: preview/jungle/codixel/tools/map
 export const MAP_IMAGES: Record<JungleWorldId, ImageSourcePropType> = {
-  jungle: require('@/assets/images/games/jungle/map-jungle.png'),
-  cave: require('@/assets/images/games/jungle/map-cave.png'),
-  waterfall: require('@/assets/images/games/jungle/map-waterfall.png'),
-  snow: require('@/assets/images/games/jungle/map-snow.png'),
+  jungle: require('@/assets/images/games/jungle/worlds/jungle/map-jungle.png'),
+  cave: require('@/assets/images/games/jungle/worlds/cave/map-cave.png'),
+  waterfall: require('@/assets/images/games/jungle/worlds/waterfall/map-waterfall.png'),
+  snow: require('@/assets/images/games/jungle/worlds/snow/map-snow.png'),
 };
 
 const MAP_ASPECT = 352 / 216;

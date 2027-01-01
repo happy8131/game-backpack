@@ -444,3 +444,4 @@
 - 2027-01-01 세 번째 비밀의 방에서 앱이 꺼지던 것 고침: worklet 함수의 기본값에 바깥 상수(tint = TINT)를 쓰면 실기에서만 오류. 앱과 같은 변환으로 돌리는 시험: codixel/tools/sim-ui (build-ui.js → rooms.js).
 - 2027-01-01 세 번째 비밀의 방 출구: 4150 절벽을 뚫고 구르며 날아 나옴(room-blast.ts, 방 자료의 blast). 내리면 4369, 1초 무적. 4150은 점프로 못 되돌아 올라감(전부터). 시험: sim-ui/all.sh. 아이폰 확인 전.
 - 2027-01-01 나무통은 던지면 땅·벽·적에 처음 닿을 때 깨지고 쇠통만 굴러감(carry.ts). 쇠통은 2스테이지만, 6스테이지 아랫길도 나무통. 시험: sim/rules18.js, 보스는 sim/boss18.js. 아이폰 확인 전.
+- 2027-01-01 정글 그림 256장을 폴더로 정리(characters·rides·mobs·bosses·items·effects·worlds/<월드>). preview의 원본·미리보기도 같은 폴더. 그림 도구는 tools/where.js가 이름으로 새 자리를 찾아 준다.

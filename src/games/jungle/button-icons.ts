@@ -23,7 +23,7 @@ export const RIDE_ICONS: Record<RideKind, number> = {
 };
 
 export const THROW_ICONS: Record<CarryKind, number> = {
-  iron: require('@/assets/images/games/jungle/buttons/throw-iron.png'),
-  wood: require('@/assets/images/games/jungle/buttons/throw-wood.png'),
-  partner: require('@/assets/images/games/jungle/buttons/throw-box.png'),
+  iron: require('@/assets/images/games/jungle/items/buttons/throw-iron.png'),
+  wood: require('@/assets/images/games/jungle/items/buttons/throw-wood.png'),
+  partner: require('@/assets/images/games/jungle/items/buttons/throw-box.png'),
 };
