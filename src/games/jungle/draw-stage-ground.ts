@@ -38,10 +38,11 @@ function viewBottom(world: JungleWorld): number {
   return world.cameraY + JUNGLE_WORLD_SIZE.height + 260;
 }
 
-// 땅 그림 한 벌: 비밀의 방은 보라 동굴, amber는 호박빛 동굴, 나머지는 숲 흙길
+// 땅 그림 한 벌: 비밀의 방은 보라 동굴, amber는 호박빛 동굴(그 비밀의 방은 수정 박힌 보랏빛 동굴), 나머지는 숲 흙길
 type Skin = { soil: StageSpriteName; strip: StageSpriteName; rocks: StageSpriteName };
 const FOREST: Skin = { soil: 'soil', strip: 'path-strip', rocks: 'rocks' };
 const CAVE: Skin = { soil: 'cave-soil', strip: 'cave-strip', rocks: 'rocks' };
+const VIOLET: Skin = { soil: 'violet-soil', strip: 'violet-strip', rocks: 'violet-rocks' };
 const AMBER: Skin = { soil: 'amber-soil', strip: 'amber-strip', rocks: 'amber-rocks' };
 // 호박빛 동굴은 땅속으로 이만큼 내려갈 때마다 한 겹씩 어두워진다
 const SHADE_STEP = 34;
@@ -49,7 +50,8 @@ const SHADE_LAYERS = 4;
 
 function skinOf(world: JungleWorld, cave: boolean): Skin {
   'worklet';
-  return cave ? CAVE : world.level.scene === 'amber' ? AMBER : FOREST;
+  if (world.level.scene === 'amber') return cave ? VIOLET : AMBER;
+  return cave ? CAVE : FOREST;
 }
 
 // 띠 한 줄을 left~right에. capL·capR면 둥근 끝
@@ -162,13 +164,14 @@ export function drawStageGround(ctx: DrawContext, world: JungleWorld, sprites: J
     ctx.canvas.clipPath(Skia.Path.Polygon(points, true), ClipOp.Intersect, false);
     const skin = skinOf(world, cave);
     tileArea(ctx, sprites[skin.soil], from, highest, to, bottom, 0, 230);
-    if (!cave && world.level.scene === 'amber') {
+    const amber = world.level.scene === 'amber';
+    if (amber) {
       for (let k = 1; k <= SHADE_LAYERS; k++) {
         const y = highest + SHADE_STEP * k;
         fillBox(ctx, { x: from, y, width: to - from, height: Math.max(0, bottom - y) }, 'rgba(4, 2, 3, 0.16)');
       }
     }
-    if (!cave) {
+    if (!cave || amber) {
       const openL = openEdge(world, piece, -1);
       const openR = openEdge(world, piece, 1);
       if (openL !== null) drawCliff(ctx, sprites, skin, piece.x, pieceTop(piece, piece.x) + 6, openL, false);
@@ -209,6 +212,26 @@ function drawFloatingEarth(ctx: DrawContext, sprites: JungleSprites, plat: Platf
   ctx.canvas.restore();
 }
 
+// 보랏빛 방의 선반 아래 막힌 굴: 왼쪽은 열려 있고 안으로 갈수록 어둡다
+const TUNNEL_SHADES = 8;
+const TUNNEL_BLOCK = 20;
+
+function drawTunnelBack(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites, plat: PlatformPiece): void {
+  'worklet';
+  const floor = groundTopAt(world.level.ground, plat.x + 14) ?? plat.y;
+  const left = plat.x + 5;
+  const width = plat.width - TUNNEL_BLOCK - 5;
+  ctx.canvas.save();
+  ctx.canvas.clipRect(Skia.XYWHRect(left, plat.y + 6, width, floor - plat.y), ClipOp.Intersect, false);
+  tileArea(ctx, sprites['violet-soil'], left, plat.y, left + width, floor + 10, 60, 230);
+  for (let k = 0; k < TUNNEL_SHADES; k++) {
+    const x = left + (width * k) / TUNNEL_SHADES;
+    fillBox(ctx, { x, y: plat.y, width: width / TUNNEL_SHADES, height: floor - plat.y + 10 }, `rgba(4, 3, 9, ${0.36 + k * 0.045})`);
+  }
+  tileArea(ctx, sprites['violet-fringe'], left, 0, left + width, floor, left, plat.y + 8, false);
+  ctx.canvas.restore();
+}
+
 // 위층 길 (earth): 뒤쪽 어두운 흙벽과 양 끝 돌기둥
 function drawUpperPathBack(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites, plat: PlatformPiece): void {
   'worklet';
@@ -244,7 +267,10 @@ export function drawStagePlatformsBack(ctx: DrawContext, world: JungleWorld, spr
   for (let i = 0; i < world.level.platforms.length; i++) {
     const plat = world.level.platforms[i];
     if (plat.x + plat.width < left - 20 || plat.x > right + 20) continue;
-    if (plat.look === 'earth') drawUpperPathBack(ctx, world, sprites, plat);
+    if (plat.look === 'earth') {
+      if (plat.x >= world.level.length && world.level.scene === 'amber') drawTunnelBack(ctx, world, sprites, plat);
+      else drawUpperPathBack(ctx, world, sprites, plat);
+    }
     if (plat.look === 'palm') {
       const x = plat.x + plat.width / 2;
       const y = plat.y - 20 / DOT;
@@ -267,7 +293,8 @@ export function drawStagePlatforms(ctx: DrawContext, world: JungleWorld, sprites
     if (plat.x + plat.width < left || plat.x > right) continue;
     const cave = plat.x >= world.level.length;
     if (plat.look === 'earth' || cave) {
-      drawStrip(ctx, sprites, skinOf(world, cave), { x: plat.x, width: plat.width, top: plat.y }, left, right, true, true);
+      // 보랏빛 방의 선반은 오른쪽 바위 위로 이어진다
+      drawStrip(ctx, sprites, skinOf(world, cave), { x: plat.x, width: plat.width, top: plat.y }, left, right, true, !(cave && world.level.scene === 'amber'));
       continue;
     }
     if (plat.look === 'palm' || plat.look === 'hidden' || plat.look === 'ledge') continue;

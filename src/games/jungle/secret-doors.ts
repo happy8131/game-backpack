@@ -25,10 +25,10 @@ export function tryEnterDoor(world: JungleWorld, up: boolean, events: JungleEven
     dropHeldCoconut(world, events);
     world.bonusUsed[door.room] = true;
     world.bonusRoom = door.room;
-    world.bonusTime = room.seconds;
+    world.bonusTime = room.seconds ?? 0;
     world.bonusReturnX = door.x;
     world.bonusReturnY = door.y;
-    placePlayer(world, room.x + 40);
+    placePlayer(world, room.x + (room.start ?? 40));
     events.push({ type: 'bonusEnter' });
     return;
   }

@@ -26,6 +26,7 @@ export function drawBonusTimer(ctx: DrawContext, world: JungleWorld): void {
   'worklet';
   if (world.bonusRoom < 0) return;
   const total = world.level.bonusRooms[world.bonusRoom].seconds;
+  if (total === undefined) return;
   const width = 150;
   const x = (JUNGLE_WORLD_SIZE.width - width) / 2;
   fillBox(ctx, { x: x - 3, y: 8, width: width + 6, height: 12 }, 'rgba(0,0,0,0.45)', 6);

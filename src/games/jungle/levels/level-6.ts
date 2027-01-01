@@ -3,7 +3,7 @@ import { fruitArc, fruitBunch, fruitRow, road, type JungleLevel } from '../level
 // 6스테이지 "박쥐 동굴 입구" (2027-01-01 새 구성): 높낮이가 큰 호박빛 동굴. 고무 타이어로 높은 선반과 벽을 오르고,
 // 계단에는 뛰는 도마뱀, 낮은 길에는 뱀, 종유석에는 박쥐가 있다. 탈 동물·굴러가는 바위는 없다.
 // 점프(약 100)로 못 오르는 벽 앞에는 늘 타이어가 있어 갇히지 않는다.
-// 비밀의 방 3개는 나중에: 절벽 옆면 2000·3080·4640을 비워 두었다
+// 비밀의 방: 첫 번째는 1400 벽(통을 1628에서 가져온다). 나머지 2개는 나중에, 절벽 옆면 2000·3080·4640을 비워 두었다
 export const LEVEL_6: JungleLevel = {
   theme: 'cave',
   scene: 'amber',
@@ -32,11 +32,9 @@ export const LEVEL_6: JungleLevel = {
     { flat: 65 },
     { step: 215 },
     { flat: 410 },
-    // 1400 오르는 턱, 높은 선반이 있는 길
-    { step: 175 },
-    { flat: 80 },
-    { step: 140 },
-    { flat: 120 },
+    // 1400 비밀의 방 벽, 높은 선반이 있는 길
+    { step: 150 },
+    { flat: 200 },
     { step: 175 },
     { flat: 400 },
     // 2000 타이어로 오르는 언덕과 긴 내리막 계단
@@ -85,12 +83,38 @@ export const LEVEL_6: JungleLevel = {
     { flat: 100 },
     { step: 95 },
     { flat: 210 },
-  ]),
+  ]).concat(
+    // 첫 번째 비밀의 방 (5300~6480): 양 끝 벽은 화면 밖까지 넉넉히
+    road(5150, -400, [
+      { flat: 190 },
+      { step: 215 },
+      { flat: 150 },
+      { step: 175 },
+      { flat: 250 },
+      { slope: 60, to: 200 },
+      { flat: 160 },
+      // 위는 선반, 아래는 막힌 굴
+      { step: 108 },
+      { flat: 40 },
+      { step: 200 },
+      { flat: 100 },
+      { slope: 70, to: 180 },
+      { flat: 100 },
+      { step: 215 },
+      { flat: 130 },
+      { step: -400 },
+      { flat: 230 },
+    ])
+  ),
   platforms: [
     { x: 1700, y: 25, width: 200, look: 'earth' },
     { x: 3540, y: 65, width: 270, look: 'earth' },
+    { x: 5840, y: 108, width: 140, look: 'earth' },
   ],
   roofs: [{ x: 3262, width: 188, bottom: 150 }],
+  // 나무통을 들고 되돌아와 여는 벽. 시간 제한 없이 출구로 걸어 나온다
+  walls: [{ x: 1400, height: 65, bonus: 0, cliff: true }],
+  bonusRooms: [{ x: 5300, width: 1180, start: 62, exit: 1100 }],
   tires: [
     { x: 1665 },
     { x: 1965 },
@@ -102,16 +126,16 @@ export const LEVEL_6: JungleLevel = {
     { x: 4520 },
     { x: 4600 },
   ],
-  frontPillars: [1330, 1820, 2715, 4690],
+  frontPillars: [1130, 1820, 2715, 4690],
   enemies: [
     { kind: 'snake', x: 510, minX: 430, maxX: 545 },
     { kind: 'lizard', x: 1000, minX: 575, maxX: 1090 },
-    { kind: 'bat', x: 1230, y: 60, minX: 1080, maxX: 1390, roost: true },
+    { kind: 'bat', x: 1230, y: 60, minX: 1080, maxX: 1300, roost: true },
     { kind: 'lizard', x: 2260, minX: 2145, maxX: 2460 },
     { kind: 'lizard', x: 2420, minX: 2145, maxX: 2460 },
     { kind: 'bat', x: 2835, y: -8, minX: 2770, maxX: 3000, roost: true },
     { kind: 'bat', x: 3020, y: -58, minX: 2860, maxX: 3070, roost: true },
-    // 아랫길: 쇠통 하나로 한 번에
+    // 아랫길: 나무통 하나로 한 번에
     { kind: 'snake', x: 3660, minX: 3570, maxX: 3690 },
     { kind: 'snake', x: 3780, minX: 3700, maxX: 3825 },
     { kind: 'bat', x: 4010, y: -40, minX: 3900, maxX: 4130, roost: true },
@@ -120,7 +144,7 @@ export const LEVEL_6: JungleLevel = {
     { kind: 'snake', x: 4330, minX: 4180, maxX: 4385 },
     { kind: 'lizard', x: 4540, minX: 4410, maxX: 4625 },
   ],
-  coconuts: [{ x: 205 }, { x: 780 }, { x: 1930 }, { x: 3420 }],
+  coconuts: [{ x: 205 }, { x: 780 }, { x: 1628 }, { x: 1930 }, { x: 3420 }],
   boxes: [
     { kind: 'partner', x: 150 },
     { kind: 'partner', x: 1860, y: 25 },
@@ -129,19 +153,19 @@ export const LEVEL_6: JungleLevel = {
   cannons: [],
   vines: [],
   letters: [
-    { x: 1540, y: 92 },
+    { x: 1348, y: 118 },
     { x: 2670, y: 25 },
     // 돌기둥 타이어로 높이 뛰면 두 박쥐 사이
     { x: 2925, y: -40 },
     { x: 3675, y: 30 },
   ],
-  balloons: [{ kind: 'red', x: 292, y: 5 }],
+  balloons: [{ kind: 'red', x: 292, y: 5 }, { kind: 'red', x: 6045, y: 12 }],
   fruits: [
     ...fruitArc(262, 72, 5, 110, 30),
     ...fruitRow(575, 160, 2, 30),
     ...fruitRow(720, 80, 3),
     ...fruitRow(1130, 195, 5),
-    ...fruitRow(1415, 155, 3),
+    ...fruitRow(1440, 130, 4),
     ...fruitRow(1750, 5, 4),
     ...fruitRow(1740, 155, 5),
     ...fruitRow(2030, 35, 4),
@@ -156,5 +180,10 @@ export const LEVEL_6: JungleLevel = {
     ...fruitArc(3935, 105, 5, 130, 60),
     ...fruitArc(4440, 60, 5, 170, 20),
     ...fruitRow(4660, -50, 4),
+    // 첫 번째 비밀의 방
+    ...fruitRow(5545, 155, 4, 30),
+    ...fruitRow(5678, 76, 2, 30),
+    ...fruitRow(6188, 160, 3, 27),
+    { x: 6285, y: 92 },
   ],
 };

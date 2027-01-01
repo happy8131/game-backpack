@@ -20,6 +20,7 @@ import { drawFleers, drawPartner } from './draw-team';
 import { drawFlags, drawGround } from './draw-terrain';
 import { drawClimbs } from './draw-climbs';
 import { drawRain } from './draw-rain';
+import { drawRoomHoles } from './draw-room-holes';
 import { drawStageBack, nightAmount } from './draw-stage-back';
 import { drawBatSpikes, drawFrontPillars } from './draw-stage-front';
 import { drawStageGround, drawStagePlatforms, drawStagePlatformsBack } from './draw-stage-ground';
@@ -48,6 +49,7 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld, sprites: J
     drawClimbs(ctx, world, sprites);
     drawStageGround(ctx, world, sprites);
     drawStagePlatforms(ctx, world, sprites);
+    drawRoomHoles(ctx, world, sprites);
     drawLair(ctx, world, sprites);
     drawDoors(ctx, world, sprites);
     drawStageFlags(ctx, world, sprites);

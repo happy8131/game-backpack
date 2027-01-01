@@ -55,7 +55,8 @@ export type WallPlacement = { x: number; width?: number; height: number; bonus?:
 // 굴 장식 (그림만): 대장 간판, 과일 더미. y는 그림 아래쪽
 export type PropPlacement = { kind: 'sign' | 'pile'; x: number; y: number };
 // 보너스 방: 결승 뒤(코스 밖) x에 화면 하나 폭으로 따로 둔다. 방의 땅·과일·풍선은 코스 자료 ground·fruits·balloons에 같이 적는다
-export type BonusRoomPlacement = { x: number; seconds: number };
+// exit가 있으면 시간 제한 없이 그 자리(방 왼쪽에서부터)의 출구 굴로 걸어 나가는 긴 방 (2027-01-01). width는 방 폭, start는 들어와 서는 자리
+export type BonusRoomPlacement = { x: number; seconds?: number; exit?: number; width?: number; start?: number };
 // 보스 (월드 5번째 스테이지): minX~maxX 안에서 싸운다
 export type BossPlacement = { kind: 'mole' | 'bat' | 'turtle' | 'queen'; minX: number; maxX: number };
 // 떠내려가는 통나무 (19-3c3): 물 위를 from에서 to로 speed만큼 흘러가고, to를 지나면 from에서 다시 나온다 (강둑 땅 밑에서 나와 밑으로 들어감)
@@ -89,6 +90,8 @@ export type JungleLevel = {
   enemies: readonly EnemyPlacement[];
   // 놓여 있는 코코넛 (x만, 땅 위에 놓인다. y가 있으면 그 발판 위)
   coconuts: readonly { x: number; y?: number }[];
+  // 던지는 통이 쇠통인 코스 (없으면 나무통, 2027-01-01)
+  ironBarrels?: boolean;
   // value가 있으면 큰 송이 (과일 FRUIT_BUNCH_VALUE개로 센다)
   fruits: readonly { x: number; y: number; value?: number }[];
   // 풍선 (빨강 +1, 초록 +2, 파랑 +3): 닿기 어려운 곳에

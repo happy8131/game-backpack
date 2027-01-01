@@ -11,9 +11,13 @@ export function updateCamera(world: JungleWorld, dt: number, instant: boolean): 
   const width = JUNGLE_WORLD_SIZE.width;
   const snap = instant || world.snapCamera;
   world.snapCamera = false;
-  // 보너스 방 안에서는 방 화면에 고정
+  // 보너스 방 안에서는 방 화면에 고정, 긴 방은 방 양 끝 안에서 옆으로 따라간다
   if (world.bonusRoom >= 0) {
-    world.cameraX = world.level.bonusRooms[world.bonusRoom].x;
+    const room = world.level.bonusRooms[world.bonusRoom];
+    const end = room.x + (room.width ?? width) - width;
+    const goal = Math.max(room.x, Math.min(end, world.player.x - width * CAMERA_LEAD));
+    const inside = !snap && world.cameraX >= room.x;
+    world.cameraX = inside ? world.cameraX + (goal - world.cameraX) * Math.min(1, dt * CAMERA_FOLLOW) : goal;
     world.cameraY = 0;
     return;
   }

@@ -80,7 +80,7 @@ function stepThrown(world: JungleWorld, coconut: JungleCoconut, dt: number, even
   if (blockHorizontal(world.level.ground, nextX - r, nextX + r, coconut.y + r, coconut.vx) !== null) {
     // 깨지는 벽이면 벽도 부서진다
     const wall = breakableWallAt(world, nextX - r - 1, nextX + r + 1, coconut.y - r, coconut.y + r);
-    if (wall) breakWall(world, wall, events);
+    if (wall) breakWall(world, wall, events, coconut.kind);
     breakCoconut(world, coconut, events);
     return;
   }
@@ -173,15 +173,33 @@ export function followHeldCoconut(world: JungleWorld): void {
     coconut.x = player.x;
     coconut.y = player.y - PLAYER_HEIGHT - (isBarrel(coconut.kind) ? BARREL_LIFT : carryRadius(coconut.kind) - 2);
   } else {
-    // 날다람쥐: 몸 앞에 든다 (쇠통은 가슴에 안는다)
+    // 날다람쥐: 몸 앞에 든다 (통은 가슴에 안는다)
     coconut.x = player.x + player.facing * (isBarrel(coconut.kind) ? BARREL_CARRY_X : FRONT_CARRY_X);
     coconut.y = player.y - (isBarrel(coconut.kind) ? BARREL_CARRY_Y : FRONT_CARRY_Y);
   }
 }
 
+// 날다람쥐는 통·상자를 앞으로 안고 있어 그대로 벽에 대면 깨지며 벽이 뚫린다. 곰은 머리 위로 들어 던져야 한다 (2027-01-01 사용자 결정)
+function smashWallWithHeld(world: JungleWorld, events: JungleEvent[]): void {
+  'worklet';
+  const player = world.player;
+  if (player.carrying < 0 || player.mode !== 'normal' || HERO_SPECS[world.hero].carryOverhead) return;
+  const coconut = world.coconuts[player.carrying];
+  const r = carryRadius(coconut.kind);
+  const front = coconut.x + player.facing * r;
+  const wall = breakableWallAt(world, Math.min(coconut.x, front) - 1, Math.max(coconut.x, front) + 1, coconut.y - r, coconut.y + r);
+  // 절벽 벽은 왼쪽 면만 깨진다
+  if (!wall || (wall.cliff && player.facing < 0)) return;
+  player.carrying = -1;
+  player.vx = 0;
+  breakWall(world, wall, events, coconut.kind);
+  breakCoconut(world, coconut, events);
+}
+
 export function updateCoconuts(world: JungleWorld, dt: number, events: JungleEvent[]): void {
   'worklet';
   followHeldCoconut(world);
+  smashWallWithHeld(world, events);
   for (let i = 0; i < world.coconuts.length; i++) {
     const coconut = world.coconuts[i];
     if (coconut.state === 'thrown') stepThrown(world, coconut, dt, events);

@@ -1,5 +1,6 @@
 import { spawnBurst } from '../action/particles';
-import { GATE_AWAY_X, playerBox, type JungleEvent, type JungleWall, type JungleWorld } from './world';
+import { addWallImpact } from './impacts';
+import { GATE_AWAY_X, playerBox, type CarryKind, type JungleEvent, type JungleWall, type JungleWorld } from './world';
 
 // 깨지는 벽 (worklet, 19-3c1): 땅 조각으로 들어가 있어 서고 막힌다.
 // 던진 코코넛·멧돼지 돌진·대포로 날아가는 몸에 부서진다. 보스 문(gate)은 보스를 이기면 열린다
@@ -9,14 +10,18 @@ const GATE_SHUT_RATE = 5;
 const GATE_OPEN_RATE = 1.8;
 // 절벽이 뚫린 모습을 보고 나서 들어가게 잠깐 기다리는 시간
 const CLIFF_OPEN_SECONDS = 0.35;
+const BARREL_OPEN_SECONDS = 0.6;
 
-export function breakWall(world: JungleWorld, wall: JungleWall, events: JungleEvent[]): void {
+// by: 통·짝 상자로 뚫었으면 그 종류 (조각이 튀고, 구경할 틈을 조금 더 준다)
+export function breakWall(world: JungleWorld, wall: JungleWall, events: JungleEvent[], by: CarryKind | null = null): void {
   'worklet';
   if (wall.broken) return;
   wall.broken = true;
   // 절벽 옆면은 절벽이 그대로 남고 굴만 뚫린다
-  if (wall.cliff) wall.openTime = CLIFF_OPEN_SECONDS;
-  else world.level.ground[wall.piece].x = GATE_AWAY_X;
+  if (wall.cliff) {
+    wall.openTime = by ? BARREL_OPEN_SECONDS : CLIFF_OPEN_SECONDS;
+    addWallImpact(world, wall.x - 9, wall.top + wall.height - 16, by);
+  } else world.level.ground[wall.piece].x = GATE_AWAY_X;
   spawnBurst(world.particles, {
     x: wall.cliff ? wall.x - 4 : wall.x + wall.width / 2,
     y: wall.top + 15,

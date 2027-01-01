@@ -14,6 +14,8 @@ const CRACK = '#4a443c';
 // 절벽 옆면 그림 크기 (점)
 const CLIFF_W = 60;
 const CLIFF_H = 72;
+const AMBER_HOLE_W = 66;
+const AMBER_HOLE_H = 80;
 
 // 벽 아래 원래 땅 높이 (벽 조각은 빼고)
 function groundUnder(world: JungleWorld, x: number): number {
@@ -42,7 +44,11 @@ export function drawWalls(ctx: DrawContext, world: JungleWorld, sprites: JungleS
     if (wall.cliff) {
       // 계단식 절벽 옆면: 금 간 바위 → 부수면 굴 입구 (들어갔다 나온 뒤에도 뚫린 채로)
       const floor = groundUnder(world, wall.x - 2) + 1;
-      drawCell(ctx, sprites[wall.broken ? 'cliff-hole' : 'cliff-crack'], 0, 0, CLIFF_W, CLIFF_H, wall.x, floor - CLIFF_H / DOT);
+      if (world.level.scene === 'amber' && wall.broken) drawCell(ctx, sprites['amber-hole'], 0, 0, AMBER_HOLE_W, AMBER_HOLE_H, wall.x, floor - AMBER_HOLE_H / DOT);
+      else {
+        const name = wall.broken ? 'cliff-hole' : world.level.scene === 'amber' ? 'amber-crack' : 'cliff-crack';
+        drawCell(ctx, sprites[name], 0, 0, CLIFF_W, CLIFF_H, wall.x, floor - CLIFF_H / DOT);
+      }
       continue;
     }
     if (wall.broken) {

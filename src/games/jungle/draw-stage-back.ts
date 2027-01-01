@@ -12,7 +12,7 @@ import type { JungleWorld } from './world';
 
 type Layers = { far: StageSpriteName; near: StageSpriteName | null; top: string; bottom: string };
 
-const LAYERS: Record<SceneMood | 'night' | 'cave', Layers> = {
+const LAYERS: Record<SceneMood | 'night' | 'cave' | 'violet', Layers> = {
   day: { far: 'far-day', near: 'near-day', top: '#3a4a8c', bottom: '#0c191a' },
   gold: { far: 'far-gold', near: 'near-gold', top: '#46508e', bottom: '#0c191a' },
   forest: { far: 'far-forest', near: 'near-forest', top: '#0b1a18', bottom: '#0c191b' },
@@ -20,6 +20,7 @@ const LAYERS: Record<SceneMood | 'night' | 'cave', Layers> = {
   night: { far: 'far-night', near: 'near-night', top: '#05060f', bottom: '#08111d' },
   amber: { far: 'far-amber', near: 'near-amber', top: '#060405', bottom: '#090606' },
   lair: { far: 'far-lair', near: null, top: '#17110f', bottom: '#211814' },
+  violet: { far: 'far-violet', near: 'near-violet', top: '#06050c', bottom: '#06060b' },
   cave: { far: 'far-cave', near: null, top: '#0a0810', bottom: '#110b1a' },
 };
 
@@ -50,7 +51,7 @@ function drawLayers(ctx: DrawContext, sprites: JungleSprites, layers: Layers, ca
   }
   tileArea(ctx, sprites[layers.far], left, 0, right, 1, -cameraX * FAR_RATE, LAYER_TOP - cameraY * 0.15, false, alpha);
   // 깊은 숲·호박빛 동굴: 가까운 그림 위쪽은 어두운 지붕(천장)으로 덮는다
-  if (layers.near === 'near-forest' || layers.near === 'near-amber') fillBox(ctx, { x: left, y: -TALL, width: right - left, height: TALL + LAYER_TOP - cameraY * 0.4 + 1 }, layers.top);
+  if (layers.near === 'near-forest' || layers.near === 'near-amber' || layers.near === 'near-violet') fillBox(ctx, { x: left, y: -TALL, width: right - left, height: TALL + LAYER_TOP - cameraY * 0.4 + 1 }, layers.top);
   if (layers.near) tileArea(ctx, sprites[layers.near], left, 0, right, 1, -cameraX * NEAR_RATE, LAYER_TOP - cameraY * 0.4, false, alpha);
 }
 
@@ -58,7 +59,8 @@ export function drawStageBack(ctx: DrawContext, world: JungleWorld, sprites: Jun
   'worklet';
   ctx.paint.setAntiAlias(false);
   if (world.bonusRoom >= 0) {
-    drawLayers(ctx, sprites, LAYERS.cave, world.cameraX, 0, 1);
+    if (world.level.scene === 'amber') drawLayers(ctx, sprites, LAYERS.violet, world.cameraX - world.level.bonusRooms[world.bonusRoom].x, 0, 1);
+    else drawLayers(ctx, sprites, LAYERS.cave, world.cameraX, 0, 1);
   } else {
     const night = nightAmount(world);
     const mood = world.level.scene ?? 'day';

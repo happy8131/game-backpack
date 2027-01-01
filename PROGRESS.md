@@ -437,3 +437,5 @@
 - 2027-01-01 정글 조작 버튼 그림(button-icons.ts): 점프·구르기는 앞 주인공이 뛰는·구르는 그림, 던지기는 든 물건(쇠통·나무통·상자), 탔을 때는 그 동물. 이모티콘은 안 쓴다(사용자 결정). 그림은 buttons/에 게임 도트 4배.
 - 2027-01-01 정글 곰 점프를 한 가지 높이로(heroes.ts holdJump). 날다람쥐·탄 동물은 그대로. 적을 밟을 때 누르고 있으면 더 튕기는 것은 그대로 둠.
 - 2027-01-01 동굴 6스테이지 새로 만듦(scene 'amber', tires.ts, 뱀·도마뱀, roofs, 박쥐 roost). 봇이 곰 혼자 2판 모두 완주, 아이폰 확인은 아직. 그림 도구는 preview/jungle/codixel/tools/stage/amber. 다음: 비밀의 방 3개 이미지를 받으면 절벽 옆면 2000·3080·4640에.
+- 2027-01-01 6스테이지 첫 번째 비밀의 방(bonusRooms의 exit·width·start = 시간 제한 없이 걸어 나가는 긴 방, draw-room-holes.ts). 날다람쥐는 통을 안고 닿으면 벽이 열림(carry.ts smashWallWithHeld). 그림 도구: codixel/tools/stage/violet. 다음: 두 번째·세 번째 방 이미지.
+- 2027-01-01 던지는 통은 나무통이 기본, 쇠통은 level의 ironBarrels를 켠 2스테이지(쇠통 언덕)만. 벽을 나무통으로 뚫으면 나무 조각이 튄다(wood-shards).

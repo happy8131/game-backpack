@@ -110,7 +110,7 @@ export type JungleEnemy = {
 export type CoconutState = 'idle' | 'held' | 'thrown' | 'broken';
 
 // 들고 던지는 것: 코코넛, 또는 🐾 짝 상자 (2026-12-25 사용자 요청: 짝 상자는 들어 던져 깨야 짝이 나온다)
-// 보통 스테이지는 쇠통, 보스 스테이지는 나무통
+// 나무통이 기본, 쇠통은 ironBarrels 코스만
 export type CarryKind = 'iron' | 'wood' | 'partner';
 
 export type JungleCoconut = {
@@ -168,7 +168,7 @@ export type JungleClimb = { kind: ClimbPlacement['kind']; x: number; top: number
 export type JungleDoor = { x: number; y: number; room: number; look: DoorLook };
 export type JungleStatue = { kind: StatueKind; x: number; y: number; taken: boolean };
 // 부딪힌 자리의 별 (impacts.ts). big이면 들이받기
-export type JungleImpact = { x: number; y: number; vx: number; time: number; big: boolean };
+export type JungleImpact = { x: number; y: number; vx: number; time: number; big: boolean; wall: 'none' | 'smoke' | 'iron' | 'wood' };
 export type JunglePickup = { x: number; y: number; time: number };
 
 // 고무 타이어 (tires.ts): y는 바닥, time = 밟힌 뒤 흐른 시간(그림), late = 밟은 뒤 늦게 눌러도 높이 뛰는 남은 시간
@@ -181,7 +181,7 @@ export type JungleVine = { x: number; y: number; length: number; phase: number }
 // 열린 문·부서진 벽의 땅 조각을 치워 두는 자리
 export const GATE_AWAY_X = -100000;
 
-export type JungleWall = { x: number; width: number; top: number; bonus: number; gate: boolean; broken: boolean; piece: number; cliff: boolean; openTime: number; enter: boolean; shut: number };
+export type JungleWall = { x: number; width: number; top: number; height: number; bonus: number; gate: boolean; broken: boolean; piece: number; cliff: boolean; openTime: number; enter: boolean; shut: number };
 
 // 싸움터 종유석: 매달림 → 금 감 → 떨어짐 → 부서진 조각 → 다시 매달림
 export type JungleStalactite = { x: number; y: number; vy: number; state: 'hang' | 'crack' | 'fall' | 'rubble'; time: number };
@@ -542,7 +542,7 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
       reach: 0,
     };
   });
-  const throwKind: CarryKind = level.boss ? 'wood' : 'iron';
+  const throwKind: CarryKind = level.ironBarrels ? 'iron' : 'wood';
   const throwRadius = carryRadius(throwKind);
   const coconuts = level.coconuts.map((item): JungleCoconut => {
     const top = item.y ?? groundTopAt(level.ground, item.x) ?? 215;
@@ -587,12 +587,12 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
     const base = groundTopAt(level.ground, cliff ? item.x - 2 : item.x + width / 2) ?? 215;
     const top = base - item.height;
     if (cliff) {
-      return { x: item.x, width, top, bonus: item.bonus ?? -1, gate: false, broken: false, piece: -1, cliff, openTime: 0, enter: false, shut: 0 };
+      return { x: item.x, width, top, height: item.height, bonus: item.bonus ?? -1, gate: false, broken: false, piece: -1, cliff, openTime: 0, enter: false, shut: 0 };
     }
     // 들어가는 문은 열린 채로 시작한다 (땅 조각을 코스 밖에 둔다)
     const enter = item.enter ?? false;
     ground.push({ x: enter ? GATE_AWAY_X : item.x, width, top, wall: index });
-    return { x: item.x, width, top, bonus: item.bonus ?? -1, gate: item.gate ?? false, broken: enter, piece: ground.length - 1, cliff, openTime: 0, enter, shut: enter ? 0 : 1 };
+    return { x: item.x, width, top, height: item.height, bonus: item.bonus ?? -1, gate: item.gate ?? false, broken: enter, piece: ground.length - 1, cliff, openTime: 0, enter, shut: enter ? 0 : 1 };
   });
   const player = createPlayer(level.ground, level.start);
   return {

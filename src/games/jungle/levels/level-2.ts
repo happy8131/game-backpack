@@ -75,6 +75,7 @@ export const LEVEL_2: JungleLevel = {
     { kind: 'beetle', x: 3260, minX: 3210, maxX: 3350 },
     { kind: 'mole', x: 3410, minX: 3350, maxX: 3470 },
   ],
+  ironBarrels: true,
   coconuts: [{ x: 460 }, { x: 540, y: 102 }, { x: 2160 }, { x: 2430 }, { x: 3190 }],
   boxes: [
     { kind: 'partner', x: 150 },

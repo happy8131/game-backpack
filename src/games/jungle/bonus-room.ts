@@ -3,7 +3,8 @@ import { groundTopAt } from './terrain';
 import { placePlayer, playerBox, type JungleEvent, type JungleWorld } from './world';
 
 // 보너스 방 (worklet, 19-3c1): 부순 벽 자리에 입구가 생기고, 걸어 들어가면 결승 뒤 따로 둔 방으로 간다.
-// 정해진 시간 동안 과일·풍선을 모으고, 시간이 끝나면 벽 바로 뒤로 돌아온다. 방마다 한 번만
+// 정해진 시간 동안 과일·풍선을 모으고, 시간이 끝나면 벽 바로 뒤로 돌아온다. 방마다 한 번만.
+// 출구가 있는 방(exit)은 시간 제한 없이 걸어서 나간다
 
 // 입구 높이 (땅에서 위로)
 export const BONUS_DOOR_HEIGHT = 36;
@@ -33,11 +34,11 @@ export function tryEnterBonus(world: JungleWorld, dt: number, events: JungleEven
     dropHeldCoconut(world, events);
     world.bonusUsed[wall.bonus] = true;
     world.bonusRoom = wall.bonus;
-    world.bonusTime = room.seconds;
+    world.bonusTime = room.seconds ?? 0;
     world.player.chargeTime = 0;
     world.bonusReturnX = wall.cliff ? wall.x - CLIFF_RETURN : wall.x + wall.width + 24;
     world.bonusReturnY = groundTopAt(world.level.ground, world.bonusReturnX) ?? 215;
-    placePlayer(world, room.x + 40);
+    placePlayer(world, room.x + (room.start ?? 40));
     events.push({ type: 'bonusEnter' });
     return;
   }
@@ -46,8 +47,16 @@ export function tryEnterBonus(world: JungleWorld, dt: number, events: JungleEven
 export function updateBonus(world: JungleWorld, dt: number, events: JungleEvent[]): void {
   'worklet';
   if (world.bonusRoom < 0) return;
-  world.bonusTime -= dt;
-  if (world.bonusTime > 0) return;
+  const room = world.level.bonusRooms[world.bonusRoom];
+  if (room.exit !== undefined) {
+    // 시간 제한 없는 방: 출구 굴에 닿으면 나간다
+    const body = playerBox(world);
+    if (!world.player.onGround || body.x + body.width < room.x + room.exit - 3) return;
+    dropHeldCoconut(world, events);
+  } else {
+    world.bonusTime -= dt;
+    if (world.bonusTime > 0) return;
+  }
   world.bonusRoom = -1;
   world.snapCamera = true;
   placePlayer(world, world.bonusReturnX, world.bonusReturnY);
