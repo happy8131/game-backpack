@@ -1,7 +1,7 @@
 import { ClipOp, Skia } from '@shopify/react-native-skia';
 
 import { drawParticles } from '../action/particles';
-import type { DrawContext } from '../action/drawing';
+import { fillBox, type DrawContext } from '../action/drawing';
 import { drawBoss, drawBossBar } from './draw-boss';
 import { drawBoxes } from './draw-boxes';
 import { drawFloats, drawWater, drawWaves } from './draw-water';
@@ -20,7 +20,9 @@ import { drawFleers, drawPartner } from './draw-team';
 import { drawFlags, drawGround } from './draw-terrain';
 import { drawClimbs } from './draw-climbs';
 import { drawRain } from './draw-rain';
+import { drawCannonSmoke } from './draw-cannon-smoke';
 import { drawRoomHoles } from './draw-room-holes';
+import { drawRoomFrontSpikes, drawRoomPillars, drawRoomPit } from './draw-room-pit';
 import { drawStageBack, nightAmount } from './draw-stage-back';
 import { drawBatSpikes, drawFrontPillars } from './draw-stage-front';
 import { drawStageGround, drawStagePlatforms, drawStagePlatformsBack } from './draw-stage-ground';
@@ -28,6 +30,8 @@ import { drawDoors, drawFinishMountain, drawStageFlags } from './draw-stage-prop
 import { drawTires } from './draw-tires';
 import { drawWalls } from './draw-walls';
 import { DRAW_BLEED, JUNGLE_WORLD_SIZE, WATER_SURFACE } from './physics';
+import { fadeAmount } from './room-change';
+import { clearShade, inDarkRoom, setShade, SHADE } from './room-shade';
 import type { JungleSprites } from './sprites';
 import type { JungleWorld } from './world';
 
@@ -47,6 +51,7 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld, sprites: J
     drawFinishMountain(ctx, world, sprites);
     drawStagePlatformsBack(ctx, world, sprites);
     drawClimbs(ctx, world, sprites);
+    drawRoomPit(ctx, world, sprites);
     drawStageGround(ctx, world, sprites);
     drawStagePlatforms(ctx, world, sprites);
     drawRoomHoles(ctx, world, sprites);
@@ -60,6 +65,9 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld, sprites: J
     drawFlags(ctx, world);
     drawClimbs(ctx, world, sprites);
   }
+  // 어두운 방: 주인공·과일·연기까지 그늘지게 (타이어 섬은 잘 보이게 그림 자체에 빛을 넣었다)
+  const shaded = inDarkRoom(world);
+  if (shaded) setShade(ctx, SHADE.things);
   drawWalls(ctx, world, sprites);
   drawBoxes(ctx, world, sprites);
   drawFruits(ctx, world, sprites);
@@ -95,6 +103,7 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld, sprites: J
   if (sinking) ctx.canvas.restore();
   // 대포는 안에 숨은 주인공을 가리게 주인공 다음에
   drawCannons(ctx, world, sprites);
+  drawCannonSmoke(ctx, world, sprites);
   drawFleers(ctx, world, sprites);
   drawSeeds(ctx, world, sprites);
   drawWaves(ctx, world);
@@ -102,11 +111,16 @@ export function drawJungleWorld(ctx: DrawContext, world: JungleWorld, sprites: J
   drawPickups(ctx, world, sprites);
   drawImpacts(ctx, world, sprites);
   drawParticles(ctx, world.particles);
+  if (shaded) clearShade(ctx);
   drawFrontPillars(ctx, world, sprites);
+  drawRoomFrontSpikes(ctx, world, sprites);
+  drawRoomPillars(ctx, world, sprites);
   ctx.canvas.restore();
   // 어두운 판: 주인공 둘레만 밝게 (체력 막대·남은 시간은 덮지 않게 먼저)
   drawDarkness(ctx, world);
   if (scene) drawRain(ctx, world, sprites, nightAmount(world));
+  const dark = fadeAmount(world);
+  if (dark > 0) fillBox(ctx, { x: -DRAW_BLEED, y: -DRAW_BLEED, width: JUNGLE_WORLD_SIZE.width + DRAW_BLEED * 2, height: JUNGLE_WORLD_SIZE.height + DRAW_BLEED * 2 }, `rgba(0, 0, 0, ${dark})`);
   // 화면 기준: 보스 체력, 보너스 방 남은 시간
   drawBossBar(ctx, world);
   drawBonusTimer(ctx, world);

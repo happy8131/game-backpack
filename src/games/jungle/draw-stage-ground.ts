@@ -4,6 +4,7 @@ import { fillBox, type DrawContext } from '../action/drawing';
 import { DOT, drawCell, tileArea } from './dots';
 import type { GroundPiece, PlatformPiece } from './level';
 import { DRAW_BLEED, JUNGLE_WORLD_SIZE } from './physics';
+import { clearShade, inDarkRoom, setShade, SHADE } from './room-shade';
 import type { JungleSprites } from './sprites';
 import type { StageSpriteName } from './stage-sprites';
 import { groundTopAt, pieceTop } from './terrain';
@@ -147,6 +148,7 @@ export function drawStageGround(ctx: DrawContext, world: JungleWorld, sprites: J
   const right = viewRight(world);
   const bottom = viewBottom(world);
   const ground = world.level.ground;
+  const dark = inDarkRoom(world);
   ctx.paint.setAntiAlias(false);
   for (let i = 0; i < ground.length; i++) {
     const piece = ground[i];
@@ -163,6 +165,7 @@ export function drawStageGround(ctx: DrawContext, world: JungleWorld, sprites: J
     ctx.canvas.save();
     ctx.canvas.clipPath(Skia.Path.Polygon(points, true), ClipOp.Intersect, false);
     const skin = skinOf(world, cave);
+    if (dark) setShade(ctx, SHADE.soil);
     tileArea(ctx, sprites[skin.soil], from, highest, to, bottom, 0, 230);
     const amber = world.level.scene === 'amber';
     if (amber) {
@@ -171,6 +174,7 @@ export function drawStageGround(ctx: DrawContext, world: JungleWorld, sprites: J
         fillBox(ctx, { x: from, y, width: to - from, height: Math.max(0, bottom - y) }, 'rgba(4, 2, 3, 0.16)');
       }
     }
+    if (dark) setShade(ctx, SHADE.cliff);
     if (!cave || amber) {
       const openL = openEdge(world, piece, -1);
       const openR = openEdge(world, piece, 1);
@@ -179,12 +183,14 @@ export function drawStageGround(ctx: DrawContext, world: JungleWorld, sprites: J
     }
     ctx.canvas.restore();
   }
+  if (dark) setShade(ctx, SHADE.strip);
   for (let i = 0; i < ground.length; i++) {
     const piece = ground[i];
     if (piece.wall !== undefined || piece.x + piece.width < left || piece.x > right) continue;
     const cave = piece.x >= world.level.length;
     drawStrip(ctx, sprites, skinOf(world, cave), piece, left, right, openEdge(world, piece, -1) !== null, openEdge(world, piece, 1) !== null);
   }
+  if (dark) clearShade(ctx);
   drawRoofs(ctx, world, sprites, left, right);
   ctx.paint.setAntiAlias(true);
 }

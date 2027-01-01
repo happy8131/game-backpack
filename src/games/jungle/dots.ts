@@ -98,3 +98,15 @@ export function tileArea(
     }
   }
 }
+
+// 그림 맨 윗줄을 위로 길게 늘인다 (화면이 높이 올라가 배경 윗선이 보일 때)
+export function stretchTop(ctx: DrawContext, image: SkImage | null, left: number, right: number, originX: number, top: number, height: number): void {
+  'worklet';
+  if (!image) return;
+  const w = image.width() / DOT;
+  ctx.canvas.save();
+  ctx.canvas.translate(0, top - height);
+  ctx.canvas.scale(1, height * DOT);
+  for (let x = originX + Math.floor((left - originX) / w) * w; x < right; x += w) drawCell(ctx, image, 0, 0, image.width(), 1, x, 0);
+  ctx.canvas.restore();
+}

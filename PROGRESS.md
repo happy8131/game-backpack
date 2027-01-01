@@ -439,3 +439,8 @@
 - 2027-01-01 동굴 6스테이지 새로 만듦(scene 'amber', tires.ts, 뱀·도마뱀, roofs, 박쥐 roost). 봇이 곰 혼자 2판 모두 완주, 아이폰 확인은 아직. 그림 도구는 preview/jungle/codixel/tools/stage/amber. 다음: 비밀의 방 3개 이미지를 받으면 절벽 옆면 2000·3080·4640에.
 - 2027-01-01 6스테이지 첫 번째 비밀의 방(bonusRooms의 exit·width·start = 시간 제한 없이 걸어 나가는 긴 방, draw-room-holes.ts). 날다람쥐는 통을 안고 닿으면 벽이 열림(carry.ts smashWallWithHeld). 그림 도구: codixel/tools/stage/violet. 다음: 두 번째·세 번째 방 이미지.
 - 2027-01-01 던지는 통은 나무통이 기본, 쇠통은 level의 ironBarrels를 켠 2스테이지(쇠통 언덕)만. 벽을 나무통으로 뚫으면 나무 조각이 튄다(wood-shards).
+- 2027-01-01 6스테이지 두 번째 비밀의 방(levels/level-6-room-2.ts, cannons의 look 'barrel'·room, room-change.ts 화면 전환, cannon-smoke.ts). 그림 도구: codixel/tools/stage/barrel. 아이폰 확인 전. 다음: 세 번째 방 이미지(절벽 2000·3080·4640 비어 있음).
+- 2027-01-01 6스테이지 세 번째 비밀의 방(levels/level-6-room-3.ts, tires의 isle, room-shade.ts 색 거르기로 어둡게). 그림 도구: codixel/tools/stage/tire-isle, 시험: codixel/tools/sim/all16.sh. 아이폰 확인 전. 6스테이지 비밀의 방 3개 끝.
+- 2027-01-01 세 번째 비밀의 방에서 앱이 꺼지던 것 고침: worklet 함수의 기본값에 바깥 상수(tint = TINT)를 쓰면 실기에서만 오류. 앱과 같은 변환으로 돌리는 시험: codixel/tools/sim-ui (build-ui.js → rooms.js).
+- 2027-01-01 세 번째 비밀의 방 출구: 4150 절벽을 뚫고 구르며 날아 나옴(room-blast.ts, 방 자료의 blast). 내리면 4369, 1초 무적. 4150은 점프로 못 되돌아 올라감(전부터). 시험: sim-ui/all.sh. 아이폰 확인 전.
+- 2027-01-01 나무통은 던지면 땅·벽·적에 처음 닿을 때 깨지고 쇠통만 굴러감(carry.ts). 쇠통은 2스테이지만, 6스테이지 아랫길도 나무통. 시험: sim/rules18.js, 보스는 sim/boss18.js. 아이폰 확인 전.

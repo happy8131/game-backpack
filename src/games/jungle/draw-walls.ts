@@ -33,8 +33,18 @@ function groundUnder(world: JungleWorld, x: number): number {
   return top;
 }
 
+// 비밀의 방에서 뚫고 나온 굴 (절벽 오른쪽 옆면이라 좌우를 뒤집는다)
+function drawBlastHole(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites): void {
+  'worklet';
+  const blast = world.blast;
+  if (!blast || blast.wait > 0) return;
+  const floor = groundUnder(world, blast.x + 2) + 1;
+  drawCell(ctx, sprites['amber-hole'], 0, 0, AMBER_HOLE_W, AMBER_HOLE_H, blast.x - AMBER_HOLE_W / DOT, floor - AMBER_HOLE_H / DOT, { flip: true });
+}
+
 export function drawWalls(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites): void {
   'worklet';
+  drawBlastHole(ctx, world, sprites);
   for (let i = 0; i < world.walls.length; i++) {
     const wall = world.walls[i];
     // 정글 월드의 보스 문은 draw-lair.ts

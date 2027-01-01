@@ -26,6 +26,9 @@ import { groundTopAt } from './terrain';
 export type JunglePhase = 'ready' | 'running' | 'down' | 'cleared' | 'failed';
 export type DownReason = 'hit' | 'pit';
 // 보통 / 대포 안 / 대포로 날아가는 중 / 덩굴에 매달림 (19-3b)
+// 비밀의 방에서 절벽을 뚫고 날아 나오기 (room-blast.ts). wait = 터지기까지 남은 시간
+export type JungleBlast = { x: number; y: number; vx: number; vy: number; wait: number; flying: boolean };
+
 export type PlayerMode = 'normal' | 'cannon' | 'launched' | 'vine' | 'climb';
 
 export type JunglePlayer = {
@@ -110,7 +113,7 @@ export type JungleEnemy = {
 export type CoconutState = 'idle' | 'held' | 'thrown' | 'broken';
 
 // 들고 던지는 것: 코코넛, 또는 🐾 짝 상자 (2026-12-25 사용자 요청: 짝 상자는 들어 던져 깨야 짝이 나온다)
-// 나무통이 기본, 쇠통은 ironBarrels 코스만
+// 나무통이 기본, 쇠통은 ironBarrels 코스만. 나무통은 던지면 처음 닿는 곳에서 깨지고 쇠통만 굴러간다
 export type CarryKind = 'iron' | 'wood' | 'partner';
 
 export type JungleCoconut = {
@@ -161,7 +164,17 @@ export type JungleCannon = {
   angle: number;
   // 도는 빠르기 (라디안/초, 자동 대포는 0)
   speed: number;
+  look: 'bamboo' | 'barrel';
+  // 쏘면 가는 비밀의 방 (-1 = 없음)과 나와서 서는 자리
+  room: number;
+  returnX: number;
+  returnY: number;
+  // 쏜 지 지난 시간 (통이 뒤로 밀리는 동작)
+  fired: number;
 };
+
+// 대포통 연기 (cannon-smoke.ts)
+export type CannonPuff = { kind: 'shot' | 'trail'; x: number; y: number; angle: number; time: number };
 
 // 매달려 오르내리는 기둥·줄, 비밀의 방 문, 금빛 조각상, 먹은 자리 반짝이 (2026-12-31)
 export type JungleClimb = { kind: ClimbPlacement['kind']; x: number; top: number; bottom: number; homeX: number; toX: number; speed: number };
@@ -172,7 +185,8 @@ export type JungleImpact = { x: number; y: number; vx: number; time: number; big
 export type JunglePickup = { x: number; y: number; time: number };
 
 // 고무 타이어 (tires.ts): y는 바닥, time = 밟힌 뒤 흐른 시간(그림), late = 밟은 뒤 늦게 눌러도 높이 뛰는 남은 시간
-export type JungleTire = { x: number; y: number; time: number; late: number };
+// isle = 움직이는 바위섬에 얹힘: 처음 밟으면 moving이 켜져 to까지 간다
+export type JungleTire = { x: number; y: number; time: number; late: number; isle: boolean; moving: boolean; to: number; speed: number };
 
 export type JungleVine = { x: number; y: number; length: number; phase: number };
 
@@ -351,6 +365,7 @@ export type JungleWorld = {
     ground: GroundPiece[];
     platforms: readonly PlatformPiece[];
     bonusRooms: readonly BonusRoomPlacement[];
+    lookBacks: readonly { from: number; to: number; y: number; shift: number }[];
     theme: LevelTheme;
     dark: boolean;
     cart: boolean;
@@ -389,6 +404,16 @@ export type JungleWorld = {
   stalactites: JungleStalactite[];
   // 보너스 방 안이면 방 번호 (-1이면 밖), 남은 시간, 들어온 벽 번호
   bonusRoom: number;
+  // 방을 드나들 때 화면이 어두워졌다 밝아짐 (room-change.ts). fadeRoom = 갈 방 (-1 = 밖)
+  fade: 'none' | 'out' | 'in';
+  fadeTime: number;
+  fadeRoom: number;
+  // 출구로 나가는 중이면 절벽을 뚫고 날아갈 방 번호 (-1 = 들어간 자리로)
+  fadeBlast: number;
+  // 뚫고 나온 절벽 자리와 날아가는 중인지 (굴은 그대로 남는다)
+  blast: JungleBlast | null;
+  cannonPuffs: CannonPuff[];
+  trailTime: number;
   bonusTime: number;
   // 방에서 나와 돌아갈 자리
   bonusReturnX: number;
@@ -542,12 +567,12 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
       reach: 0,
     };
   });
-  const throwKind: CarryKind = level.ironBarrels ? 'iron' : 'wood';
-  const throwRadius = carryRadius(throwKind);
+  // 나무통과 쇠통은 크기가 같다
+  const throwRadius = carryRadius('wood');
   const coconuts = level.coconuts.map((item): JungleCoconut => {
     const top = item.y ?? groundTopAt(level.ground, item.x) ?? 215;
     const y = top - throwRadius;
-    return { kind: throwKind, x: item.x, y, vx: 0, vy: 0, state: 'idle', kills: 0, spin: 0, homeX: item.x, homeY: y };
+    return { kind: level.ironBarrels ? 'iron' : 'wood', x: item.x, y, vx: 0, vy: 0, state: 'idle', kills: 0, spin: 0, homeX: item.x, homeY: y };
   });
   // 짝 상자는 코코넛처럼 들고 던진다 (깨지면 짝이 나온다)
   for (const item of level.boxes) {
@@ -605,6 +630,7 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
       ground,
       platforms: level.platforms,
       bonusRooms: level.bonusRooms ?? [],
+      lookBacks: level.lookBacks ?? [],
       theme: level.theme ?? 'jungle',
       dark: level.dark ?? false,
       cart: level.cart ?? false,
@@ -632,10 +658,15 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
         y: item.y,
         angle: item.angle * DEG,
         speed: item.kind === 'rotate' ? item.speed * DEG : 0,
+        look: (item.kind === 'auto' && item.look) || 'bamboo',
+        room: item.kind === 'auto' ? item.room ?? -1 : -1,
+        returnX: item.kind === 'auto' ? item.returnX ?? item.x : item.x,
+        returnY: item.kind === 'auto' ? item.returnY ?? 215 : 215,
+        fired: 9,
       })
     ),
     vines: level.vines.map((item): JungleVine => ({ x: item.x, y: item.y, length: item.length, phase: item.phase ?? 0 })),
-    tires: (level.tires ?? []).map((item): JungleTire => ({ x: item.x, y: item.y ?? groundTopAt(level.ground, item.x) ?? 215, time: 9, late: 0 })),
+    tires: (level.tires ?? []).map((item): JungleTire => ({ x: item.x, y: item.y ?? groundTopAt(level.ground, item.x) ?? 215, time: 9, late: 0, isle: item.isle !== undefined, moving: false, to: item.isle?.to ?? item.x, speed: item.isle?.speed ?? 0 })),
     tirePress: 0,
     enemies,
     coconuts,
@@ -646,6 +677,13 @@ export function createJungleWorld(level: JungleLevel): JungleWorld {
     walls,
     stalactites: (level.stalactites ?? []).map((x) => ({ x, y: 42, vy: 0, state: 'hang', time: 0 })),
     bonusRoom: -1,
+    fade: 'none',
+    fadeTime: 0,
+    fadeRoom: -1,
+    fadeBlast: -1,
+    blast: null,
+    cannonPuffs: [],
+    trailTime: 0,
     bonusTime: 0,
     bonusReturnX: 0,
     bonusReturnY: 215,

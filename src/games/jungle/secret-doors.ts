@@ -1,5 +1,5 @@
-import { dropHeldCoconut } from './coconut-break';
-import { placePlayer, type JungleEvent, type JungleWorld } from './world';
+import { enterRoom } from './room-change';
+import { type JungleEvent, type JungleWorld } from './world';
 
 // 비밀의 방 문 (worklet, 2026-12-31 정글 맵 개편): 통나무집·동굴·나무 구멍 앞에 서서 조이스틱을 위로 밀면 들어간다.
 // 동물을 탄 채로도 들어갈 수 있다. 방마다 한 번만 (시간이 끝나면 bonus-room.ts가 문 앞으로 돌려보낸다)
@@ -21,15 +21,7 @@ export function tryEnterDoor(world: JungleWorld, up: boolean, events: JungleEven
   for (let i = 0; i < world.doors.length; i++) {
     if (!nearDoor(world, i)) continue;
     const door = world.doors[i];
-    const room = world.level.bonusRooms[door.room];
-    dropHeldCoconut(world, events);
-    world.bonusUsed[door.room] = true;
-    world.bonusRoom = door.room;
-    world.bonusTime = room.seconds ?? 0;
-    world.bonusReturnX = door.x;
-    world.bonusReturnY = door.y;
-    placePlayer(world, room.x + (room.start ?? 40));
-    events.push({ type: 'bonusEnter' });
+    enterRoom(world, door.room, door.x, door.y, events);
     return;
   }
 }

@@ -2,6 +2,7 @@ import { updateParticles } from '../action/particles';
 import type { TouchInput } from '../action/touch-input';
 import { stepBoxes } from './boxes';
 import { updateCamera } from './camera';
+import { updateCannonSmoke } from './cannon-smoke';
 import { stepInCannon, stepLaunched, tryEnterCannon, updateCannons } from './cannons';
 import { followHeldCoconut, grabCoconut, hitWithHeldCoconut, nearbyCoconut, throwCoconut, updateCoconuts } from './carry';
 import { resolveCombat } from './combat';
@@ -26,6 +27,8 @@ import { GRAVITY, WALK_SPEED } from './physics';
 import { groundTopAt } from './terrain';
 import { startCharge, startRoll, stepPlayer, type JungleAction } from './player';
 import { checkProgress, collectBalloons, collectFruits } from './progress';
+import { stepBlast } from './room-blast';
+import { updateRoomChange } from './room-change';
 import { mountStanding, updateAnimals } from './rides';
 import { updateTires } from './tires';
 import { recordTrail, swapHeroes, updateFleers } from './team';
@@ -78,6 +81,10 @@ function movePlayer(world: JungleWorld, dt: number, touch: TouchInput, action: J
     return;
   }
   if (player.mode === 'launched') {
+    if (world.blast !== null && (world.blast.flying || world.blast.wait > 0)) {
+      stepBlast(world, dt, events);
+      return;
+    }
     stepLaunched(world, dt);
     tryEnterCannon(world, events);
     return;
@@ -99,6 +106,12 @@ function movePlayer(world: JungleWorld, dt: number, touch: TouchInput, action: J
 
 function stepRunning(world: JungleWorld, dt: number, touch: TouchInput, events: JungleEvent[]): void {
   'worklet';
+  // 비밀의 방으로 바뀌며 어두워지는 동안: 통에서 쏘여 날아가는 것만 이어진다
+  if (updateRoomChange(world, dt)) {
+    updateCannons(world, dt);
+    if (world.player.mode === 'launched') stepLaunched(world, dt);
+    return;
+  }
   const action = readAction(world, touch);
   // 적 쪽 시간만 빠르게 흐른다 (주인공·발판은 그대로)
   const foeDt = dt * world.level.pace;
@@ -151,6 +164,7 @@ export function stepJungle(world: JungleWorld, dt: number, touch: TouchInput, ev
   world.particles = updateParticles(world.particles, dt);
   updatePickups(world, dt);
   updateImpacts(world, dt);
+  updateCannonSmoke(world, dt);
   world.shake = Math.max(0, world.shake - dt);
   world.invincible = Math.max(0, world.invincible - dt);
   updateFleers(world, dt);
@@ -189,6 +203,7 @@ export function stepJungle(world: JungleWorld, dt: number, touch: TouchInput, ev
         resetStalactites(world);
         world.seeds = [];
         world.bonusRoom = -1;
+        world.fade = 'none';
         updateCamera(world, dt, true);
       }
       return;

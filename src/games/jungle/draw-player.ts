@@ -6,6 +6,7 @@ import { drawRiding } from './draw-riding';
 import type { RideMotion } from './draw-rides';
 import { PLAYER_HEIGHT, ROLL_HEIGHT } from './physics';
 import { drawPoseSprite, walkFrame } from './sprite-poses';
+import { hidingInBlast } from './room-blast';
 import type { HeroPoseName, JungleSprites } from './sprites';
 import type { JungleWorld } from './world';
 
@@ -82,7 +83,7 @@ function drawBody(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites):
 export function drawPlayer(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites): void {
   'worklet';
   const player = world.player;
-  if (player.mode === 'cannon') return;
+  if (player.mode === 'cannon' || hidingInBlast(world)) return;
   if (player.mode === 'vine' || player.mode === 'climb') {
     drawClinging(ctx, world, sprites);
     return;

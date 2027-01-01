@@ -7,6 +7,7 @@ import { HERO_SPECS } from './heroes';
 import { addStompImpact } from './impacts';
 import { BOUNCE_GRACE, ROLL_EXTEND, STOMP_BOUNCE, STOMP_BOUNCE_HELD, STOMP_TOLERANCE } from './physics';
 import { RIDE_SPECS } from './ride-specs';
+import { hidingInBlast } from './room-blast';
 import { playerBox, type JungleEvent, type JungleWorld } from './world';
 
 // 주인공과 적이 닿았을 때 (worklet)
@@ -26,7 +27,7 @@ function bounce(world: JungleWorld, jumpHeld: boolean): void {
 export function resolveCombat(world: JungleWorld, prevBottom: number, jumpHeld: boolean, events: JungleEvent[]): void {
   'worklet';
   const player = world.player;
-  if (player.mode === 'cannon') return;
+  if (player.mode === 'cannon' || hidingInBlast(world)) return;
   const launched = player.mode === 'launched';
   if (world.invincible > 0 && !launched) return;
   // 굴러가는 바위에 올라탄 동안은 무적 (닿은 적은 바위가 잡는다)

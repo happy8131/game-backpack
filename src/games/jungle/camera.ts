@@ -18,10 +18,16 @@ export function updateCamera(world: JungleWorld, dt: number, instant: boolean): 
     const goal = Math.max(room.x, Math.min(end, world.player.x - width * CAMERA_LEAD));
     const inside = !snap && world.cameraX >= room.x;
     world.cameraX = inside ? world.cameraX + (goal - world.cameraX) * Math.min(1, dt * CAMERA_FOLLOW) : goal;
-    world.cameraY = 0;
+    const goalY = Math.max(room.ceiling ?? 0, Math.min(0, world.player.y - CAMERA_FEET_Y));
+    world.cameraY = inside ? world.cameraY + (goalY - world.cameraY) * Math.min(1, dt * CAMERA_FOLLOW_Y) : goalY;
     return;
   }
-  let target = Math.max(0, Math.min(world.level.length - width, world.player.x - width * CAMERA_LEAD));
+  let lead = width * CAMERA_LEAD;
+  for (let i = 0; i < world.level.lookBacks.length; i++) {
+    const zone = world.level.lookBacks[i];
+    if (world.player.x >= zone.from && world.player.x <= zone.to && world.player.y <= zone.y) lead += zone.shift;
+  }
+  let target = Math.max(0, Math.min(world.level.length - width, world.player.x - lead));
   // 정글 월드 보스 싸움: 싸움터 밖을 안 비추고, 뛰어도 위아래로 안 움직인다
   const boss = world.boss;
   const fighting = world.level.scene !== null && boss !== null && boss.state !== 'wait' && boss.state !== 'defeated';

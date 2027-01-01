@@ -1,4 +1,5 @@
 import { spawnBurst } from '../action/particles';
+import { addShotSmoke } from './cannon-smoke';
 import { dropHeldCoconut } from './coconut-break';
 import {
   CANNON_AUTO_DELAY,
@@ -9,8 +10,9 @@ import {
   PLAYER_HEIGHT,
 } from './physics';
 import { leaveRide } from './rides';
+import { enterRoom } from './room-change';
 import { blockHorizontal, landingTop } from './terrain';
-import { bodyHalfWidth, type JungleEvent, type JungleWorld } from './world';
+import { bodyHalfWidth, type JungleCannon, type JungleEvent, type JungleWorld } from './world';
 
 // 대나무 대포 (worklet, 19-3b): 닿으면 안에 숨는다.
 // 자동 대포는 잠시 뒤 정해진 방향으로, 도는 대포는 ⤴를 누르는 순간 바라보는 방향으로 쏜다.
@@ -18,6 +20,8 @@ import { bodyHalfWidth, type JungleEvent, type JungleWorld } from './world';
 
 // 대포에 들어가는 거리 (몸 가운데와 대포 가운데 사이, 넉넉하게)
 const CANNON_CATCH = CANNON_RADIUS + 14;
+// 방으로 보내는 통: 쏘아 올려지는 모습을 보여 주는 시간
+const ROOM_SHOT_SECONDS = 0.2;
 const TWO_PI = Math.PI * 2;
 
 // 도는 대포는 늘 돈다 (안에 없어도 보이게)
@@ -25,6 +29,7 @@ export function updateCannons(world: JungleWorld, dt: number): void {
   'worklet';
   for (let i = 0; i < world.cannons.length; i++) {
     const cannon = world.cannons[i];
+    cannon.fired += dt;
     if (cannon.speed === 0) continue;
     cannon.angle += cannon.speed * dt;
     if (cannon.angle > Math.PI) cannon.angle -= TWO_PI;
@@ -56,6 +61,12 @@ function enterCannon(world: JungleWorld, index: number, events: JungleEvent[]): 
   events.push({ type: 'cannonEnter' });
 }
 
+// 비밀의 방으로 보내는 통은 한 번 쓰면 사라진다
+export function cannonGone(world: JungleWorld, cannon: JungleCannon): boolean {
+  'worklet';
+  return cannon.room >= 0 && world.bonusUsed[cannon.room] && world.fade !== 'out';
+}
+
 // 몸이 대포에 닿았으면 들어간다 (보통·날아가는 중)
 export function tryEnterCannon(world: JungleWorld, events: JungleEvent[]): void {
   'worklet';
@@ -69,6 +80,7 @@ export function tryEnterCannon(world: JungleWorld, events: JungleEvent[]): void 
     // 날아가는 중에는 막 나온 대포에 다시 들어가지 않는다
     if (player.mode === 'launched' && i === player.lastCannon) continue;
     const cannon = world.cannons[i];
+    if (cannonGone(world, cannon)) continue;
     const dx = cannon.x - player.x;
     const dy = cannon.y - centerY;
     if (dx * dx + dy * dy > CANNON_CATCH * CANNON_CATCH) continue;
@@ -92,6 +104,13 @@ function fireCannon(world: JungleWorld, events: JungleEvent[]): void {
   player.rising = false;
   player.airTime = 1;
   world.shake = 0.12;
+  cannon.fired = 0;
+  events.push({ type: 'cannonFire' });
+  if (cannon.look === 'barrel') {
+    addShotSmoke(world, cannon.x, cannon.y, cannon.angle);
+    if (cannon.room >= 0) enterRoom(world, cannon.room, cannon.returnX, cannon.returnY, events, ROOM_SHOT_SECONDS);
+    return;
+  }
   spawnBurst(world.particles, {
     x: cannon.x + Math.cos(cannon.angle) * CANNON_RADIUS,
     y: cannon.y + Math.sin(cannon.angle) * CANNON_RADIUS,
@@ -103,7 +122,6 @@ function fireCannon(world: JungleWorld, events: JungleEvent[]): void {
     life: 0.35,
     gravity: false,
   });
-  events.push({ type: 'cannonFire' });
 }
 
 // 대포 안: 자동은 잠시 뒤, 도는 대포는 ⤴를 누르면 쏜다

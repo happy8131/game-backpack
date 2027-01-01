@@ -102,8 +102,8 @@ function stepThrown(world: JungleWorld, coconut: JungleCoconut, dt: number, even
     const top = landingTop(world.level.ground, world.level.platforms, coconut.x - r * 0.5, coconut.x + r * 0.5, prevBottom, coconut.y + r);
     if (top !== null) {
       coconut.y = top - r;
-      // 짝 상자는 땅에 떨어지면 바로 깨진다
-      if (coconut.kind === 'partner') {
+      // 나무통과 짝 상자는 땅에 떨어지면 바로 깨지고, 쇠통만 굴러간다 (2027-01-01 사용자 결정)
+      if (coconut.kind !== 'iron') {
         breakCoconut(world, coconut, events);
         return;
       }
@@ -124,7 +124,7 @@ function stepThrown(world: JungleWorld, coconut: JungleCoconut, dt: number, even
     coconut.state = 'broken';
     return;
   }
-  // 굴러가며 적을 쓰러뜨린다 (말벌·투구 딱정벌레도). 정해진 수만큼 잡으면 깨진다
+  // 날아가거나 굴러가며 적을 쓰러뜨린다 (말벌·투구 딱정벌레도). 쇠통은 정해진 수만큼 잡으면 깨진다
   for (let i = 0; i < world.enemies.length; i++) {
     const enemy = world.enemies[i];
     if (!enemy.alive) continue;
@@ -133,8 +133,8 @@ function stepThrown(world: JungleWorld, coconut: JungleCoconut, dt: number, even
     if (coconut.y + r < box.y || coconut.y - r > box.y + box.height) continue;
     defeatEnemy(world, enemy, coconut.vx > 0 ? 1 : -1, events);
     coconut.kills += 1;
-    // 짝 상자는 적 하나에 맞으면 깨진다
-    if (coconut.kills >= COCONUT_MAX_KILLS || coconut.kind === 'partner') {
+    // 나무통과 짝 상자는 적 하나에 맞으면 깨진다
+    if (coconut.kind !== 'iron' || coconut.kills >= COCONUT_MAX_KILLS) {
       breakCoconut(world, coconut, events);
       return;
     }

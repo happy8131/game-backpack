@@ -1,9 +1,11 @@
 import { fruitArc, fruitBunch, fruitRow, road, type JungleLevel } from '../level';
+import { ROOM_2, ROOM_2_CANNONS, ROOM_2_FRUITS, ROOM_2_GROUND } from './level-6-room-2';
+import { ROOM_3, ROOM_3_FRUITS, ROOM_3_GROUND, ROOM_3_TIRE } from './level-6-room-3';
 
 // 6스테이지 "박쥐 동굴 입구" (2027-01-01 새 구성): 높낮이가 큰 호박빛 동굴. 고무 타이어로 높은 선반과 벽을 오르고,
 // 계단에는 뛰는 도마뱀, 낮은 길에는 뱀, 종유석에는 박쥐가 있다. 탈 동물·굴러가는 바위는 없다.
 // 점프(약 100)로 못 오르는 벽 앞에는 늘 타이어가 있어 갇히지 않는다.
-// 비밀의 방: 첫 번째는 1400 벽(통을 1628에서 가져온다). 나머지 2개는 나중에, 절벽 옆면 2000·3080·4640을 비워 두었다
+// 비밀의 방: 첫 번째는 1400 벽(통을 1628에서 가져온다). 두 번째는 1610 공중의 대포통(level-6-room-2.ts). 세 번째는 아랫길 끝 3840 벽(level-6-room-3.ts)
 export const LEVEL_6: JungleLevel = {
   theme: 'cave',
   scene: 'amber',
@@ -62,7 +64,7 @@ export const LEVEL_6: JungleLevel = {
     // 3200 낮은 굴과 갈림길
     { step: 215 },
     { flat: 640 },
-    { step: 175 },
+    { step: 150 },
     { flat: 120 },
     // 3960 구덩이
     { gap: 80, to: 115 },
@@ -104,7 +106,9 @@ export const LEVEL_6: JungleLevel = {
       { flat: 130 },
       { step: -400 },
       { flat: 230 },
-    ])
+    ]),
+    ROOM_2_GROUND,
+    ROOM_3_GROUND
   ),
   platforms: [
     { x: 1700, y: 25, width: 200, look: 'earth' },
@@ -113,8 +117,8 @@ export const LEVEL_6: JungleLevel = {
   ],
   roofs: [{ x: 3262, width: 188, bottom: 150 }],
   // 나무통을 들고 되돌아와 여는 벽. 시간 제한 없이 출구로 걸어 나온다
-  walls: [{ x: 1400, height: 65, bonus: 0, cliff: true }],
-  bonusRooms: [{ x: 5300, width: 1180, start: 62, exit: 1100 }],
+  walls: [{ x: 1400, height: 65, bonus: 0, cliff: true }, { x: 3840, height: 65, bonus: 2, cliff: true }],
+  bonusRooms: [{ x: 5300, width: 1180, start: 62, exit: 1100 }, ROOM_2, ROOM_3],
   tires: [
     { x: 1665 },
     { x: 1965 },
@@ -125,6 +129,7 @@ export const LEVEL_6: JungleLevel = {
     { x: 4440 },
     { x: 4520 },
     { x: 4600 },
+    ROOM_3_TIRE,
   ],
   frontPillars: [1130, 1820, 2715, 4690],
   enemies: [
@@ -135,7 +140,7 @@ export const LEVEL_6: JungleLevel = {
     { kind: 'lizard', x: 2420, minX: 2145, maxX: 2460 },
     { kind: 'bat', x: 2835, y: -8, minX: 2770, maxX: 3000, roost: true },
     { kind: 'bat', x: 3020, y: -58, minX: 2860, maxX: 3070, roost: true },
-    // 아랫길: 나무통 하나로 한 번에
+    // 아랫길: 먼저 잡고 나무통(3420)을 들고 가 끝 벽을 연다
     { kind: 'snake', x: 3660, minX: 3570, maxX: 3690 },
     { kind: 'snake', x: 3780, minX: 3700, maxX: 3825 },
     { kind: 'bat', x: 4010, y: -40, minX: 3900, maxX: 4130, roost: true },
@@ -150,7 +155,9 @@ export const LEVEL_6: JungleLevel = {
     { kind: 'partner', x: 1860, y: 25 },
     { kind: 'partner', x: 3165 },
   ],
-  cannons: [],
+  // 선반 왼쪽 위에 숨은 대포통: 두 번째 비밀의 방으로 쏘아 보낸다
+  cannons: [{ kind: 'auto', look: 'barrel', x: 1610, y: -45, angle: -90, room: 1, returnX: 1735, returnY: 25 }, ...ROOM_2_CANNONS],
+  lookBacks: [{ from: 1580, to: 1810, y: 60, shift: 90 }],
   vines: [],
   letters: [
     { x: 1348, y: 118 },
@@ -177,7 +184,7 @@ export const LEVEL_6: JungleLevel = {
     ...fruitRow(3570, 45, 4),
     ...fruitRow(3720, 45, 4),
     ...fruitRow(3600, 195, 4, 50),
-    ...fruitArc(3935, 105, 5, 130, 60),
+    ...fruitArc(3935, 80, 5, 130, 60),
     ...fruitArc(4440, 60, 5, 170, 20),
     ...fruitRow(4660, -50, 4),
     // 첫 번째 비밀의 방
@@ -185,5 +192,7 @@ export const LEVEL_6: JungleLevel = {
     ...fruitRow(5678, 76, 2, 30),
     ...fruitRow(6188, 160, 3, 27),
     { x: 6285, y: 92 },
+    ...ROOM_2_FRUITS,
+    ...ROOM_3_FRUITS,
   ],
 };

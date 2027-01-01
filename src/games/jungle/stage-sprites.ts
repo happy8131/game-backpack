@@ -112,6 +112,16 @@ export const JUNGLE_STAGE_SOURCES = {
   'violet-strip': require('@/assets/images/games/jungle/stage/violet-strip.png'),
   'wood-shards': require('@/assets/images/games/jungle/stage/wood-shards.png'),
   'wall-smoke': require('@/assets/images/games/jungle/stage/wall-smoke.png'),
+  // 6스테이지 두 번째 비밀의 방: 금빛 발바닥 대포통, 연기 뭉치, 낭떠러지 바위
+  'barrel-cannon': require('@/assets/images/games/jungle/stage/barrel-cannon.png'),
+  'cannon-puff': require('@/assets/images/games/jungle/stage/cannon-puff.png'),
+  'violet-pit-far': require('@/assets/images/games/jungle/stage/violet-pit-far.png'),
+  'violet-pit-near': require('@/assets/images/games/jungle/stage/violet-pit-near.png'),
+  'violet-spike-front': require('@/assets/images/games/jungle/stage/violet-spike-front.png'),
+  // 6스테이지 세 번째 비밀의 방: 타이어를 얹은 바위섬, 빛 받는 타이어, 앞을 지나가는 돌기둥
+  'tire-isle': require('@/assets/images/games/jungle/stage/tire-isle.png'),
+  'tire-dusk': require('@/assets/images/games/jungle/stage/tire-dusk.png'),
+  'dusk-pillar': require('@/assets/images/games/jungle/stage/dusk-pillar.png'),
   rocks: require('@/assets/images/games/jungle/stage/rocks.png'),
   rope: require('@/assets/images/games/jungle/stage/rope.png'),
   sign: require('@/assets/images/games/jungle/stage/sign.png'),

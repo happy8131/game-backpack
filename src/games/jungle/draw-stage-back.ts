@@ -1,8 +1,9 @@
 import { fillBox, type DrawContext } from '../action/drawing';
-import { DOT, tileArea } from './dots';
+import { DOT, tileArea, stretchTop } from './dots';
 import { drawRainBack } from './draw-rain';
 import type { SceneMood } from './level';
 import { JUNGLE_WORLD_SIZE } from './physics';
+import { clearShade, inDarkRoom, setShade, SHADE } from './room-shade';
 import type { JungleSprites } from './sprites';
 import type { StageSpriteName } from './stage-sprites';
 import type { JungleWorld } from './world';
@@ -41,7 +42,7 @@ export function nightAmount(world: JungleWorld): number {
   return Math.max(0, Math.min(1, (world.cameraX - world.level.nightFrom) / NIGHT_FADE));
 }
 
-function drawLayers(ctx: DrawContext, sprites: JungleSprites, layers: Layers, cameraX: number, cameraY: number, alpha: number): void {
+function drawLayers(ctx: DrawContext, sprites: JungleSprites, layers: Layers, cameraX: number, cameraY: number, alpha: number, dark = false): void {
   'worklet';
   const left = -SIDE;
   const right = JUNGLE_WORLD_SIZE.width + SIDE;
@@ -49,17 +50,25 @@ function drawLayers(ctx: DrawContext, sprites: JungleSprites, layers: Layers, ca
     fillBox(ctx, { x: left, y: -TALL, width: right - left, height: TALL + 100 }, layers.top);
     fillBox(ctx, { x: left, y: 100, width: right - left, height: TALL }, layers.bottom);
   }
+  if (dark) setShade(ctx, SHADE.far);
   tileArea(ctx, sprites[layers.far], left, 0, right, 1, -cameraX * FAR_RATE, LAYER_TOP - cameraY * 0.15, false, alpha);
-  // 깊은 숲·호박빛 동굴: 가까운 그림 위쪽은 어두운 지붕(천장)으로 덮는다
-  if (layers.near === 'near-forest' || layers.near === 'near-amber' || layers.near === 'near-violet') fillBox(ctx, { x: left, y: -TALL, width: right - left, height: TALL + LAYER_TOP - cameraY * 0.4 + 1 }, layers.top);
+  // 깊은 숲: 가까운 그림 위쪽은 어두운 지붕으로 덮는다
+  if (layers.near === 'near-forest') fillBox(ctx, { x: left, y: -TALL, width: right - left, height: TALL + LAYER_TOP - cameraY * 0.4 + 1 }, layers.top);
+  // 동굴: 높이 올라가도 윗선이 안 보이게 두 그림의 맨 윗줄을 위로 늘인다
+  if (layers.near === 'near-amber' || layers.near === 'near-violet') {
+    stretchTop(ctx, sprites[layers.far], left, right, -cameraX * FAR_RATE, LAYER_TOP - cameraY * 0.15 + 0.5, 400);
+    if (dark) setShade(ctx, SHADE.near);
+    stretchTop(ctx, sprites[layers.near], left, right, -cameraX * NEAR_RATE, LAYER_TOP - cameraY * 0.4 + 0.5, 400);
+  }
   if (layers.near) tileArea(ctx, sprites[layers.near], left, 0, right, 1, -cameraX * NEAR_RATE, LAYER_TOP - cameraY * 0.4, false, alpha);
+  if (dark) clearShade(ctx);
 }
 
 export function drawStageBack(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites): void {
   'worklet';
   ctx.paint.setAntiAlias(false);
   if (world.bonusRoom >= 0) {
-    if (world.level.scene === 'amber') drawLayers(ctx, sprites, LAYERS.violet, world.cameraX - world.level.bonusRooms[world.bonusRoom].x, 0, 1);
+    if (world.level.scene === 'amber') drawLayers(ctx, sprites, LAYERS.violet, world.cameraX - world.level.bonusRooms[world.bonusRoom].x, world.cameraY, 1, inDarkRoom(world));
     else drawLayers(ctx, sprites, LAYERS.cave, world.cameraX, 0, 1);
   } else {
     const night = nightAmount(world);
