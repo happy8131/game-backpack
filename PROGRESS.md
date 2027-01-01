@@ -431,5 +431,5 @@
 - 2027-01-01 공작새(13·14스테이지, 톡톡 날기 무제한). 그림은 임시(tools/stage/peacock-temp.js): 사용자 그림 3장이 오면 도트로 바꿔 peacock-*.png를 덮고 export-riding.js peacock을 다시 돌린다.
 - 2027-01-01 밤비를 만듦(draw-rain.ts, 코스에 nightFrom을 넣으면 내림. 4스테이지에서는 빼고 다른 월드에서 쓰기로 함, 그림은 preview/jungle/codixel/tools/stage/rain/rainart.js). 순서: 공작새 멈추고 정글 월드 1~5부터 끝낸다. 남은 것: 5스테이지, 2스테이지 벌, 4스테이지 비밀방 출구, 정글 소리.
 - 2027-01-01 5스테이지 개편(boss-mole.ts, stalactites.ts, draw-lair.ts, walls.ts의 enter 문). 봇 60판 모두 이김, 돌진 피할 틈 0.5초 이상, 아이폰 손맛은 아직. 그림 도구는 preview/jungle/codixel/tools/stage/lair. 정글 월드 남은 것: 정글 전용 음악·효과음.
-- 2027-01-01 쇠통(carry-specs.ts, draw-barrel.ts)과 해바라기씨를 넣음. 물건 크기는 carryRadius(kind)로 읽는다. 보스 싸움터는 나무통(kind 'wood'), 보스가 통에 맞는 판정은 boss-barrel.ts. 그림 도구: codixel/tools/stage의 drum.js, wood.js, hug.js, seed.js.
+- 2027-01-01 쇠통(carry-specs.ts, draw-barrel.ts)과 해바라기씨를 넣음. 물건 크기는 carryRadius(kind)로 읽는다. 보스 싸움터는 나무통(kind 'wood'), 보스가 통에 맞는 판정은 boss-barrel.ts. 그림 도구: codixel/tools/stage의 drum.js, wood.js, hug.js, boxhug.js(짝 상자), seed.js.
 - 2027-01-01 정글 월드 곡 2개와 효과음 35개(멧돼지·캥거루 발소리, 적 공격 포함). 악기는 scripts/sounds/instruments.js, 곡은 songs/jungle.js, 고르기는 jungle/sounds.ts jungleMusicFor(다른 월드는 아직 null). 귀로 들은 확인은 아이폰에서 남음.

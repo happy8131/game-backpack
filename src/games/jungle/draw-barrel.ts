@@ -24,16 +24,18 @@ export function drawBarrel(ctx: DrawContext, sprites: JungleSprites, barrel: Jun
   ctx.paint.setAntiAlias(true);
 }
 
-// 날다람쥐가 통을 안은 모습: 몸·통·앞쪽 팔이 한 그림. 서 있는 칸 하나와 걷는 네 칸
+// 날다람쥐가 통·짝 상자를 안은 모습: 몸·물건·앞쪽 팔이 한 그림. 서 있는 칸 하나와 걷는 네 칸
 const HUG_W = 100;
 const HUG_H = 72;
 const HUG_FEET_X = 36;
 const HUG_FEET_Y = 66;
 
-export function drawBarrelHug(ctx: DrawContext, sprites: JungleSprites, kind: CarryKind, frame: number, x: number, y: number, face: number): void {
+const HUG_SPRITE = { iron: 'squirrel-hug-iron', wood: 'squirrel-hug-wood', partner: 'squirrel-hug-box' } as const;
+
+export function drawCarryHug(ctx: DrawContext, sprites: JungleSprites, kind: CarryKind, frame: number, x: number, y: number, face: number): void {
   'worklet';
   const center = face < 0 ? HUG_W - HUG_FEET_X : HUG_FEET_X;
   ctx.paint.setAntiAlias(false);
-  drawCell(ctx, sprites[kind === 'wood' ? 'squirrel-hug-wood' : 'squirrel-hug-iron'], frame * HUG_W, 0, HUG_W, HUG_H, x - center / DOT, y - HUG_FEET_Y / DOT, { flip: face < 0 });
+  drawCell(ctx, sprites[HUG_SPRITE[kind]], frame * HUG_W, 0, HUG_W, HUG_H, x - center / DOT, y - HUG_FEET_Y / DOT, { flip: face < 0 });
   ctx.paint.setAntiAlias(true);
 }

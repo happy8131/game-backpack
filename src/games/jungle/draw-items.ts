@@ -114,9 +114,9 @@ export function drawCoconuts(ctx: DrawContext, world: JungleWorld, sprites: Jung
     if (coconut.state === 'broken' || !visible(world, coconut.x)) continue;
     const lift = coconut.state === 'held' && HERO_SPECS[world.hero].carryOverhead ? OVERHEAD_LIFT : 0;
     const y = coconut.y - lift;
+    // 날다람쥐가 안은 통·상자는 몸 그림에 같이 있다 (draw-player)
+    if (coconut.state === 'held' && !HERO_SPECS[world.hero].carryOverhead) continue;
     if (isBarrel(coconut.kind)) {
-      // 날다람쥐가 안은 통은 몸 그림에 같이 있다 (draw-player)
-      if (coconut.state === 'held' && !HERO_SPECS[world.hero].carryOverhead) continue;
       drawBarrel(ctx, sprites, coconut);
     } else {
       // 짝 상자: 혼자일 때 바닥에 놓인 상자는 살짝 흔들려 눈에 띄게

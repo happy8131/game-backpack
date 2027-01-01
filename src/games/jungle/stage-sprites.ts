@@ -85,6 +85,7 @@ export const JUNGLE_STAGE_SOURCES = {
   'barrel-wood': require('@/assets/images/games/jungle/stage/barrel-wood.png'),
   'barrel-wood-roll': require('@/assets/images/games/jungle/stage/barrel-wood-roll.png'),
   'squirrel-hug-wood': require('@/assets/images/games/jungle/stage/squirrel-hug-wood.png'),
+  'squirrel-hug-box': require('@/assets/images/games/jungle/stage/squirrel-hug-box.png'),
   'item-seed': require('@/assets/images/games/jungle/stage/item-seed.png'),
   rocks: require('@/assets/images/games/jungle/stage/rocks.png'),
   rope: require('@/assets/images/games/jungle/stage/rope.png'),

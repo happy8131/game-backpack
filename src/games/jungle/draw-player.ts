@@ -1,6 +1,5 @@
 import type { DrawContext } from '../action/drawing';
-import { isBarrel } from './carry-specs';
-import { drawBarrelHug } from './draw-barrel';
+import { drawCarryHug } from './draw-barrel';
 import { drawClinging } from './draw-cling';
 import { CARRY_STRIDE, drawHero, drawHeroOnFours, heroCarryPose } from './draw-heroes';
 import { drawRiding } from './draw-riding';
@@ -66,9 +65,9 @@ function drawBody(ctx: DrawContext, world: JungleWorld, sprites: JungleSprites):
     drawPoseSprite(ctx, sprites, 'squirrel-glide', player.x, player.y, player.facing);
     return;
   }
-  if (player.throwTime <= 0 && player.carrying >= 0 && world.hero === 'squirrel' && isBarrel(world.coconuts[player.carrying].kind)) {
+  if (player.throwTime <= 0 && player.carrying >= 0 && world.hero === 'squirrel') {
     const walking = player.onGround && Math.abs(player.vx) > 10;
-    drawBarrelHug(ctx, sprites, world.coconuts[player.carrying].kind, walking ? walkFrame(player.walkCycle, CARRY_STRIDE.squirrel) : 0, player.x, player.y, player.facing);
+    drawCarryHug(ctx, sprites, world.coconuts[player.carrying].kind, walking ? walkFrame(player.walkCycle, CARRY_STRIDE.squirrel) : 0, player.x, player.y, player.facing);
     return;
   }
   const pose = currentPose(world);
