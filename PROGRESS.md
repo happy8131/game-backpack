@@ -433,3 +433,5 @@
 - 2027-01-01 5스테이지 개편(boss-mole.ts, stalactites.ts, draw-lair.ts, walls.ts의 enter 문). 봇 60판 모두 이김, 돌진 피할 틈 0.5초 이상, 아이폰 손맛은 아직. 그림 도구는 preview/jungle/codixel/tools/stage/lair. 정글 월드 남은 것: 정글 전용 음악·효과음.
 - 2027-01-01 쇠통(carry-specs.ts, draw-barrel.ts)과 해바라기씨를 넣음. 물건 크기는 carryRadius(kind)로 읽는다. 보스 싸움터는 나무통(kind 'wood'), 보스가 통에 맞는 판정은 boss-barrel.ts. 그림 도구: codixel/tools/stage의 drum.js, wood.js, hug.js, boxhug.js(짝 상자), seed.js.
 - 2027-01-01 정글 월드 곡 2개와 효과음 35개(멧돼지·캥거루 발소리, 적 공격 포함). 악기는 scripts/sounds/instruments.js, 곡은 songs/jungle.js, 고르기는 jungle/sounds.ts jungleMusicFor(다른 월드는 아직 null). 귀로 들은 확인은 아이폰에서 남음.
+- 2027-01-01 정글 교대 버튼이 안 눌리던 것 고침: GameTopBar 가운데 칸(hud)은 pointerEvents none이라 버튼을 두면 안 눌린다. 게임판 위로 옮기고 제스처로 받음(swap-button.tsx).
+- 2027-01-01 정글 조작 버튼 그림(button-icons.ts): 점프·구르기는 앞 주인공이 뛰는·구르는 그림, 던지기는 든 물건(쇠통·나무통·상자), 탔을 때는 그 동물. 이모티콘은 안 쓴다(사용자 결정). 그림은 buttons/에 게임 도트 4배.

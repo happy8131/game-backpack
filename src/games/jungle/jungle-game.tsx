@@ -35,7 +35,7 @@ const FAIL_TEXTS = {
 } as const;
 
 // 정글 모험 화면 (19-3a): 가로로 꽉 채운 캔버스 위에 위 막대·스테이지 탭, 땅 아래 띠에 조작 버튼.
-// 19-3b: 위 막대에 바꾸기 버튼, 탔을 때 구르기 버튼 모양이 바뀐다
+// 19-3b: 게임판 오른쪽 위에 바꾸기 버튼, 탔을 때 구르기 버튼 모양이 바뀐다
 // 19-3c1: 스테이지 탭 대신 월드 지도. 들어오면 지도, 일시정지·실패 창에서 🗺️로 돌아가고, 클리어 "다음"은 지도에서 걸어간다
 export function JungleGame() {
   useSoundSet(jungleSounds);
@@ -95,16 +95,12 @@ export function JungleGame() {
           <Text style={styles.lives} accessibilityLabel={t('jungle.livesLabel', { count: game.lives })}>
             {`🎈×${game.lives}`}
           </Text>
-          {/* 둘이 있고 안 탔을 때만 바꾸기 버튼 (19-3b) */}
-          {playing && !game.paused && game.hasPartner && game.ride === null && (
-            <SwapButton input={game.input} hero={game.hero} />
-          )}
         </View>
       }
       onPause={playing && !game.paused ? game.pause : null}
       stagePicker={null}
       // 세로 화면 (2026-12-25 사용자 요청): 조작부는 게임판 아래에 늘 둔다 (숨기면 게임판 크기가 바뀌어 화면이 튄다)
-      bottom={<JungleControlPad key={game.roundNumber} input={game.input} carrying={game.carrying} ride={game.ride} />}
+      bottom={<JungleControlPad key={game.roundNumber} input={game.input} hero={game.hero} carrying={game.carrying} ride={game.ride} />}
     >
       <GameCanvas
         worldSize={JUNGLE_WORLD_SIZE}
@@ -115,6 +111,8 @@ export function JungleGame() {
         draw={draw}
         touchEnabled={!game.paused && game.phase === 'ready'}
       />
+      {/* 둘이 있고 안 탔을 때만 바꾸기 버튼 (19-3b) */}
+      {playing && !game.paused && game.hasPartner && game.ride === null && <SwapButton input={game.input} hero={game.hero} />}
       {game.phase === 'ready' && (
         <StartHint key={game.roundNumber} title={t('jungle.tapToStart')} controls={t('jungle.controls')} />
       )}

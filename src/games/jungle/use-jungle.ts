@@ -25,7 +25,7 @@ import {
   type JungleStage,
 } from './stages';
 import { stepJungle } from './step';
-import { createJungleWorld, type DownReason, type JungleEvent, type JunglePhase } from './world';
+import { createJungleWorld, type CarryKind, type DownReason, type JungleEvent, type JunglePhase } from './world';
 import type { HeroKind } from './heroes';
 import type { JungleLevel } from './level';
 import type { RideKind } from './ride-specs';
@@ -38,8 +38,8 @@ type RoundState = {
   // 남은 목숨 (🎈)
   lives: number;
   score: number;
-  // 코코넛을 들고 있는지 (구르기 버튼 모양)
-  carrying: boolean;
+  // 들고 있는 물건 (구르기 버튼 그림), 빈손이면 null
+  carrying: CarryKind | null;
   // 앞 주인공, 짝이 있는지 (바꾸기 버튼), 탄 동물 (구르기 버튼 모양)
   hero: HeroKind;
   hasPartner: boolean;
@@ -57,7 +57,7 @@ function createRoundState(stageId: string, number: number): RoundState {
     phase: 'ready',
     lives: START_LIVES,
     score: 0,
-    carrying: false,
+    carrying: null,
     hero: 'bear',
     hasPartner: false,
     ride: null,
@@ -116,12 +116,12 @@ export function useJungle() {
           setRound((current) => ({ ...current, score: event.score }));
           break;
         case 'grab':
-          setRound((current) => ({ ...current, carrying: true }));
+          setRound((current) => ({ ...current, carrying: event.kind }));
           break;
         case 'throw':
         // 든 코코넛으로 적을 잡으면 깨져서 빈손이 된다
         case 'coconutBreak':
-          setRound((current) => ({ ...current, carrying: false }));
+          setRound((current) => ({ ...current, carrying: null }));
           break;
         case 'team':
           // 탔거나 바뀌면 들고 있던 코코넛은 놓친다 (깨짐 사건이 따로 오지만 같이 비워 둔다)
@@ -130,7 +130,7 @@ export function useJungle() {
             hero: event.hero,
             hasPartner: event.hasPartner,
             ride: event.ride,
-            carrying: event.ride !== null ? false : current.carrying,
+            carrying: event.ride !== null ? null : current.carrying,
           }));
           break;
         case 'lifeUp':
@@ -140,7 +140,7 @@ export function useJungle() {
           setRound((current) => ({ ...current, letters: current.letters.map((taken, index) => taken || index === event.index) }));
           break;
         case 'down':
-          setRound((current) => ({ ...current, phase: 'down', lives: event.lives, score: event.score, carrying: false }));
+          setRound((current) => ({ ...current, phase: 'down', lives: event.lives, score: event.score, carrying: null }));
           break;
         case 'respawn':
           setRound((current) => ({ ...current, phase: 'running' }));
@@ -152,7 +152,7 @@ export function useJungle() {
           const stars = calculateScoreStars(event.score, baseScore, stage.stars);
           recordStageResult(JUNGLE_GAME_ID, { stageId: stage.id, stars, score: event.score }, true);
           const result = { score: event.score, fruits: event.fruits, hits: event.hits, stars };
-          setRound((current) => ({ ...current, phase: 'cleared', score: event.score, carrying: false, result }));
+          setRound((current) => ({ ...current, phase: 'cleared', score: event.score, carrying: null, result }));
           break;
         }
       }

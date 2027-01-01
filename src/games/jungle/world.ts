@@ -264,7 +264,7 @@ export type JungleEvent =
   // 공작새 날갯짓
   | { type: 'flap' }
   | { type: 'roll' }
-  | { type: 'grab' }
+  | { type: 'grab'; kind: CarryKind }
   | { type: 'throw' }
   | { type: 'fruit'; score: number }
   | { type: 'defeat'; score: number }

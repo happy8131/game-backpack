@@ -46,7 +46,7 @@ export function grabCoconut(world: JungleWorld, index: number, events: JungleEve
   world.coconuts[index].state = 'held';
   world.player.carrying = index;
   world.player.vx = 0;
-  events.push({ type: 'grab' });
+  events.push({ type: 'grab', kind: world.coconuts[index].kind });
 }
 
 // 던지는 동작을 보여 주는 시간
